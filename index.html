@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nutrición">
+<title>Mi plan nutricional</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* VOICE: cuaderno personal, práctico, igual que el de entreno.
+   IDEA: la libreta de la cocina: cada comida es una ficha que se rellena.
+   PICTURE: el día de hoy, con agua, fruta y las cinco fichas de comida.
+   COLOUR and TYPE: blanco cálido, verde oliva de huerta y un toque tomate; Barlow como en Entreno.
+   LAYOUT: una columna de 600px, pestañas arriba, fichas apiladas. */
+:root,:root[data-theme]{color-scheme:dark;--bg:#121612;--card:#1B211B;--ink:#E8EDE4;--mut:#97A091;--line:#2E372D;--acc:#8DBF7A;--acc2:#EE7B5F;--soft:#243024;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+main{max-width:600px;margin:0 auto;padding:16px 14px 90px}
+h1{font:700 36px/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:8px 0 4px}
+h2{font:700 26px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+h3{font:600 21px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
+h4{font:600 14px Barlow,sans-serif;color:var(--mut);margin:14px 0 6px}
+p{margin:0 0 8px}.sub,.meta{color:var(--mut)}.meta{font-size:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 14px;padding-bottom:2px}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-weight:500;font-size:15px}
+.tabs a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.side{max-width:600px;margin:0 auto;padding:16px 14px 0}.side+main{padding-top:0}
+.brand{display:flex;align-items:center;gap:10px}.logo{display:none}.ic{display:none;font-style:normal;width:20px;text-align:center;color:var(--mut)}
+@media(min-width:800px){
+ .side{position:fixed;top:0;bottom:0;left:0;width:250px;max-width:none;margin:0;padding:22px 12px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;z-index:2}
+ .brand{font-size:22px;margin:0 8px 26px}.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--acc);color:var(--bg);font-size:17px}
+ .mob{display:none}
+ .tabs{flex-direction:column;gap:4px;overflow:visible;margin:0}
+ .tabs a{display:flex;align-items:center;gap:12px;border:0;border-radius:10px;padding:12px 14px;font-size:17px;color:var(--mut)}
+ .tabs a:hover{color:var(--ink);background:var(--bg)}
+ .tabs a[aria-current]{background:var(--soft);color:var(--acc)}.tabs a[aria-current] .ic{color:var(--acc)}
+ .ic{display:inline-block}
+ .side+main{margin-left:250px;max-width:none;padding:32px clamp(24px,4vw,56px) 90px}
+ #app{max-width:820px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:0 0 11px}
+.day{display:flex;align-items:center;gap:8px;margin-bottom:10px}.day>div{flex:1;text-align:center}
+.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 22px Barlow,sans-serif}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{border:1px solid var(--line);background:none;color:var(--ink);border-radius:20px;padding:8px 14px;font:inherit;font-size:15px;min-height:40px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.stats{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.big{font:700 30px/1 "Barlow Condensed",sans-serif}.big small{font:500 15px Barlow,sans-serif;color:var(--mut)}
+.bar{height:8px;border-radius:4px;background:var(--soft);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
+.bar.fr i{background:var(--acc2)}
+.mini{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--ink);font:600 15px Barlow,sans-serif}
+.meal header{display:flex;align-items:center;gap:10px}.meal header h3{flex:1}
+.tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;font:700 20px Barlow,sans-serif}
+.tick[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.meal.done{border-color:var(--acc)}
+.sum{margin:8px 0 4px;padding:0;list-style:none}.sum li{padding:3px 0;border-bottom:1px dashed var(--line)}.sum li:last-child{border:0}
+.sum b{font-weight:600}.q{color:var(--mut);white-space:nowrap}
+.empty{color:var(--mut);font-style:italic;margin:8px 0}
+.pick{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.seg button{border:0;background:none;color:var(--ink);font:500 15px Barlow,sans-serif;padding:10px;min-height:44px}
+.seg button.on{background:var(--soft);color:var(--acc);font-weight:600}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;font:inherit}
+.opt.on{border:2px solid var(--acc);background:var(--soft)}
+details.opt summary{cursor:pointer;min-height:28px;padding:2px 0}details.opt[open]{border-color:var(--acc)}
+.opt strong{display:block}.opt span{display:block;font-size:14px;color:var(--mut)}
+label.f{display:block;font-size:14px;color:var(--mut);margin:8px 0 3px}
+select,input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;margin-top:8px}
+.sup{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}.sup input{width:20px;height:20px;accent-color:var(--acc)}
+details.s{margin-top:8px}details.s summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px}
+.note{font-size:14px;background:var(--soft);border-radius:10px;padding:8px 10px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;color:var(--mut)}
+.grp{font:600 14px Barlow,sans-serif;color:var(--acc);margin:12px 0 2px}
+ul.b{padding-left:18px;margin:0}ul.b li{margin-bottom:6px}
+.primary{width:100%;margin-top:10px;background:var(--acc);color:var(--bg);border:0;border-radius:12px;padding:13px;font:600 17px Barlow,sans-serif}
+.link{background:none;border:0;color:var(--acc);font:inherit;padding:6px 0;text-decoration:underline}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.show{opacity:1}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<aside class="side"><h1 class="brand"><span class="logo" aria-hidden="true">✦</span>Mi plan nutricional</h1><p class="sub mob">Plan de MartaPJC más tus alimentos</p>
+<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i>Mi día</a><a href="#marta"><i class="ic" aria-hidden="true">☰</i>Opciones de Marta</a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i>Alimentos</a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i>Equivalencias</a><a href="#pautas"><i class="ic" aria-hidden="true">✓</i>Pautas</a><a href="#editar"><i class="ic" aria-hidden="true">✎</i>Editar</a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
+<main>
+<div id="app"></div></main>
+<div id="toast"></div>
+<script id="gas" type="text/plain">
+// Mi plan nutricional · script de la hoja de Google
+// Guarda los datos de la app en Google Drive y copia lo que apuntas en la pestaña «Registro».
+// La app (en GitHub) se conecta con la URL de esta aplicación web y esta contraseña.
+
+const TOKEN = '__TOKEN__';
+const FILE_NAME = 'plan-nutricional-datos.json';
+
+function getFile_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('FILE_ID');
+  if (id) {
+    try { return DriveApp.getFileById(id); } catch (err) {}
+  }
+  const found = DriveApp.getFilesByName(FILE_NAME);
+  const file = found.hasNext() ? found.next() : DriveApp.createFile(FILE_NAME, '{}', 'application/json');
+  props.setProperty('FILE_ID', file.getId());
+  return file;
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// La app lee aquí tus datos
+function doGet(e) {
+  if (!e || !e.parameter || e.parameter.token !== TOKEN) return json_({ error: 'token' });
+  const txt = getFile_().getBlob().getDataAsString();
+  return ContentService.createTextOutput(txt || '{}').setMimeType(ContentService.MimeType.JSON);
+}
+
+// La app guarda aquí cada cambio
+function doPost(e) {
+  let body;
+  try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ error: 'json' }); }
+  if (body.token !== TOKEN) return json_({ error: 'token' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    getFile_().setContent(JSON.stringify(body.data));
+    try { writeSheet_(body.rows || []); } catch (err) {}
+  } finally {
+    lock.releaseLock();
+  }
+  return json_({ ok: true });
+}
+
+// Copia lo que apuntas en la pestaña «Registro» de la hoja
+function writeSheet_(list) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) return;
+  const sh = ss.getSheetByName('Registro') || ss.insertSheet('Registro');
+  const rows = [['Fecha', 'Comida', 'Opción', 'Alimentos', 'Hecha', 'Nota']].concat(list);
+  sh.clearContents();
+  const range = sh.getRange(1, 1, rows.length, 6);
+  range.setNumberFormat('@');
+  range.setValues(rows);
+  range.setVerticalAlignment('top');
+  sh.getRange(2, 4, Math.max(rows.length - 1, 1), 1).setWrap(true);
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, 6).setFontWeight('bold');
+}
+
+// Ejecútala una vez (botón ▶ Ejecutar) para dar permisos a Google Drive y a la hoja
+function autorizar() {
+  getFile_();
+  writeSheet_([]);
+  Logger.log('Listo. Ahora: Implementar > Gestionar implementaciones > editar > Nueva versión.');
+}
+</script>
+<script>
+{
+const FR=[['Plátano','1 pieza'],['Manzana','1 pieza'],['Pera','1 pieza'],['Naranja, nectarina o melocotón','1 pieza'],['Mandarina o albaricoque','2 piezas'],['Ciruela o kiwi','2 piezas'],['Uvas','150-200 g'],['Sandía o melón','150-200 g'],['Fresas, frutos rojos o frambuesas','150-200 g'],['Cerezas','150-200 g'],['Piña','150-200 g'],['Arándanos','150-200 g'],['Dátiles','30 g']];
+const CC={
+hc:[['Arroz blanco','50 g en seco · 150 g cocido'],['Patata (cruda, cocida o congelada)','255 g'],['Boniato','165 g crudo'],['Tortas de arroz o maíz','50 g'],['Pasta integral','60 g en seco · 150 g cocida'],['Pasta blanca','55 g en seco · 138 g cocida'],['Pan integral','90 g'],['Pan blanco','80 g'],['Quinoa','60 g'],['Cus-cus','50 g'],['Gnocchis de patata','105 g'],['Tortillas de trigo (fajitas)','70 g'],['Masa de pizza','85 g'],['Legumbres cocidas','100 g'],['Puré de patatas','50 g'],['Cereales integrales o corn flakes','55 g']],
+pro:[['Pechuga de pollo (o pollo en lata al natural)','150 g'],['Pechuga de pavo','140 g'],['Merluza','160 g'],['Sepia','210 g'],['Lubina, dorada o trucha','185 g'],['Calamar','310 g'],['Gambas peladas','235 g'],['Atún claro al natural','190 g'],['Mejillones al natural','170 g'],['Yogur proteico o QFB 0%','280 g'],['Carne picada de ternera','160 g'],['Lomo de cerdo','130 g'],['Filete de ternera','100 g'],['Hamburguesa de pollo','170 g'],['Jamón serrano','80 g'],['Lomo embuchado','70 g'],['Huevos (2 yemas) + claras','215 g'],['Salmón, atún rojo o bonito (crudo o lata al natural)','130 g'],['Salmón ahumado','120 g'],['Caballa en aceite de oliva','110 g, bien escurrida'],['Sardinas o anchoas en aceite de oliva','160 g, bien escurridas']],
+gra:[['Aceite de oliva (AOVE)','5 g'],['Aguacate, guacamole o aceitunas','30 g'],['Frutos secos o crema de frutos secos','10 g'],['Queso o queso de untar','20 g'],['Hummus','18 g'],['Chocolate negro >75%','10 g'],['Tomate frito','45 g'],['Yogur griego light','75 g']]};
+const PROT_BATIDO=[['Whey protein','25 g + 200 ml leche desnatada o almendras zero'],['Pudding proteico','38 g + 200 ml leche desnatada o almendras zero'],['Yogur +proteínas, natillas proteicas, QFB 0% o kéfir','250 g']];
+const IDEAS=[];
+const M=[
+{id:'des',n:'Desayuno',g:{
+ hc:[['Weetabix, corn flakes o cereales de espelta sin azúcar','50 g'],['Pan integral, trigo, espelta o centeno','85 g'],['Harina o copos de avena','60 g'],['Papilla o crema de arroz','40 g']],
+ pro:[['Whey protein','con cereales: 20 g + 200 ml leche semi · batido de avena o crema de arroz: 25 g + 200 ml leche desnatada o almendras zero'],['Pudding proteico','con cereales: 30 g + 200 ml leche semi · batido de avena o crema de arroz: 38 g'],['Huevos + claras','2 huevos + 180 g claras'],['Fiambre de pollo, pavo o jamón cocido','100 g (o 50 g + 40 g queso cottage)'],['Jamón serrano','70 g'],['Lomo embuchado','60 g'],['Yogur +proteínas, natillas proteicas, QFB 0% o kéfir','250 g'],['Queso fresco de Burgos 0%','180 g']],
+ gra:[['Frutos secos o crema de cacahuete','20 g con cereales, yogur, batido o crema de arroz · 10 g con tortitas o tostadas'],['Queso','10 g con tortilla · 30 g con fiambre, jamón o lomo'],['Aguacate o guacamole','60 g con fiambre de pollo o pavo · 40 g con jamón o lomo'],['Queso cottage + guacamole','40 g + 60 g, con fiambre de pollo o pavo']],
+ fru:FR,lac:[['Leche semi o desnatada','200 ml (un vaso)'],['Bebida de almendras zero','200 ml']]},
+ o:[
+ {c:'Dulces',n:'Yogur de proteínas o QFB con cereales',i:['Corn flakes o cereales sin azúcar · 50 g','Queso fresco batido o yogur +prot · 250 g','Frutos secos o crema de cacahuete · 20 g','Pieza de fruta']},
+ {c:'Dulces',n:'Tostadas francesas o «torrijas fit»',i:['Pan integral trigo, espelta o centeno · 85 g','2 huevos + claras · 180 g','Frutos secos o crema de cacahuete · 10 g','Pieza de fruta']},
+ {c:'Dulces',n:'Cereales con leche y proteína',i:['Corn flakes o cereales sin azúcar · 50 g','Leche semi · 200 ml (un vaso)','Whey protein · 20 g','Frutos secos o crema de cacahuete · 20 g','Pieza de fruta']},
+ {c:'Dulces',n:'Tortitas de avena proteicas',i:['Harina o copos de avena · 60 g','Leche semi · 200 ml','2 huevos + claras · 180 g','Frutos secos o crema de cacahuete · 10 g','Pieza de fruta']},
+ {c:'Saladas',n:'Pan con huevos o bocadillo de tortilla',i:['Pan integral trigo, espelta o centeno · 85 g','2 huevos + claras · 180 g','Queso · 10 g','Pieza de fruta']},
+ {c:'Saladas',n:'Bocadillo de pavo o pollo con guacamole',i:['Pan integral trigo, espelta o centeno · 85 g','Embutido de pollo o pavo · 50 g','Queso cottage · 40 g','Guacamole · 60 g','Pieza de fruta']},
+ {c:'Saladas',n:'Tostadas con jamón serrano y guacamole',i:['Pan integral trigo, espelta o centeno · 85 g','Jamón serrano · 70 g','Guacamole · 40 g','Pieza de fruta'],x:'Anotado en el PDF: 60 g lomo embuchado o 180 g queso fresco de Burgos 0%, con 13 g de frutos secos.'},
+ {c:'Saladas',n:'Sándwich mixto de pollo o de pavo',i:['Pan integral trigo, espelta o centeno · 85 g','Embutido de pollo o pavo · 100 g','Queso en lonchas · 30 g','Pieza de fruta']},
+ {c:'Rápidas',n:'Batido de avena con proteína',i:['Harina de avena · 60 g','Whey protein · 25 g','Frutos secos o crema de cacahuete · 20 g','Pieza de fruta']},
+ {c:'Rápidas',n:'Papilla o crema de arroz con prote',i:['Papilla o crema de arroz · 40 g','Whey protein · 25 g','Frutos secos o crema de cacahuete · 20 g','Pieza de fruta']}],
+ sup:['Multivitamínico · 1 cápsula','Creatina · 7 g','Omega 3 · 1 cápsula','Vitamina D · 1 cápsula','OvaPRO · 2 cápsulas','Glow Up · 10 g']},
+{id:'mm',n:'Media mañana',g:{fru:FR,pro:PROT_BATIDO},
+ o:[{c:'Dulces',n:'Batido de proteínas o caseína',i:['Whey protein · 25 g','Pieza de fruta']},{c:'Dulces',n:'Yogures proteicos o queso fresco batido',i:['Yogures +prot o QFB · 250 g','Pieza de fruta']}],sup:[]},
+{id:'com',n:'Comida',g:CC,o:IDEAS,sup:['Omega 3 · 1 cápsula']},
+{id:'snk',n:'Merienda / snack',g:{
+ hc:[['Weetabix, corn flakes o cereales de espelta','20 g'],['Pan integral, trigo, espelta o centeno','35 g'],['Harina o copos de avena','30 g']],
+ pro:[['Whey protein','25 g'],['Pudding proteico','38 g'],['Yogur +proteínas, natillas, QFB 0% o kéfir','250 g'],['Huevos + claras','2 + 180 g (tostadas francesas) · 1 + 180 g (tortitas o bocata)'],['Fiambre de pollo, pavo o jamón cocido','100 g'],['Jamón serrano','70 g'],['Lomo embuchado','60 g'],['Queso fresco de Burgos 0%','180 g']],
+ gra:[['Frutos secos o crema de frutos secos','20 g con cereales, yogur o QFB · 10 g con tortitas o tostadas'],['Chocolate negro >75%','20 g con cereales, yogur o QFB · 10 g con tortitas o tostadas'],['Queso','30 g (bocata de tortilla o con fiambre)'],['Aguacate o guacamole','60 g con fiambre · 40 g con jamón o Burgos']],
+ fru:FR},
+ o:[
+ {c:'Dulces',n:'Yogur de proteínas o QFB con cereales',i:['Corn flakes o cereales sin azúcar · 20 g','Queso fresco batido o yogur +prot · 250 g','Frutos secos o chocolate >70% · 20 g','Pieza de fruta']},
+ {c:'Dulces',n:'Tostadas francesas o «torrijas fit»',i:['Pan integral trigo, espelta o centeno · 35 g','2 huevos + claras · 180 g','Frutos secos o chocolate >70% · 10 g','Pieza de fruta']},
+ {c:'Dulces',n:'Cereales con proteína',i:['Corn flakes o cereales sin azúcar · 20 g','Whey protein · 25 g','Frutos secos o chocolate >70% · 20 g','Pieza de fruta']},
+ {c:'Dulces',n:'Tortitas de avena proteicas',i:['Harina o copos de avena · 30 g','1 huevo + claras · 180 g','Frutos secos o chocolate >70% · 10 g','Pieza de fruta']},
+ {c:'Saladas',n:'Pan con huevos o bocadillo de tortilla',i:['Pan integral trigo, espelta o centeno · 35 g','1 huevo + claras · 180 g','Queso · 30 g','Pieza de fruta']},
+ {c:'Saladas',n:'Bocadillo de pavo o pollo con guacamole',i:['Pan integral trigo, espelta o centeno · 35 g','Embutido de pollo o pavo · 100 g','Guacamole · 60 g','Pieza de fruta']},
+ {c:'Saladas',n:'Tostadas con jamón serrano y guacamole',i:['Pan integral trigo, espelta o centeno · 35 g','Jamón serrano 70 g o queso fresco de Burgos 0% 180 g','Guacamole · 40 g','Pieza de fruta'],x:'Anotado en el PDF: frutos secos 13 g.'},
+ {c:'Saladas',n:'Sándwich mixto de pollo o de pavo',i:['Pan integral trigo, espelta o centeno · 35 g','Embutido de pollo o pavo · 100 g','Queso en lonchas · 30 g','Pieza de fruta']}],
+ sup:[]},
+{id:'cen',n:'Cena',g:CC,o:IDEAS,sup:['Omega 3 · 1 cápsula','Bisglicinato de magnesio · 2 cápsulas','OvaPRO · 2 cápsulas']}];
+const GN={hc:'Hidratos',pro:'Proteína',gra:'Grasa',fru:'Fruta',lac:'Leche'};
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const meal=id=>M.find(m=>m.id===id);
+let S={days:{},opt:{},ed:{},sup:{}},cur=new Date(),open=null,pv='marta',q='';
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('nutricion')||'{}'))}catch(e){}
+// Sincronización: cuando la app se abre desde la hoja de Google (Apps Script), los datos viven en Google Drive
+const GS=typeof google==='object'&&google.script&&google.script.run?google.script.run:null;
+const cfgSig=()=>JSON.stringify([S.opt,S.ed,S.sup]);
+let lastCfg=null,daySig={};
+function stamp(){const now=Date.now();if(lastCfg!==null&&cfgSig()!==lastCfg)S.cu=now;lastCfg=cfgSig();
+ for(const k in S.days){const d=S.days[k],s=JSON.stringify(Object.assign({},d,{u:0}));if(daySig[k]!==s)d.u=now;daySig[k]=s}}
+const resig=()=>{lastCfg=cfgSig();daySig={};for(const k in S.days)daySig[k]=JSON.stringify(Object.assign({},S.days[k],{u:0}))};
+const save=()=>{stamp();try{localStorage.setItem('nutricion',JSON.stringify(S))}catch(e){}if(Sync.on)Sync.later()};
+function merge(a,b){const o={days:{}},ks=new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})]);
+ ks.forEach(k=>{const x=(a.days||{})[k],y=(b.days||{})[k];o.days[k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)});
+ const c=(b.cu||0)>(a.cu||0)?b:a;o.opt=c.opt||{};o.ed=c.ed||{};o.sup=c.sup||{};o.cu=c.cu||0;return o}
+// Igual que la app de entreno: la app (en GitHub) habla con el script de la hoja mediante su URL y una contraseña
+const SYNC_KEY='nutricion-sync';let roff=false;
+const Sync={busy:false,again:false,t:null,st:'',last:null,err:'',
+ cfg:(()=>{try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{}}catch(e){return {}}})(),
+ get on(){return !!(GS||(this.cfg.url&&this.cfg.token))},
+ keep(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(this.cfg))}catch(e){}},
+ token(){if(!this.cfg.token){const a=new Uint8Array(18);crypto.getRandomValues(a);this.cfg.token=[...a].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%32]).join('');this.keep()}return this.cfg.token},
+ async load(){if(GS)return this.call('cargar');
+  const u=this.cfg.url+(this.cfg.url.includes('?')?'&':'?')+'token='+encodeURIComponent(this.cfg.token)+'&t='+Date.now();
+  const r=await fetch(u,{redirect:'follow',cache:'no-store'});const t=await r.text();let d;try{d=JSON.parse(t)}catch(_){throw new Error('la URL no responde como el script de la hoja')}
+  if(d&&d.error)throw new Error(d.error==='token'?'la contraseña no coincide con la del script':d.error);return d&&d.days?JSON.stringify(d):''},
+ async push(p){if(GS)return this.call('guardar',JSON.stringify(p));
+  const r=await fetch(this.cfg.url,{method:'POST',redirect:'follow',body:JSON.stringify(Object.assign({token:this.cfg.token},p))});
+  const d=await r.json();if(d&&d.error)throw new Error(d.error==='token'?'la contraseña no coincide con la del script':d.error);return d},
+ link(){return location.href.split('#')[0]+'#sync='+btoa(unescape(encodeURIComponent(JSON.stringify({u:this.cfg.url,k:this.cfg.token}))))},
+ fromLink(s){const m=String(s).match(/#sync=([A-Za-z0-9+\/=_-]+)/);if(!m)return false;
+  try{const o=JSON.parse(decodeURIComponent(escape(atob(m[1]))));if(!o.u||!o.k)return false;this.cfg={url:o.u,token:o.k};this.keep();return true}catch(e){return false}},
+ async connect(url){url=String(url||'').trim();
+  if(this.fromLink(url)){toast('Conectando…');await this.run();draw();return}
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url))return toast('Pega la URL de la aplicación web (empieza por https://script.google.com/)');
+  this.token();const prev=this.cfg.url;this.cfg.url=url.replace(/\/macros\/u\/\d+\//,'/macros/');
+  try{await this.load();this.keep();await this.run();draw();toast(this.st==='ok'?'Conectado a Google Drive ✓':'No se pudo sincronizar: '+this.err)}
+  catch(e){this.cfg.url=prev;this.keep();toast('No se pudo conectar: '+(e.message==='Failed to fetch'?'sin acceso a Google desde aquí':e.message))}},
+ off(){this.cfg={};this.keep();this.st='';this.show();draw();toast('Este dispositivo ya no sincroniza')},
+ code(){return $('#gas').textContent.replace('__TOKEN__',this.token())},
+ show(){const e=$('#sync');if(!e)return;e.textContent=!this.on?'':this.st==='busy'?'☁︎ Sincronizando…':this.st==='err'?'☁︎ Pendiente de sincronizar':this.last?'☁︎ Sincronizado '+this.last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'☁︎ Google Drive'},
+ later(){clearTimeout(this.t);this.t=setTimeout(()=>this.run(),1500)},
+ call(fn,arg){return new Promise((ok,ko)=>{const r=google.script.run.withSuccessHandler(ok).withFailureHandler(ko);arg===undefined?r[fn]():r[fn](arg)})},
+ async run(){if(!this.on)return;if(this.busy){this.again=true;return}this.busy=true;this.st='busy';this.show();
+  try{const raw=await this.load();const R=raw?JSON.parse(raw):null;
+   if(R&&R.days){const m=merge(S,R),before=JSON.stringify(S);S=m;
+    if(JSON.stringify(S)!==before){try{localStorage.setItem('nutricion',JSON.stringify(S))}catch(_){}applyEd();resig();if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))draw()}}
+   await this.push({data:S,rows:rows()});this.st='ok';this.last=new Date();this.err=''}
+  catch(e){this.st='err';this.err=navigator.onLine===false?'sin conexión':e.message}
+  this.busy=false;this.show();if(this.again){this.again=false;this.run()}}};
+// Registro legible para la pestaña «Registro» de la hoja
+function rows(){const out=[];Object.keys(S.days).sort().reverse().forEach(k=>{const d=S.days[k];M.forEach(x=>{const m=d.m&&d.m[x.id];if(!m)return;const it=items(x,m);if(!it.length&&!m.ok&&!m.nt)return;
+ out.push([k,x.n,m.mo==='marta'&&m.o!=null&&x.o[m.o]?'Marta · '+x.o[m.o].n:m.mo==='yo'?'Montada por mí':'',it.map(([a,b])=>a+(b?' · '+b:'')).join('\n'),m.ok?'Sí':'',m.nt||''])})});return out}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')Sync.run()});
+const defTipo=d=>[1,2,3,5,6].includes(d.getDay())?'pesas':'descanso';
+const day=(w)=>{const k=key(cur);let d=S.days[k];if(!d){d={t:defTipo(cur),w:0,m:{}};if(w)S.days[k]=d}return d};
+const ms=(d,id,w)=>{let m=d.m[id];if(!m){m={mo:'',o:null,s:{},ok:false,sp:{},nt:''};if(w)d.m[id]=m}return m};
+function toast(t){const e=$('#toast');e.textContent=t;e.className='show';setTimeout(()=>e.className='',1800)}
+function items(M_,m){
+ if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o],f=FR[m.s.fru];return o?o.i.map(t=>{if(/^pieza de fruta$/i.test(t))return f?[f[0],f[1]]:['Pieza de fruta','elige cuál'];const [a,b]=t.split(' · ');return [a,b||'']}):[]}
+ if(m.mo==='yo')return Object.keys(M_.g).filter(g=>m.s[g]!==''&&m.s[g]!=null).map(g=>{const f=M_.g[g][m.s[g]];return f?[f[0],f[1]]:null}).filter(Boolean);
+ return []}
+function fruit(M_,m){if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o];return o&&o.i?o.i.some(t=>/fruta/i.test(t))?1:0:0}return m.mo==='yo'&&m.s.fru!==''&&m.s.fru!=null?1:0}
+function dateLabel(){const t=new Date();const diff=Math.round((new Date(cur.getFullYear(),cur.getMonth(),cur.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+ const f=cur.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return (diff===0?'Hoy':diff===1?'Mañana':diff===-1?'Ayer':f.charAt(0).toUpperCase()+f.slice(1))+(Math.abs(diff)<=1?'<br><small class="meta">'+f+'</small>':'')}
+function hoy(){
+ const d=day(),dist=!!S.opt.dist,pesas=dist&&d.t==='pesas',goal=pesas?3:2,fr=M.reduce((a,x)=>a+fruit(x,ms(d,x.id)),0),done=M.filter(x=>ms(d,x.id).ok).length;
+ app.innerHTML=`<div class="day"><button class="nav" data-d="-1" aria-label="Día anterior">‹</button><div><h2>${dateLabel()}</h2></div><button class="nav" data-d="1" aria-label="Día siguiente">›</button></div>
+ ${dist?`<div class="row" style="justify-content:center;margin-bottom:10px"><button class="chip ${d.t==='pesas'?'on':''}" data-t="pesas">Día de pesas</button><button class="chip ${d.t==='descanso'?'on':''}" data-t="descanso">Descanso</button></div>`:''}
+ <div class="stats"><section class="card"><div class="meta">Agua</div><div class="big">${(d.w/1000).toLocaleString('es-ES')} <small>de ${goal} L</small></div><div class="bar"><i style="width:${Math.min(100,d.w/goal/10)}%"></i></div><div class="row"><button class="mini" data-w="-250" aria-label="Quitar 250 ml">−</button><button class="mini" data-w="250" style="flex:1">+250 ml</button><button class="mini" data-w="500" style="flex:1">+500</button></div></section>
+ <section class="card"><div class="meta">Fruta</div><div class="big">${fr} <small>de 3</small></div><div class="bar fr"><i style="width:${Math.min(100,fr/3*100)}%"></i></div><div class="meta">${done} de 5 comidas hechas</div></section></div>
+ ${(!dist||pesas)&&supl('pre').length?`<section class="card"><h3>Pre-entreno</h3>${supl('pre').map(s=>`<label class="sup"><input type="checkbox" data-pre="${esc(s)}" ${d.pre&&d.pre[s]?'checked':''}> ${esc(s)}</label>`).join('')}<p class="meta" style="margin-top:4px">Deja 1 h – 1 h 30 entre el preentreno y el entrenamiento.</p></section>`:''}
+ ${M.map(x=>mealCard(d,x)).join('')}
+ <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#pautas">Pautas</a>.'}</p>`}
+function mealCard(d,x){
+ const m=ms(d,x.id),it=items(x,m),isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
+ const sups=supl(x.id);
+ return `<section class="card meal ${m.ok?'done':''}"><header><h3>${x.n}</h3><button class="tick" data-ok="${x.id}" aria-pressed="${m.ok}" aria-label="Marcar ${x.n} como hecha">✓</button></header>
+ ${o?`<div class="meta" style="margin-top:4px">Opción de Marta · ${esc(o.n)}</div>`:m.mo==='yo'&&it.length?'<div class="meta" style="margin-top:4px">Montada por ti</div>':''}
+ ${it.length?`<ul class="sum">${it.map(([a,b])=>`<li><b>${esc(a)}</b>${b?` <span class="q">· ${esc(b)}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">Sin elegir todavía</p>'}
+ ${o&&o.x?`<p class="note">${esc(o.x)}</p>`:''}
+ <div class="row"><button class="chip ${isOpen?'on':''}" data-open="${x.id}">${isOpen?'Cerrar':it.length?'Cambiar':'Elegir'}</button>${it.length?`<button class="chip" data-clear="${x.id}">Vaciar</button>`:''}</div>
+ ${isOpen?picker(x,m):''}
+ ${sups.length?`<h4>Suplementos</h4>${sups.map((s,i)=>`<label class="sup"><input type="checkbox" data-sp="${x.id}" data-i="${esc(s)}" ${m.sp[s]?'checked':''}> ${esc(s)}</label>`).join('')}`:''}
+ <details class="s" ${m.nt?'open':''}><summary>Notas y verduras (libres, sin pesar)</summary><textarea rows="2" data-nt="${x.id}" placeholder="Ej.: 300 g verduras al grill, café solo">${esc(m.nt)}</textarea></details></section>`}
+function picker(x,m){
+ const cc=x.id==='com'||x.id==='cen';
+ const opts=x.o.map((o,i)=>({o,i})),cats=[...new Set(x.o.map(o=>o.c))];
+ const frSel=`<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:10px"><option value="">Elige la fruta</option>${FR.map((f,i)=>`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
+ const marta=cats.map(c=>`<h4>${esc(c)}</h4>`+opts.filter(e=>e.o.c===c).map(({o,i})=>{const on=!cc&&m.mo==='marta'&&m.o===i;return `<button class="opt ${on?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>${on&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frSel:''}`}).join('')).join('');
+ const yo=Object.keys(x.g).map(g=>`<label class="f" for="s-${x.id}-${g}">${GN[g]}</label><select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${x.g[g].map((f,i)=>`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`).join('');
+ if(cc)pv='yo';
+ return `<div class="pick">${cc?'':`<div class="seg"><button class="${pv==='marta'?'on':''}" data-pv="marta">Opciones de Marta</button><button class="${pv==='yo'?'on':''}" data-pv="yo">Me la monto yo</button></div>`}
+ ${pv==='marta'?marta:`<p class="meta">${cc?'Elige una opción de cada macronutriente y combínalas. Verdura al gusto, sin pesar.':'Elige por grupos; las cantidades salen de la pestaña Alimentos.'}</p>${yo}`}</div>`}
+let mv='des';
+function martaV(){
+ const x=meal(mv);
+ app.innerHTML='<h2>Opciones de Marta</h2><p class="sub">Tal y como vienen en el plan. Elige la comida y abre la opción que quieras ver.</p>'+
+ `<div class="row" style="margin-bottom:12px">${['des','mm','snk'].map(id=>`<button class="chip ${mv===id?'on':''}" data-mv="${id}">${meal(id).n==='Merienda / snack'?'Snack':meal(id).n}</button>`).join('')}</div>`+
+ `<section class="card"><h3>${x.n}</h3>`+[...new Set(x.o.map(o=>o.c))].map(c=>`<h4>${esc(c)}</h4>`+x.o.map((o,i)=>o.c!==c?'':`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${o.x?`<p class="note">${esc(o.x)}</p>`:''}<button class="link" data-use="${x.id}" data-i="${i}">Usar hoy</button></details>`).join('')).join('')+'</section>'}
+function tbl(rows){return `<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}
+function filt(rows){if(!q)return rows;const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return rows.filter(r=>n(r[0]+' '+r[1]).includes(n(q)))}
+function equiv(){
+ app.innerHTML=`<h2>Alimentos</h2><p class="sub">Todo se pesa en crudo salvo la legumbre, que va cocida.</p><input id="q" type="search" placeholder="Buscar alimento (p. ej. salmón)" value="${esc(q)}" autocomplete="off"><div id="eq" style="margin-top:12px"></div>`;
+ eqBody()}
+function eqBody(){
+ const secs=[['Desayuno','des'],['Media mañana','mm'],['Comida y cena','com'],['Merienda / snack','snk']];
+ let h=secs.map(([t,id])=>{const x=meal(id);const parts=Object.keys(x.g).filter(g=>g!=='fru').map(g=>{const r=filt(x.g[g]);return r.length?`<div class="grp">${GN[g]}</div>${tbl(r)}`:''}).join('');return parts?`<section class="card"><h3>${t}</h3>${parts}</section>`:''}).join('');
+ const fr=filt(FR);if(fr.length)h+=`<section class="card"><h3>Fruta</h3><p class="meta">Una ración. Objetivo: 3 al día.</p>${tbl(fr)}</section>`;
+ $('#eq').innerHTML=h||'<p class="empty">Nada coincide con la búsqueda.</p>'}
+function pautas(){
+ app.innerHTML=`<h2>Pautas</h2>
+ <section class="card"><h3>Objetivo</h3><p>Mejora de la composición corporal y pérdida de grasa. Marta revisa cómo evolucionan físico y peso las dos primeras semanas y ajusta cantidades o cardio y NEAT según la respuesta. Con tu trabajo activo no hace falta cardio específico: mantén tu media actual.</p></section>
+ <section class="card"><h3>Cómo seguir el plan</h3><ul class="b"><li>Desayunos: 10 opciones (4 dulces, 4 saladas, 2 rápidas). Elige la que te apetezca cada día.</li><li>Snack: igual que el desayuno, con 8 opciones.</li><li>Comidas y cenas: combina hidrato, proteína y grasa. Son intercambiables entre sí.</li><li>Verdura sin pautar: añádela a todo, en ensaladas, gazpachos o cremas.</li><li>Todo se pesa en crudo, salvo la legumbre, que va cocida.</li><li>Puedes cambiar el orden de las comidas sin problema.</li></ul></section>
+ <section class="card"><h3>Recomendaciones</h3><ul class="b"><li>Plancha, horno o asado. Evita frituras y empanados; AOVE para cocinar, sin pasarte.</li><li>2 L de agua al día + 1 L mínimo durante el entreno.</li><li>Nada de bebidas azucaradas ni alcohol. Las zero se pueden tomar, aunque los edulcorantes pueden inflamar.</li><li>Salsas y mermeladas zero permitidas, con la misma advertencia.</li><li>Acompaña todas las comidas de verdura.</li><li>En el desayuno, la avena en copos sacia más por su fibra.</li><li>Deja 1 h – 1 h 30 entre el preentreno y el entreno.</li><li>Sin comida libre pautada. Si comes fuera por compromiso, sin problema. Si la dieta te da ansiedad, díselo a Marta.</li></ul></section>
+ <section class="card"><h3>Revisiones</h3><p>Todos los <b>jueves</b>. Formulario por Telegram y fotos de frente, perfil y espalda.</p></section>
+ <section class="card"><h3>Opciones</h3><label class="sup"><input type="checkbox" data-opt="dist" ${S.opt.dist?'checked':''}> Distinguir días de pesas y de descanso</label><p class="meta" style="margin-top:4px">Si lo activas, cada día eliges «Día de pesas» o «Descanso»: el pre-entreno solo sale los días de pesas y la meta de agua sube a 3 L esos días. Desactivado, el pre-entreno sale todos los días y la meta de agua es 2 L.</p></section>
+ <section class="card" id="sincro"><h3>☁︎ Sincronizar iPhone y ordenador (Google Drive)</h3>${Sync.on?`<p>${esc(Sync.st==='err'?'Pendiente de sincronizar ('+Sync.err+')':Sync.last?'Sincronizado a las '+Sync.last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'Conectada a tu hoja de Google')}</p><p class="meta">Se sincroniza al abrir la app, al volver a ella y cada vez que cambias algo. Todo se guarda en tu Google Drive (<b>plan-nutricional-datos.json</b>) y lo que apuntas sale también en la pestaña <b>Registro</b> de la hoja.</p><button class="primary" data-sync="1">Sincronizar ahora</button>${GS?'':`<button class="chip" data-slink="1" style="margin-top:8px">Enviar enlace a otro dispositivo</button> <button class="chip" data-soff="1" style="margin-top:8px">Desconectar</button><p class="meta" style="margin-top:8px">El enlace configura el otro dispositivo de un toque. Lleva tu contraseña: mándatelo solo a ti (Notas, WhatsApp contigo misma…).</p>`}`:
+ `<p class="meta">Se configura una vez en el ordenador. Después, en el iPhone basta con abrir un enlace.</p>
+ <ol class="meta" style="padding-left:20px;line-height:1.6;margin:6px 0 10px">
+ <li>Abre tu hoja «Plan nutricional» → menú <b>Extensiones → Apps Script</b>.</li>
+ <li>En <b>Código.gs</b> borra todo y pega este código (ya lleva tu contraseña): <button class="chip" data-gas="1">Copiar código</button></li>
+ <li>Guarda (💾), elige la función <b>autorizar</b> y pulsa <b>▶ Ejecutar</b>.</li>
+ <li><b>Implementar → Gestionar implementaciones → ✎</b> → Versión: <b>Nueva versión</b> → <b>Implementar</b>. (Si aún no tienes ninguna: Nueva implementación → Aplicación web, ejecutar como <b>Yo</b>, acceso <b>Cualquier usuario</b>.)</li>
+ <li>Copia la URL de la aplicación web, pégala aquí y pulsa Conectar:</li></ol>
+ <input type="url" id="gsurl" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%"><button class="primary" data-conn="1">Conectar</button>
+ <p class="meta" style="margin-top:8px">¿Ya lo configuraste en otro dispositivo? Abre aquí el enlace que te enviaste, o pégalo en la casilla.</p>`}</section>
+ <section class="card"><h3>Copia de seguridad</h3><p class="meta">Tus días se guardan en ${Sync.on?'Google Drive y en este dispositivo':'este dispositivo'}. Copia el texto y guárdalo en Notas; para pasarlo al otro dispositivo, pégalo abajo y restaura.</p><button class="primary" data-copy="1">Copiar copia</button><textarea id="bk" rows="3" placeholder="Pega aquí tu copia"></textarea><button class="chip" data-restore="1" style="margin-top:8px">Restaurar</button></section>`}
+// Suplementos: lista original de DÍA ENTRENO; S.sup[id] la sustituye cuando la editas
+const SUPS=[['des','Desayuno'],['mm','Media mañana'],['com','Comida'],['snk','Merienda / snack'],['cen','Cena'],['pre','Pre-entreno']];
+const SUP0={pre:['WildRipper · 1 cápsula, 45 min antes de entrenar']};M.forEach(x=>SUP0[x.id]=x.sup);
+const supl=id=>(S.sup[id]||SUP0[id]||[]).filter(s=>s.trim());
+// Cambios de cantidades: se guardan en S.ed encima de los valores originales
+const LISTS=[];
+M.forEach(x=>Object.keys(x.g).forEach(g=>{const arr=x.g[g];if(LISTS.some(l=>l[1]===arr))return;LISTS.push([g==='fru'?'fr':x.g===CC?'cc:'+g:x.id+':'+g,arr])}));
+// Cada línea de una opción de Marta apunta a su alimento de la pestaña Alimentos: 'lista:grupo:fila[:parte]'.
+// La parte es el trozo separado por « · » cuando la cantidad depende del uso (p. ej. 20 g con cereales · 10 g con tortitas).
+const REF={
+ des:[['des:hc:0','des:pro:6','des:gra:0:0'],['des:hc:1','des:pro:2','des:gra:0:1'],['des:hc:0','des:lac:0','des:pro:0:0','des:gra:0:0'],['des:hc:2','des:lac:0','des:pro:2','des:gra:0:1'],
+  ['des:hc:1','des:pro:2','des:gra:1:0'],['des:hc:1','des:pro:3','des:gra:3','des:gra:3'],['des:hc:1','des:pro:4','des:gra:2:1'],['des:hc:1','des:pro:3','des:gra:1:1'],
+  ['des:hc:2','des:pro:0:1','des:gra:0:0'],['des:hc:3','des:pro:0:1','des:gra:0:0']],
+ mm:[['mm:pro:0'],['mm:pro:2']],
+ snk:[['snk:hc:0','snk:pro:2','snk:gra:0:0'],['snk:hc:1','snk:pro:3:0','snk:gra:0:1'],['snk:hc:0','snk:pro:0','snk:gra:0:0'],['snk:hc:2','snk:pro:3:1','snk:gra:0:1'],
+  ['snk:hc:1','snk:pro:3:1','snk:gra:2'],['snk:hc:1','snk:pro:4','snk:gra:3:0'],['snk:hc:1',['snk:pro:5','snk:pro:7'],'snk:gra:3:1'],['snk:hc:1','snk:pro:4','snk:gra:2']]};
+const nums=s=>(s.match(/\d+(?:[.,]\d+)?/g)||[]);
+function adjust(line,refs){
+ for(const r of [].concat(refs)){const [l,g,ix,p]=r.split(':'),e=(LISTS.find(z=>z[0]===l+':'+g)||[])[1];const f=e&&e[+ix];if(!f||f[1]===f[2])continue;
+  let a=f[2],b=f[1];if(p!=null){a=a.split(' · ')[+p];b=b.split(' · ')[+p]}if(a==null||b==null)continue;
+  const na=nums(a),nb=nums(b);if(na.length!==nb.length)continue;
+  na.forEach((v,k)=>{if(v!==nb[k])line=line.replace(new RegExp('(^|[^\\d.,])'+v.replace('.','\\.')+'(?![\\d.,])','g'),'$1'+nb[k])})}
+ return line}
+function applyEd(){
+ for(const k in S.ed)if(k.startsWith('o:'))delete S.ed[k];
+ for(const [k,arr] of LISTS)arr.forEach((f,i)=>{if(f[2]==null)f[2]=f[1];const v=S.ed['g:'+k+':'+i];f[1]=v?v:f[2]});
+ M.forEach(x=>x.o.forEach((o,i)=>{if(!o.i0)o.i0=o.i.slice();const R=(REF[x.id]||[])[i]||[];o.i=o.i0.map((t,j)=>R[j]?adjust(t,R[j]):t)}))}
+let ev='des',rall=false;
+function fld(k,lab,cur,orig){const id='e-'+k.replace(/[^a-z0-9]/gi,'-');
+ return `<label class="f" for="${id}">${esc(lab)}</label><input id="${id}" data-ek="${esc(k)}" data-orig="${esc(orig)}" value="${esc(cur)}">${cur!==orig?`<p class="meta" style="margin:3px 0 0">Original: ${esc(orig)} <button class="link" data-er="${esc(k)}">Restablecer</button></p>`:''}`}
+function lst(k,arr){return arr.map((f,i)=>fld('g:'+k+':'+i,f[0],f[1],f[2])).join('')}
+function editar(){
+ const secs=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta'],['sup','Suplementos']],n=Object.keys(S.ed).length+Object.keys(S.sup).length;
+ let h=`<h2>Editar cantidades</h2><p class="sub">Cuando Marta te cambie una cantidad, cámbiala aquí. Se aplica en toda la app: en sus opciones y en las comidas que ya tengas elegidas.</p><div class="row" style="margin-bottom:12px">${secs.map(([id,t])=>`<button class="chip ${ev===id?'on':''}" data-ev="${id}">${t}</button>`).join('')}</div>`;
+ if(ev==='sup')h+=SUPS.map(([id,t])=>`<section class="card"><h3>${t}</h3>${(S.sup[id]||SUP0[id]||[]).map((s,i)=>`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input data-su="${id}" data-i="${i}" value="${esc(s)}" placeholder="Suplemento · cantidad" aria-label="Suplemento ${i+1} de ${t}"><button class="chip" data-sud="${id}" data-i="${i}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Sin suplementos</p>'}<div class="row" style="margin-top:8px"><button class="chip" data-sua="${id}">+ Añadir suplemento</button>${S.sup[id]?`<button class="link" data-sur="${id}">Volver al original</button>`:''}</div></section>`).join('');
+ else if(ev==='fr')h+=`<section class="card"><h3>Fruta</h3>${lst('fr',FR)}</section>`;
+ else if(ev==='cc')h+=`<section class="card"><h3>Comida y cena</h3>${['hc','pro','gra'].map(g=>`<div class="grp">${GN[g]}</div>${lst('cc:'+g,CC[g])}`).join('')}</section>`;
+ else{const x=meal(ev),ch=x.o.filter(o=>o.i.some((t,j)=>t!==o.i0[j]));
+  h+=`<section class="card"><h3>${x.n}</h3><p class="meta">Las opciones de Marta que usan cada alimento se ajustan solas.</p>${Object.keys(x.g).filter(g=>g!=='fru').map(g=>`<div class="grp">${GN[g]}</div>${lst(ev+':'+g,x.g[g])}`).join('')}</section>`;
+  if(ch.length)h+=`<section class="card"><h3>Opciones de Marta ajustadas</h3>${ch.map(o=>`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map((t,j)=>`<li>${esc(t)}${t!==o.i0[j]?` <span class="q">(antes ${esc((o.i0[j].split(' · ')[1])||o.i0[j])})</span>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`}
+ h+=`<section class="card"><h3>Cambios guardados</h3><p class="meta">${n?n+(n>1?' cambios guardados':' cambio guardado')+' (cantidades o listas de suplementos). Entran en la copia de seguridad de Pautas.':'Todo está como en el plan original.'}</p>${n?`<button class="chip" data-erall="1">${rall?'Pulsa otra vez para volver al plan original':'Volver todo al plan original'}</button>`:''}</section>`;
+ app.innerHTML=h}
+// Calculadora de equivalencias: regla de tres entre alimentos del mismo grupo y comida
+const VR=/(\d+(?:[.,]\d+)?)(?:\s*-\s*(\d+(?:[.,]\d+)?))?\s*(g|ml|piezas?|huevos?|c[áa]psulas?)\b/i;
+const num=s=>parseFloat(String(s).replace(',','.'));
+function variants(q){return q.split(' · ').map(p=>{const m=p.match(VR);if(!m)return null;const lo=num(m[1]),hi=m[2]?num(m[2]):lo;
+ const before=p.slice(0,m.index).replace(/[:\s]+$/,'').trim(),after=p.slice(m.index+m[0].length).replace(/^[,\s]+/,'').trim();
+ return {lo,hi,u:m[3].toLowerCase(),ctx:before||after.replace(/^\(|\)$/g,'')}}).filter(Boolean)}
+const fmt=(v,u)=>{const r=/^(g|ml)$/.test(u)?Math.round(v):Math.round(v*10)/10;return r.toLocaleString('es-ES')};
+const un=(v,u)=>/^(g|ml)$/.test(u)?u:(u.replace(/s$/,'')+(Math.round(v*10)/10===1?'':'s'));
+let cm='cc',cg='pro',cf='0:0',cq='';
+function calcGroups(){const g=cm==='cc'?CC:cm==='fr'?{fru:FR}:meal(cm).g;return g}
+function equivalencias(){
+ const G=calcGroups();if(!G[cg])cg=Object.keys(G).filter(k=>k!=='fru'||cm==='fr')[0];
+ const L=G[cg],opts=[];L.forEach((f,i)=>variants(f[1]).forEach((v,j,a)=>opts.push([i+':'+j,f[0]+' · '+fmt(v.lo,v.u)+(v.hi!==v.lo?'-'+fmt(v.hi,v.u):'')+' '+v.u+(a.length>1&&v.ctx?' ('+v.ctx+')':'')])));
+ if(!opts.some(o=>o[0]===cf))cf=opts[0]?opts[0][0]:'0:0';
+ const meals=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta']];
+ app.innerHTML=`<h2>Equivalencias</h2><p class="sub">Pon lo que has tomado de un alimento y te digo cuánto te falta, en ese u otro alimento del mismo grupo, para completar la ración.</p>
+ <div class="row" style="margin-bottom:8px">${meals.map(([id,t])=>`<button class="chip ${cm===id?'on':''}" data-cm="${id}">${t}</button>`).join('')}</div>
+ ${cm==='fr'?'':`<div class="row" style="margin-bottom:8px">${Object.keys(G).filter(k=>k!=='fru').map(k=>`<button class="chip ${cg===k?'on':''}" data-cg="${k}">${GN[k]}</button>`).join('')}</div>`}
+ <section class="card"><label class="f" for="cf">Alimento que has tomado</label><select id="cf">${opts.map(o=>`<option value="${o[0]}" ${o[0]===cf?'selected':''}>${esc(o[1])}</option>`).join('')}</select>
+ <label class="f" for="cq">¿Cuánto has tomado? <span id="cu"></span></label><input id="cq" inputmode="decimal" placeholder="Ej.: 70" value="${esc(cq)}"></section><div id="cr"></div>`;
+ calcR()}
+function calcR(){
+ const G=calcGroups(),L=G[cg],[fi,vi]=cf.split(':').map(Number),f=L&&L[fi],v=f&&variants(f[1])[vi],out=$('#cr');if(!v){out.innerHTML='';return}
+ $('#cu').textContent='('+v.u+')';const q=num(cq);
+ if(!(q>=0)||cq===''){out.innerHTML=`<p class="meta">La ración completa es ${fmt(v.lo,v.u)}${v.hi!==v.lo?'-'+fmt(v.hi,v.u):''} ${v.u}${v.ctx?' '+esc(v.ctx):''}.</p>`;return}
+ const base=(v.lo+v.hi)/2,p=q/base,falta=1-p;
+ const rows=fr=>L.map((g,i)=>{const vs=variants(g[1]);if(!vs.length)return '';
+  return `<tr><td>${esc(g[0])}${i===fi?' <span class="q">(el mismo)</span>':''}</td><td>${vs.map(w=>{const a=w.lo*fr,b=w.hi*fr;return `<span style="white-space:nowrap">${fmt(a,w.u)}${w.hi!==w.lo?'-'+fmt(b,w.u):''} ${un(w.hi*fr,w.u)}</span>${vs.length>1&&w.ctx?' <span class="q">'+esc(w.ctx)+'</span>':''}`}).join('<br>')}</td></tr>`}).join('');
+ const pct=Math.round(p*100);
+ let h=`<section class="card"><div class="big">${pct.toLocaleString('es-ES')} % <small>de la ración</small></div><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>
+  <p class="meta">${falta>0.005?`Te falta el ${Math.round(falta*100)} %. Complétalo con cualquiera de estos (uno solo):`:falta<-0.005?`Te has pasado un ${Math.round(-falta*100)} %. Puedes compensarlo quitando esto de otra comida:`:'Ración completa.'}</p>
+  ${Math.abs(falta)>0.005?`<table>${rows(Math.abs(falta))}</table>`:''}</section>`;
+ h+=`<section class="card"><h3>Lo que has tomado equivale a</h3><table>${rows(p)}</table></section>`;
+ out.innerHTML=h}
+const V={hoy,marta:martaV,alimentos:equiv,equivalencias,pautas,editar};
+function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));V[v]()}
+function draw(){route()}
+app.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const k=b.dataset;
+ if(k.d){cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+ +k.d);open=null;draw()}
+ else if(k.t){day(1).t=k.t;save();draw()}
+ else if(k.w){const d=day(1);d.w=Math.max(0,d.w+ +k.w);save();draw()}
+ else if(k.ok){const m=ms(day(1),k.ok,1);m.ok=!m.ok;save();draw()}
+ else if(k.open){if(open===k.open)open=null;else{open=k.open;const m=ms(day(),k.open);pv=m.mo||(k.open==='com'||k.open==='cen'?'yo':'marta')}draw()}
+ else if(k.pv){pv=k.pv;draw()}
+ else if(k.mv){mv=k.mv;draw()}
+ else if(k.ev){ev=k.ev;rall=false;draw()}
+ else if(k.cm){cm=k.cm;cg=cm==='fr'?'fru':'pro';cf='0:0';draw()}
+ else if(k.cg){cg=k.cg;cf='0:0';draw()}
+ else if(k.sua){const a=(S.sup[k.sua]||SUP0[k.sua]||[]).slice();a.push('');S.sup[k.sua]=a;save();draw();const ins=document.querySelectorAll(`[data-su="${k.sua}"]`);if(ins.length)ins[ins.length-1].focus()}
+ else if(k.sud){const a=(S.sup[k.sud]||SUP0[k.sud]||[]).slice();a.splice(+k.i,1);S.sup[k.sud]=a;save();draw();toast('Suplemento quitado')}
+ else if(k.sur){delete S.sup[k.sur];save();draw();toast('Suplementos restablecidos')}
+ else if(k.er){delete S.ed[k.er];applyEd();save();draw();toast('Cantidad restablecida')}
+ else if(k.erall){if(!rall){rall=true;draw()}else{S.ed={};S.sup={};rall=false;applyEd();save();draw();toast('Plan original restablecido')}}
+ else if(k.sync){await Sync.run();toast(Sync.st==='ok'?'Sincronizado':'No se pudo sincronizar: '+Sync.err);draw()}
+ else if(k.conn){Sync.connect($('#gsurl').value)}
+ else if(k.soff){if(!roff){roff=true;b.textContent='Pulsa otra vez para desconectar';setTimeout(()=>{roff=false},4000)}else{roff=false;Sync.off()}}
+ else if(k.gas){const c=Sync.code();try{await navigator.clipboard.writeText(c);toast('Código copiado ✓')}catch(_){const a=$('#bk');a.value=c;a.select();toast('Selecciona y copia el texto de la casilla de abajo')}}
+ else if(k.slink){const l=Sync.link();if(navigator.share){try{await navigator.share({title:'Mi plan nutricional',url:l})}catch(_){}}else{try{await navigator.clipboard.writeText(l);toast('Enlace copiado: mándatelo a ti misma')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}}
+ else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};save();draw()}
+ else if(k.pick){applyOpt(k.pick,+k.i);const o=meal(k.pick).o[+k.i];if(!o.i.some(t=>/^pieza de fruta$/i.test(t)))open=null;save();draw();const n=document.getElementById('fr-'+k.pick);if(n)n.focus()}
+ else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
+ else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
+ else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{})};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
+function applyOpt(id,i){const x=meal(id),m=ms(day(1),id,1),o=x.o[i];
+ if(o.s){m.mo='yo';m.o=null;m.s={};for(const g in o.s){const j=x.g[g].findIndex(f=>f[0].startsWith(o.s[g]));if(j>=0)m.s[g]=j}}
+ else{m.mo='marta';m.o=i}}
+app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
+ if(t.id==='cf'){cf=t.value;calcR();return}
+ if(k.fr){const m=ms(day(1),k.fr,1);m.s.fru=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)n.focus()}
+ else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)n.focus()}
+ else if(k.opt){S.opt[k.opt]=t.checked;save();toast(t.checked?'Días de pesas y descanso activados':'Desactivado')}
+ else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked;save()}
+ else if(k.sp){const m=ms(day(1),k.sp,1);m.sp[k.i]=t.checked;save()}});
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.nt){ms(day(1),t.dataset.nt,1).nt=t.value;save()}
+ else if(t.id==='q'){q=t.value.trim();eqBody()}
+ else if(t.id==='cq'){cq=t.value.trim();calcR()}
+ else if(t.id==='cf'){cf=t.value;calcR()}
+ else if(t.dataset.su){const id=t.dataset.su,a=(S.sup[id]||SUP0[id]||[]).slice();a[+t.dataset.i]=t.value;S.sup[id]=a;rall=false;save()}
+ else if(t.dataset.ek){const k=t.dataset.ek,v=t.value.trim();if(!v||v===t.dataset.orig)delete S.ed[k];else S.ed[k]=v;rall=false;applyEd();save()}});
+app.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ek&&location.hash==='#editar'){const y=scrollY,o=[...document.querySelectorAll('details.opt')].map(d=>d.open);setTimeout(()=>{if(document.activeElement&&document.activeElement.dataset.ek)return;editar();document.querySelectorAll('details.opt').forEach((d,i)=>d.open=o[i]);scrollTo(0,y)},0)}});
+addEventListener('hashchange',()=>{if(/^#sync=/.test(location.hash)){const l=location.hash;history.replaceState(null,'',location.pathname+location.search+'#hoy');Sync.connect(l)}scrollTo(0,0);draw()});
+// Enlaces internos (#hoy, #pautas…): se resuelven aquí para que funcionen también dentro de Google Apps Script
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;else{scrollTo(0,0);draw()}});
+if(!S.ed)S.ed={};if(!S.sup)S.sup={};applyEd();resig();
+if(/^#sync=/.test(location.hash)){const ok=Sync.fromLink(location.hash);history.replaceState(null,'',location.pathname+location.search+'#hoy');toast(ok?'Dispositivo conectado a Google Drive ✓':'Enlace no válido')}
+draw();Sync.show();Sync.run();
+}
+</script></body></html>
