@@ -253,7 +253,9 @@ const Sync={busy:false,again:false,t:null,st:'',last:null,err:'',
     if(JSON.stringify(S)!==before){try{localStorage.setItem('nutricion',JSON.stringify(S))}catch(_){}applyEd();resig();if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))draw()}}
    await this.push({data:S,rows:rows()});this.st='ok';this.last=new Date();this.err=''}
   catch(e){this.st='err';this.err=navigator.onLine===false?'sin conexión':e.message}
-  this.busy=false;this.show();if(this.again){this.again=false;this.run()}}};
+  this.busy=false;this.show();
+  if(location.hash==='#pautas'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const y=scrollY;draw();scrollTo(0,y)}
+  if(this.again){this.again=false;this.run()}}};
 // Registro legible para la pestaña «Registro» de la hoja
 function rows(){const out=[];Object.keys(S.days).sort().reverse().forEach(k=>{const d=S.days[k];M.forEach(x=>{const m=d.m&&d.m[x.id];if(!m)return;const it=items(x,m);if(!it.length&&!m.ok&&!m.nt)return;
  out.push([k,x.n,m.mo==='marta'&&m.o!=null&&x.o[m.o]?'Marta · '+x.o[m.o].n:m.mo==='yo'?'Montada por mí':'',it.map(([a,b])=>a+(b?' · '+b:'')).join('\n'),m.ok?'Sí':'',m.nt||''])})});return out}
