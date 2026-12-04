@@ -76,6 +76,12 @@ ul.b{padding-left:18px;margin:0}ul.b li{margin-bottom:6px}
 .link{background:none;border:0;color:var(--acc);font:inherit;padding:6px 0;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
+/* Desplegables: el texto elegido se ve entero (en varias líneas si hace falta) */
+.selw{position:relative}
+.selw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.selv{position:relative;font-size:16px;line-height:1.35;min-height:46px;padding:11px 34px 11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.selv::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.selw:focus-within .selv{outline:3px solid var(--acc2);outline-offset:2px}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -412,7 +418,12 @@ function calcR(){
  out.innerHTML=h}
 const V={hoy,marta:martaV,alimentos:equiv,equivalencias,pautas,editar};
 function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));V[v]()}
-function draw(){route()}
+function draw(){route();wrapSels()}
+// Cada desplegable lleva encima una caja que muestra la opción elegida entera
+function wrapSels(){app.querySelectorAll('select').forEach(s=>{if(s.parentNode.classList.contains('selw'))return;
+ const w=document.createElement('div'),v=document.createElement('div');w.className='selw';v.className='selv';v.setAttribute('aria-hidden','true');
+ if(s.style.marginBottom){w.style.marginBottom=s.style.marginBottom;s.style.marginBottom=''}
+ s.before(w);w.append(v,s);const upd=()=>{const o=s.options[s.selectedIndex];v.textContent=o?o.text:''};upd();s.addEventListener('change',upd)})}
 app.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const k=b.dataset;
  if(k.d){cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+ +k.d);open=null;draw()}
