@@ -419,6 +419,8 @@ function calcR(){
 const V={hoy,marta:martaV,alimentos:equiv,equivalencias,pautas,editar};
 function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));V[v]()}
 function draw(){route();wrapSels()}
+// Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
+function refocus(n){if(n.tagName==='SELECT'&&matchMedia('(pointer:coarse)').matches)return;n.focus({preventScroll:true})}
 // Cada desplegable lleva encima una caja que muestra la opción elegida entera
 function wrapSels(){app.querySelectorAll('select').forEach(s=>{if(s.parentNode.classList.contains('selw'))return;
  const w=document.createElement('div'),v=document.createElement('div');w.className='selw';v.className='selv';v.setAttribute('aria-hidden','true');
@@ -447,7 +449,7 @@ app.addEventListener('click',async e=>{
  else if(k.gas){const c=Sync.code();try{await navigator.clipboard.writeText(c);toast('Código copiado ✓')}catch(_){const a=$('#bk');a.value=c;a.select();toast('Selecciona y copia el texto de la casilla de abajo')}}
  else if(k.slink){const l=Sync.link();if(navigator.share){try{await navigator.share({title:'Mi plan nutricional',url:l})}catch(_){}}else{try{await navigator.clipboard.writeText(l);toast('Enlace copiado: mándatelo a ti misma')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}}
  else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};save();draw()}
- else if(k.pick){applyOpt(k.pick,+k.i);const o=meal(k.pick).o[+k.i];if(!o.i.some(t=>/^pieza de fruta$/i.test(t)))open=null;save();draw();const n=document.getElementById('fr-'+k.pick);if(n)n.focus()}
+ else if(k.pick){applyOpt(k.pick,+k.i);const o=meal(k.pick).o[+k.i];if(!o.i.some(t=>/^pieza de fruta$/i.test(t)))open=null;save();draw();const n=document.getElementById('fr-'+k.pick);if(n)refocus(n)}
  else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
  else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{})};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
@@ -456,8 +458,8 @@ function applyOpt(id,i){const x=meal(id),m=ms(day(1),id,1),o=x.o[i];
  else{m.mo='marta';m.o=i}}
 app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
  if(t.id==='cf'){cf=t.value;calcR();return}
- if(k.fr){const m=ms(day(1),k.fr,1);m.s.fru=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)n.focus()}
- else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)n.focus()}
+ if(k.fr){const m=ms(day(1),k.fr,1);m.s.fru=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
+ else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
  else if(k.opt){S.opt[k.opt]=t.checked;save();toast(t.checked?'Días de pesas y descanso activados':'Desactivado')}
  else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked;save()}
  else if(k.sp){const m=ms(day(1),k.sp,1);m.sp[k.i]=t.checked;save()}});
