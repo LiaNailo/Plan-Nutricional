@@ -95,7 +95,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <aside class="side"><h1 class="brand"><span class="logo" aria-hidden="true">✦</span>Mi plan nutricional</h1><p class="sub mob">Plan de MartaPJC más tus alimentos</p>
-<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#marta"><i class="ic" aria-hidden="true">☰</i><span class="tl">Opciones de Marta</span><span class="ts">Marta</span></a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i><span class="tl">Alimentos</span><span class="ts">Alimentos</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#pautas"><i class="ic" aria-hidden="true">✓</i><span class="tl">Pautas</span><span class="ts">Pautas</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
+<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#marta"><i class="ic" aria-hidden="true">☰</i><span class="tl">Opciones de Marta</span><span class="ts">Marta</span></a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i><span class="tl">Alimentos</span><span class="ts">Alimentos</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#pautas"><i class="ic" aria-hidden="true">✓</i><span class="tl">Pautas</span><span class="ts">Pautas</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a><a href="#datos"><i class="ic" aria-hidden="true">⇅</i><span class="tl">Datos</span><span class="ts">Datos</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
 <main>
 <div id="app"></div></main>
 <div id="toast"></div>
@@ -269,7 +269,7 @@ const Sync={busy:false,again:false,t:null,st:'',last:null,err:'',
    await this.push({data:S,rows:rows()});this.st='ok';this.last=new Date();this.err=''}
   catch(e){this.st='err';this.err=navigator.onLine===false?'sin conexión':e.message}
   this.busy=false;this.show();
-  if(location.hash==='#pautas'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const y=scrollY;draw();scrollTo(0,y)}
+  if(location.hash==='#datos'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const y=scrollY;draw();scrollTo(0,y)}
   if(this.again){this.again=false;this.run()}}};
 // Registro legible para la pestaña «Registro» de la hoja
 function rows(){const out=[];Object.keys(S.days).sort().reverse().forEach(k=>{const d=S.days[k];M.forEach(x=>{const m=d.m&&d.m[x.id];if(!m)return;const it=items(x,m);if(!it.length&&!m.ok&&!m.nt)return;
@@ -294,7 +294,7 @@ function hoy(){
  <section class="card"><div class="meta">Fruta</div><div class="big">${fr} <small>de 3</small></div><div class="bar fr"><i style="width:${Math.min(100,fr/3*100)}%"></i></div><div class="meta">${done} de 5 comidas hechas</div></section></div>
  ${(!dist||pesas)&&supl('pre').length?`<section class="card"><h3>Pre-entreno</h3>${supl('pre').map(s=>`<label class="sup"><input type="checkbox" data-pre="${esc(s)}" ${d.pre&&d.pre[s]?'checked':''}> ${esc(s)}</label>`).join('')}<p class="meta" style="margin-top:4px">Deja 1 h – 1 h 30 entre el preentreno y el entrenamiento.</p></section>`:''}
  ${M.map(x=>mealCard(d,x)).join('')}
- <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#pautas">Pautas</a>.'}</p>`}
+ <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#datos">Datos</a>.'}</p>`}
 function mealCard(d,x){
  const m=ms(d,x.id),it=items(x,m),isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
  const sups=supl(x.id);
@@ -336,7 +336,9 @@ function pautas(){
  <section class="card"><h3>Objetivo</h3><p>Mejora de la composición corporal y pérdida de grasa. Marta revisa cómo evolucionan físico y peso las dos primeras semanas y ajusta cantidades o cardio y NEAT según la respuesta. Con tu trabajo activo no hace falta cardio específico: mantén tu media actual.</p></section>
  <section class="card"><h3>Cómo seguir el plan</h3><ul class="b"><li>Desayunos: 10 opciones (4 dulces, 4 saladas, 2 rápidas). Elige la que te apetezca cada día.</li><li>Snack: igual que el desayuno, con 8 opciones.</li><li>Comidas y cenas: combina hidrato, proteína y grasa. Son intercambiables entre sí.</li><li>Verdura sin pautar: añádela a todo, en ensaladas, gazpachos o cremas.</li><li>Todo se pesa en crudo, salvo la legumbre, que va cocida.</li><li>Puedes cambiar el orden de las comidas sin problema.</li></ul></section>
  <section class="card"><h3>Recomendaciones</h3><ul class="b"><li>Plancha, horno o asado. Evita frituras y empanados; AOVE para cocinar, sin pasarte.</li><li>2 L de agua al día + 1 L mínimo durante el entreno.</li><li>Nada de bebidas azucaradas ni alcohol. Las zero se pueden tomar, aunque los edulcorantes pueden inflamar.</li><li>Salsas y mermeladas zero permitidas, con la misma advertencia.</li><li>Acompaña todas las comidas de verdura.</li><li>En el desayuno, la avena en copos sacia más por su fibra.</li><li>Deja 1 h – 1 h 30 entre el preentreno y el entreno.</li><li>Sin comida libre pautada. Si comes fuera por compromiso, sin problema. Si la dieta te da ansiedad, díselo a Marta.</li></ul></section>
- <section class="card"><h3>Revisiones</h3><p>Todos los <b>jueves</b>. Formulario por Telegram y fotos de frente, perfil y espalda.</p></section>
+ <section class="card"><h3>Revisiones</h3><p>Todos los <b>jueves</b>. Formulario por Telegram y fotos de frente, perfil y espalda.</p></section>`}
+function datos(){
+ app.innerHTML=`<h2>Datos</h2>
  <section class="card"><h3>Opciones</h3><label class="sup"><input type="checkbox" data-opt="dist" ${S.opt.dist?'checked':''}> Distinguir días de pesas y de descanso</label><p class="meta" style="margin-top:4px">Si lo activas, cada día eliges «Día de pesas» o «Descanso»: el pre-entreno solo sale los días de pesas y la meta de agua sube a 3 L esos días. Desactivado, el pre-entreno sale todos los días y la meta de agua es 2 L.</p></section>
  <section class="card" id="sincro"><h3>☁︎ Sincronizar iPhone y ordenador (Google Drive)</h3>${Sync.on?`<p>${esc(Sync.st==='err'?'Pendiente de sincronizar ('+Sync.err+')':Sync.last?'Sincronizado a las '+Sync.last.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}):'Conectada a tu hoja de Google')}</p><p class="meta">Se sincroniza al abrir la app, al volver a ella y cada vez que cambias algo. Todo se guarda en tu Google Drive (<b>plan-nutricional-datos.json</b>) y lo que apuntas sale también en la pestaña <b>Registro</b> de la hoja.</p><button class="primary" data-sync="1">Sincronizar ahora</button>${GS?'':`<button class="chip" data-slink="1" style="margin-top:8px">Enviar enlace a otro dispositivo</button> <button class="chip" data-soff="1" style="margin-top:8px">Desconectar</button><p class="meta" style="margin-top:8px">El enlace configura el otro dispositivo de un toque. Lleva tu contraseña: mándatelo solo a ti (Notas, WhatsApp contigo misma…).</p>`}`:
  `<p class="meta">Se configura una vez en el ordenador. Después, en el iPhone basta con abrir un enlace.</p>
@@ -432,7 +434,7 @@ function calcR(){
   ${Math.abs(falta)>0.005?`<table>${rows(Math.abs(falta))}</table>`:''}</section>`;
  h+=`<section class="card"><h3>Lo que has tomado equivale a</h3><table>${rows(p)}</table></section>`;
  out.innerHTML=h}
-const V={hoy,marta:martaV,alimentos:equiv,equivalencias,pautas,editar};
+const V={hoy,marta:martaV,alimentos:equiv,equivalencias,pautas,editar,datos};
 function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));V[v]()}
 function draw(){route();wrapSels()}
 // Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
