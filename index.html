@@ -21,17 +21,25 @@ h2{font:700 26px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
 h3{font:600 21px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}
 h4{font:600 14px Barlow,sans-serif;color:var(--mut);margin:14px 0 6px}
 p{margin:0 0 8px}.sub,.meta{color:var(--mut)}.meta{font-size:14px}
-.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0 14px;padding-bottom:2px}
-.tabs a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-weight:500;font-size:15px}
-.tabs a[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+/* Móvil: barra de pestañas fija abajo, como en Entreno */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.tabs a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--mut);border-radius:12px;padding:7px 2px;font-weight:500;font-size:12px;line-height:1.1;text-align:center;-webkit-tap-highlight-color:transparent}
+.tabs a[aria-current]{background:var(--soft);color:var(--acc)}
+.tabs .ic{display:block;width:auto;font-size:19px;line-height:1;color:inherit}
+.tl{display:none}
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .side{max-width:600px;margin:0 auto;padding:16px 14px 0}.side+main{padding-top:0}
 .brand{display:flex;align-items:center;gap:10px}.logo{display:none}.ic{display:none;font-style:normal;width:20px;text-align:center;color:var(--mut)}
 @media(min-width:800px){
  .side{position:fixed;top:0;bottom:0;left:0;width:250px;max-width:none;margin:0;padding:22px 12px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;z-index:2}
  .brand{font-size:22px;margin:0 8px 26px}.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--acc);color:var(--bg);font-size:17px}
  .mob{display:none}
- .tabs{flex-direction:column;gap:4px;overflow:visible;margin:0}
- .tabs a{display:flex;align-items:center;gap:12px;border:0;border-radius:10px;padding:12px 14px;font-size:17px;color:var(--mut)}
+ .tabs{position:static;flex-direction:column;gap:4px;overflow:visible;margin:0;padding:0;background:none;border:0}
+ .tabs a{flex:none;flex-direction:row;align-items:center;gap:12px;border:0;border-radius:10px;padding:12px 14px;font-size:17px;line-height:1.45;text-align:left;color:var(--mut)}
+ .tabs .ic{display:inline-block;width:20px;font-size:inherit;color:var(--mut)}
+ .tl{display:inline}.ts{display:none}
+ #toast{bottom:30px}
  .tabs a:hover{color:var(--ink);background:var(--bg)}
  .tabs a[aria-current]{background:var(--soft);color:var(--acc)}.tabs a[aria-current] .ic{color:var(--acc)}
  .ic{display:inline-block}
@@ -87,7 +95,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <aside class="side"><h1 class="brand"><span class="logo" aria-hidden="true">✦</span>Mi plan nutricional</h1><p class="sub mob">Plan de MartaPJC más tus alimentos</p>
-<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i>Mi día</a><a href="#marta"><i class="ic" aria-hidden="true">☰</i>Opciones de Marta</a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i>Alimentos</a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i>Equivalencias</a><a href="#pautas"><i class="ic" aria-hidden="true">✓</i>Pautas</a><a href="#editar"><i class="ic" aria-hidden="true">✎</i>Editar</a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
+<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#marta"><i class="ic" aria-hidden="true">☰</i><span class="tl">Opciones de Marta</span><span class="ts">Marta</span></a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i><span class="tl">Alimentos</span><span class="ts">Alimentos</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#pautas"><i class="ic" aria-hidden="true">✓</i><span class="tl">Pautas</span><span class="ts">Pautas</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
 <main>
 <div id="app"></div></main>
 <div id="toast"></div>
