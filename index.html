@@ -76,6 +76,7 @@ ul.b{padding-left:18px;margin:0}ul.b li{margin-bottom:6px}
 .link{background:none;border:0;color:var(--acc);font:inherit;padding:6px 0;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
+.eit{margin-bottom:2px}.eit>.link{font-size:14px;color:var(--mut)}
 /* Desplegables: el texto elegido se ve entero (en varias líneas si hace falta) */
 .selw{position:relative}
 .selw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
@@ -300,9 +301,9 @@ function mealCard(d,x){
 function picker(x,m){
  const cc=x.id==='com'||x.id==='cen';
  const opts=x.o.map((o,i)=>({o,i})),cats=[...new Set(x.o.map(o=>o.c))];
- const frSel=`<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:10px"><option value="">Elige la fruta</option>${FR.map((f,i)=>`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
+ const frSel=`<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:10px"><option value="">Elige la fruta</option>${FR.map((f,i)=>f.h&&String(m.s.fru)!==String(i)?'':`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
  const marta=cats.map(c=>`<h4>${esc(c)}</h4>`+opts.filter(e=>e.o.c===c).map(({o,i})=>{const on=!cc&&m.mo==='marta'&&m.o===i;return `<button class="opt ${on?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>${on&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frSel:''}`}).join('')).join('');
- const yo=Object.keys(x.g).map(g=>`<label class="f" for="s-${x.id}-${g}">${GN[g]}</label><select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${x.g[g].map((f,i)=>`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`).join('');
+ const yo=Object.keys(x.g).map(g=>`<label class="f" for="s-${x.id}-${g}">${GN[g]}</label><select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${x.g[g].map((f,i)=>f.h&&String(m.s[g])!==String(i)?'':`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`).join('');
  if(cc)pv='yo';
  return `<div class="pick">${cc?'':`<div class="seg"><button class="${pv==='marta'?'on':''}" data-pv="marta">Opciones de Marta</button><button class="${pv==='yo'?'on':''}" data-pv="yo">Me la monto yo</button></div>`}
  ${pv==='marta'?marta:`<p class="meta">${cc?'Elige una opción de cada macronutriente y combínalas. Verdura al gusto, sin pesar.':'Elige por grupos; las cantidades salen de la pestaña Alimentos.'}</p>${yo}`}</div>`}
@@ -313,7 +314,7 @@ function martaV(){
  `<div class="row" style="margin-bottom:12px">${['des','mm','snk'].map(id=>`<button class="chip ${mv===id?'on':''}" data-mv="${id}">${meal(id).n==='Merienda / snack'?'Snack':meal(id).n}</button>`).join('')}</div>`+
  `<section class="card"><h3>${x.n}</h3>`+[...new Set(x.o.map(o=>o.c))].map(c=>`<h4>${esc(c)}</h4>`+x.o.map((o,i)=>o.c!==c?'':`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${o.x?`<p class="note">${esc(o.x)}</p>`:''}<button class="link" data-use="${x.id}" data-i="${i}">Usar hoy</button></details>`).join('')).join('')+'</section>'}
 function tbl(rows){return `<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}
-function filt(rows){if(!q)return rows;const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return rows.filter(r=>n(r[0]+' '+r[1]).includes(n(q)))}
+function filt(rows){rows=rows.filter(r=>!r.h);if(!q)return rows;const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return rows.filter(r=>n(r[0]+' '+r[1]).includes(n(q)))}
 function equiv(){
  app.innerHTML=`<h2>Alimentos</h2><p class="sub">Todo se pesa en crudo salvo la legumbre, que va cocida.</p><input id="q" type="search" placeholder="Buscar alimento (p. ej. salmón)" value="${esc(q)}" autocomplete="off"><div id="eq" style="margin-top:12px"></div>`;
  eqBody()}
@@ -365,22 +366,29 @@ function adjust(line,refs){
  return line}
 function applyEd(){
  for(const k in S.ed)if(k.startsWith('o:'))delete S.ed[k];
- for(const [k,arr] of LISTS)arr.forEach((f,i)=>{if(f[2]==null)f[2]=f[1];const v=S.ed['g:'+k+':'+i];f[1]=v?v:f[2]});
+ // Alimentos añadidos (S.ed['add:lista'], JSON; null = añadido y luego quitado, para no mover las posiciones) y quitados (S.ed['hid:lista:fila'])
+ for(const [k,arr] of LISTS){if(arr.n0==null)arr.n0=arr.length;arr.length=arr.n0;let add=[];try{add=JSON.parse(S.ed['add:'+k]||'[]')}catch(_){}
+  add.forEach(a=>arr.push(a?[String(a[0]),String(a[1])]:['','']));
+  arr.forEach((f,i)=>{if(f[2]==null)f[2]=f[1];const v=S.ed['g:'+k+':'+i];f[1]=v?v:f[2];f.h=i<arr.n0?!!S.ed['hid:'+k+':'+i]:!add[i-arr.n0]})}
  M.forEach(x=>x.o.forEach((o,i)=>{if(!o.i0)o.i0=o.i.slice();const R=(REF[x.id]||[])[i]||[];o.i=o.i0.map((t,j)=>R[j]?adjust(t,R[j]):t)}))}
 let ev='des',rall=false;
 function fld(k,lab,cur,orig){const id='e-'+k.replace(/[^a-z0-9]/gi,'-');
  return `<label class="f" for="${id}">${esc(lab)}</label><input id="${id}" data-ek="${esc(k)}" data-orig="${esc(orig)}" value="${esc(cur)}">${cur!==orig?`<p class="meta" style="margin:3px 0 0">Original: ${esc(orig)} <button class="link" data-er="${esc(k)}">Restablecer</button></p>`:''}`}
-function lst(k,arr){return arr.map((f,i)=>fld('g:'+k+':'+i,f[0],f[1],f[2])).join('')}
+function lst(k,arr){const n0=arr.n0==null?arr.length:arr.n0;
+ const vis=arr.map((f,i)=>f.h?'':`<div class="eit">${fld('g:'+k+':'+i,f[0]+(i>=n0?' · añadido por ti':''),f[1],f[2])}<button class="link" data-gdel="${esc(k)}|${i}" aria-label="Quitar ${esc(f[0])}">Quitar</button></div>`).join('');
+ const hid=arr.map((f,i)=>f.h&&i<n0?`<li>${esc(f[0])} <button class="link" data-gres="${esc(k)}|${i}" aria-label="Recuperar ${esc(f[0])}">Recuperar</button></li>`:'').join('');
+ return (vis||'<p class="empty">Sin alimentos</p>')+(hid?`<p class="meta" style="margin:10px 0 0">Quitados:</p><ul class="b meta">${hid}</ul>`:'')+
+  `<details class="s"><summary>+ Añadir alimento</summary><input data-gan="${esc(k)}" placeholder="Alimento (p. ej. Salmón)" aria-label="Nombre del alimento"><input data-gaq="${esc(k)}" placeholder="Cantidad (p. ej. 120 g)" aria-label="Cantidad" style="margin-top:6px"><button class="chip" data-gadd="${esc(k)}" style="margin-top:8px">Añadir</button></details>`}
 function editar(){
  const secs=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta'],['sup','Suplementos']],n=Object.keys(S.ed).length+Object.keys(S.sup).length;
- let h=`<h2>Editar cantidades</h2><p class="sub">Cuando Marta te cambie una cantidad, cámbiala aquí. Se aplica en toda la app: en sus opciones y en las comidas que ya tengas elegidas.</p><div class="row" style="margin-bottom:12px">${secs.map(([id,t])=>`<button class="chip ${ev===id?'on':''}" data-ev="${id}">${t}</button>`).join('')}</div>`;
+ let h=`<h2>Editar cantidades y alimentos</h2><p class="sub">Cuando Marta te cambie una cantidad, cámbiala aquí. Se aplica en toda la app: en sus opciones y en las comidas que ya tengas elegidas. También puedes quitar alimentos de la lista o añadir otros nuevos.</p><div class="row" style="margin-bottom:12px">${secs.map(([id,t])=>`<button class="chip ${ev===id?'on':''}" data-ev="${id}">${t}</button>`).join('')}</div>`;
  if(ev==='sup')h+=SUPS.map(([id,t])=>`<section class="card"><h3>${t}</h3>${(S.sup[id]||SUP0[id]||[]).map((s,i)=>`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input data-su="${id}" data-i="${i}" value="${esc(s)}" placeholder="Suplemento · cantidad" aria-label="Suplemento ${i+1} de ${t}"><button class="chip" data-sud="${id}" data-i="${i}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Sin suplementos</p>'}<div class="row" style="margin-top:8px"><button class="chip" data-sua="${id}">+ Añadir suplemento</button>${S.sup[id]?`<button class="link" data-sur="${id}">Volver al original</button>`:''}</div></section>`).join('');
  else if(ev==='fr')h+=`<section class="card"><h3>Fruta</h3>${lst('fr',FR)}</section>`;
  else if(ev==='cc')h+=`<section class="card"><h3>Comida y cena</h3>${['hc','pro','gra'].map(g=>`<div class="grp">${GN[g]}</div>${lst('cc:'+g,CC[g])}`).join('')}</section>`;
  else{const x=meal(ev),ch=x.o.filter(o=>o.i.some((t,j)=>t!==o.i0[j]));
   h+=`<section class="card"><h3>${x.n}</h3><p class="meta">Las opciones de Marta que usan cada alimento se ajustan solas.</p>${Object.keys(x.g).filter(g=>g!=='fru').map(g=>`<div class="grp">${GN[g]}</div>${lst(ev+':'+g,x.g[g])}`).join('')}</section>`;
   if(ch.length)h+=`<section class="card"><h3>Opciones de Marta ajustadas</h3>${ch.map(o=>`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map((t,j)=>`<li>${esc(t)}${t!==o.i0[j]?` <span class="q">(antes ${esc((o.i0[j].split(' · ')[1])||o.i0[j])})</span>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`}
- h+=`<section class="card"><h3>Cambios guardados</h3><p class="meta">${n?n+(n>1?' cambios guardados':' cambio guardado')+' (cantidades o listas de suplementos). Entran en la copia de seguridad de Pautas.':'Todo está como en el plan original.'}</p>${n?`<button class="chip" data-erall="1">${rall?'Pulsa otra vez para volver al plan original':'Volver todo al plan original'}</button>`:''}</section>`;
+ h+=`<section class="card"><h3>Cambios guardados</h3><p class="meta">${n?n+(n>1?' cambios guardados':' cambio guardado')+' (cantidades, alimentos o suplementos). Entran en la copia de seguridad de Pautas.':'Todo está como en el plan original.'}</p>${n?`<button class="chip" data-erall="1">${rall?'Pulsa otra vez para volver al plan original':'Volver todo al plan original'}</button>`:''}</section>`;
  app.innerHTML=h}
 // Calculadora de equivalencias: regla de tres entre alimentos del mismo grupo y comida
 const VR=/(\d+(?:[.,]\d+)?)(?:\s*-\s*(\d+(?:[.,]\d+)?))?\s*(g|ml|piezas?|huevos?|c[áa]psulas?)\b/i;
@@ -394,7 +402,7 @@ let cm='cc',cg='pro',cf='0:0',cq='';
 function calcGroups(){const g=cm==='cc'?CC:cm==='fr'?{fru:FR}:meal(cm).g;return g}
 function equivalencias(){
  const G=calcGroups();if(!G[cg])cg=Object.keys(G).filter(k=>k!=='fru'||cm==='fr')[0];
- const L=G[cg],opts=[];L.forEach((f,i)=>variants(f[1]).forEach((v,j,a)=>opts.push([i+':'+j,f[0]+' · '+fmt(v.lo,v.u)+(v.hi!==v.lo?'-'+fmt(v.hi,v.u):'')+' '+v.u+(a.length>1&&v.ctx?' ('+v.ctx+')':'')])));
+ const L=G[cg],opts=[];L.forEach((f,i)=>f.h||variants(f[1]).forEach((v,j,a)=>opts.push([i+':'+j,f[0]+' · '+fmt(v.lo,v.u)+(v.hi!==v.lo?'-'+fmt(v.hi,v.u):'')+' '+v.u+(a.length>1&&v.ctx?' ('+v.ctx+')':'')])));
  if(!opts.some(o=>o[0]===cf))cf=opts[0]?opts[0][0]:'0:0';
  const meals=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta']];
  app.innerHTML=`<h2>Equivalencias</h2><p class="sub">Pon lo que has tomado de un alimento y te digo cuánto te falta, en ese u otro alimento del mismo grupo, para completar la ración.</p>
@@ -408,7 +416,7 @@ function calcR(){
  $('#cu').textContent='('+v.u+')';const q=num(cq);
  if(!(q>=0)||cq===''){out.innerHTML=`<p class="meta">La ración completa es ${fmt(v.lo,v.u)}${v.hi!==v.lo?'-'+fmt(v.hi,v.u):''} ${v.u}${v.ctx?' '+esc(v.ctx):''}.</p>`;return}
  const base=(v.lo+v.hi)/2,p=q/base,falta=1-p;
- const rows=fr=>L.map((g,i)=>{const vs=variants(g[1]);if(!vs.length)return '';
+ const rows=fr=>L.map((g,i)=>{if(g.h)return '';const vs=variants(g[1]);if(!vs.length)return '';
   return `<tr><td>${esc(g[0])}${i===fi?' <span class="q">(el mismo)</span>':''}</td><td>${vs.map(w=>{const a=w.lo*fr,b=w.hi*fr;return `<span style="white-space:nowrap">${fmt(a,w.u)}${w.hi!==w.lo?'-'+fmt(b,w.u):''} ${un(w.hi*fr,w.u)}</span>${vs.length>1&&w.ctx?' <span class="q">'+esc(w.ctx)+'</span>':''}`}).join('<br>')}</td></tr>`}).join('');
  const pct=Math.round(p*100);
  let h=`<section class="card"><div class="big">${pct.toLocaleString('es-ES')} % <small>de la ración</small></div><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>
@@ -443,6 +451,13 @@ app.addEventListener('click',async e=>{
  else if(k.sur){delete S.sup[k.sur];save();draw();toast('Suplementos restablecidos')}
  else if(k.er){delete S.ed[k.er];applyEd();save();draw();toast('Cantidad restablecida')}
  else if(k.erall){if(!rall){rall=true;draw()}else{S.ed={};S.sup={};rall=false;applyEd();save();draw();toast('Plan original restablecido')}}
+ else if(k.gdel){const [l,i]=k.gdel.split('|'),arr=LISTS.find(z=>z[0]===l)[1],j=+i;
+  if(j>=arr.n0){let a=[];try{a=JSON.parse(S.ed['add:'+l]||'[]')}catch(_){}a[j-arr.n0]=null;S.ed['add:'+l]=JSON.stringify(a)}else S.ed['hid:'+l+':'+j]='1';
+  delete S.ed['g:'+l+':'+j];rall=false;applyEd();save();draw();toast('Alimento quitado')}
+ else if(k.gres){const [l,i]=k.gres.split('|');delete S.ed['hid:'+l+':'+i];applyEd();save();draw();toast('Alimento recuperado')}
+ else if(k.gadd){const l=k.gadd,n=(app.querySelector(`[data-gan="${l}"]`)||{}).value||'',qq=(app.querySelector(`[data-gaq="${l}"]`)||{}).value||'';
+  if(!n.trim()||!qq.trim())return toast('Escribe el alimento y la cantidad');let a=[];try{a=JSON.parse(S.ed['add:'+l]||'[]')}catch(_){}
+  a.push([n.trim(),qq.trim()]);S.ed['add:'+l]=JSON.stringify(a);rall=false;applyEd();save();draw();toast('Alimento añadido')}
  else if(k.sync){await Sync.run();toast(Sync.st==='ok'?'Sincronizado':'No se pudo sincronizar: '+Sync.err);draw()}
  else if(k.conn){Sync.connect($('#gsurl').value)}
  else if(k.soff){if(!roff){roff=true;b.textContent='Pulsa otra vez para desconectar';setTimeout(()=>{roff=false},4000)}else{roff=false;Sync.off()}}
