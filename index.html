@@ -61,7 +61,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .meal header{display:flex;align-items:center;gap:10px}.meal header h3{flex:1}
 .tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;font:700 20px Barlow,sans-serif}
 .tick[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.meal.done{border-color:var(--acc)}
+.meal.done{border-color:var(--acc)}.meal:not(.done){border-color:rgba(230,160,74,.6)}.meal:not(.done) .tick{border-color:rgba(230,160,74,.6)}
+.mh{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;border:0;color:inherit;padding:0;text-align:left;min-height:44px;cursor:pointer;font:inherit}.mh h3{flex:1}.mh::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}.mh[aria-expanded="true"]::after{transform:rotate(-135deg);margin-top:4px}
+.mline{color:var(--mut);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sum{margin:8px 0 4px;padding:0;list-style:none}.sum li{padding:3px 0;border-bottom:1px dashed var(--line)}.sum li:last-child{border:0}
 .sum b{font-weight:600}.q{color:var(--mut)}.card{overflow-wrap:break-word;min-width:0}
 .empty{color:var(--mut);font-style:italic;margin:8px 0}
@@ -223,7 +225,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const meal=id=>M.find(m=>m.id===id);
-let S={days:{},opt:{},ed:{},sup:{}},cur=new Date(),open=null,pv='marta',q='';
+let S={days:{},opt:{},ed:{},sup:{}},cur=new Date(),open=null,mx={},pv='marta',q='';
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('nutricion')||'{}'))}catch(e){}
 // Sincronización: cuando la app se abre desde la hoja de Google (Apps Script), los datos viven en Google Drive
 const GS=typeof google==='object'&&google.script&&google.script.run?google.script.run:null;
@@ -299,8 +301,10 @@ function hoy(){
  <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#datos">Datos</a>.'}</p>`}
 function mealCard(d,x){
  const m=ms(d,x.id),it=items(x,m),isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
- const sups=supl(x.id);
- return `<section class="card meal ${m.ok?'done':''}"><header><h3>${x.n}</h3><button class="tick" data-ok="${x.id}" aria-pressed="${m.ok}" aria-label="Marcar ${x.n} como hecha">✓</button></header>
+ const sups=supl(x.id),ex=!!mx[x.id]||isOpen;
+ const hd=`<header><button class="mh" data-fm="${x.id}" aria-expanded="${ex}"><h3>${x.n}</h3></button><button class="tick" data-ok="${x.id}" aria-pressed="${m.ok}" aria-label="Marcar ${x.n} como hecha">✓</button></header>`;
+ if(!ex)return `<section class="card meal ${m.ok?'done':''}">${hd}<div class="mline">${o?esc(o.n):it.length?esc(it.map(a=>a[0]).join(' · ')):'Sin elegir todavía'}</div></section>`;
+ return `<section class="card meal ${m.ok?'done':''}">${hd}
  ${o?`<div class="meta" style="margin-top:4px">Opción de Marta · ${esc(o.n)}</div>`:m.mo==='yo'&&it.length?'<div class="meta" style="margin-top:4px">Montada por ti</div>':''}
  ${it.length?`<ul class="sum">${it.map(([a,b])=>`<li><b>${esc(a)}</b>${b?` <span class="q">· ${esc(b)}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">Sin elegir todavía</p>'}
  ${o&&o.x?`<p class="note">${esc(o.x)}</p>`:''}
@@ -453,6 +457,7 @@ app.addEventListener('click',async e=>{
  if(k.d){cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+ +k.d);open=null;draw()}
  else if(k.t){day(1).t=k.t;save();draw()}
  else if(k.w){const d=day(1);d.w=Math.max(0,d.w+ +k.w);save();draw()}
+ else if(k.fm){mx[k.fm]=!mx[k.fm];if(!mx[k.fm]&&open===k.fm)open=null;draw()}
  else if(k.ok){const m=ms(day(1),k.ok,1);m.ok=!m.ok;save();draw()}
  else if(k.open){if(open===k.open)open=null;else{open=k.open;const m=ms(day(),k.open);pv=m.mo||(k.open==='com'||k.open==='cen'?'yo':'marta')}draw()}
  else if(k.pv){pv=k.pv;draw()}
