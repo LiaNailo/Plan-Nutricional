@@ -32,7 +32,7 @@ p{margin:0 0 8px}.sub,.meta{color:var(--mut)}.meta{font-size:14px}
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .side{max-width:600px;margin:0 auto;padding:16px 14px 0}.side+main{padding-top:0}
-.brand{display:none;align-items:center;gap:10px}.logo{display:none}.motto{font:600 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:4px 0 6px}.ic{display:none;font-style:normal;width:20px;text-align:center;color:var(--mut)}
+.brand{display:none;align-items:center;gap:10px}.logo{display:none}.motto{font:600 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:4px 0 6px}.motto.off{display:none}.ic{display:none;font-style:normal;width:20px;text-align:center;color:var(--mut)}
 @media(min-width:800px){
  .side{position:fixed;top:0;bottom:0;left:0;width:250px;max-width:none;margin:0;padding:22px 12px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;z-index:2}
  .brand{display:flex;font-size:22px;margin:0 8px 26px}.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--acc);color:var(--bg);font-size:17px}
@@ -446,7 +446,7 @@ function calcR(){
  out.innerHTML=h}
 const V={hoy,marta:martaV,alimentos:equiv,equivalencias,editar,datos};
 app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&!q)eqO[d.dataset.f]=d.open},true);
-function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));V[v]()}
+function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));const mt=$('.motto');if(mt)mt.classList.toggle('off',v!=='hoy');V[v]()}
 function draw(){route();wrapSels()}
 // Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
 function refocus(n){if(n.tagName==='SELECT'&&matchMedia('(pointer:coarse)').matches)return;n.focus({preventScroll:true})}
