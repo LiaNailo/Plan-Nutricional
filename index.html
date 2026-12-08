@@ -513,6 +513,9 @@ addEventListener('hashchange',()=>{if(/^#sync=/.test(location.hash)){const l=loc
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;else{scrollTo(0,0);draw()}});
 if(!S.ed)S.ed={};if(!S.sup)S.sup={};applyEd();resig();
 if(/^#sync=/.test(location.hash)){const ok=Sync.fromLink(location.hash);history.replaceState(null,'',location.pathname+location.search+'#hoy');toast(ok?'Dispositivo conectado a Google Drive ✓':'Enlace no válido')}
+// Al abrir la app, o al volver a ella tras más de 5 minutos fuera, se empieza siempre en Hoy
+if(location.hash!=='#hoy')try{history.replaceState(null,'',location.pathname+location.search+'#hoy')}catch(e){}
+let hidAt=0;addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>3e5){cur=new Date();open=null;if(location.hash!=='#hoy')location.hash='#hoy';else{scrollTo(0,0);draw()}}hidAt=0});
 draw();Sync.show();Sync.run();
 }
 </script></body></html>
