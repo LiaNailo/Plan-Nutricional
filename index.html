@@ -77,7 +77,7 @@ label.f{display:block;font-size:14px;color:var(--mut);margin:8px 0 3px}
 select,input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 textarea{resize:vertical;margin-top:8px}
 .sup{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}.sup input{width:20px;height:20px;accent-color:var(--acc)}
-details.s{margin-top:8px}details.s summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px}
+details.fold summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:30px}details.fold summary::-webkit-details-marker{display:none}details.fold summary h3{flex:1}details.fold summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .15s}details.fold[open] summary::after{transform:rotate(-135deg);margin-top:4px}details.fold[open] summary{margin-bottom:6px}details.s{margin-top:8px}details.s summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px}
 .note{font-size:14px;background:var(--sur2);border-radius:10px;padding:8px 10px;margin:8px 0}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;color:var(--mut)}
 .grp{font:600 14px Barlow,sans-serif;color:var(--acc);margin:12px 0 2px}
@@ -97,7 +97,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <aside class="side"><h1 class="brand"><span class="logo" aria-hidden="true"><svg viewBox='10 8 44 44' width='24' height='24' aria-hidden='true'><path d='M32 22C32 18 32 16 33.5 13.5' fill='none' stroke='#121612' stroke-width='2.6' stroke-linecap='round'/><path d='M32 22C28 19 21 19 18 24C14 30 17 41 22 46C25 49 28 49 32 47C36 49 39 49 42 46C47 41 50 30 46 24C43 19 36 19 32 22z' fill='#121612'/><path d='M34 18C36 12 42 10 47 11C46 16 40 19 34 18z' fill='#121612'/></svg></span>Mi plan nutricional</h1><p class="sub mob">Plan de MartaPJC más tus alimentos</p>
-<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#marta"><i class="ic" aria-hidden="true">☰</i><span class="tl">Opciones de Marta</span><span class="ts">Marta</span></a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i><span class="tl">Alimentos</span><span class="ts">Alimentos</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#pautas"><i class="ic" aria-hidden="true">✓</i><span class="tl">Pautas</span><span class="ts">Pautas</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a><a href="#datos"><i class="ic" aria-hidden="true">⇅</i><span class="tl">Datos</span><span class="ts">Datos</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
+<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#marta"><i class="ic" aria-hidden="true">☰</i><span class="tl">Opciones de Marta</span><span class="ts">Marta</span></a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i><span class="tl">Alimentos</span><span class="ts">Alimentos</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a><a href="#datos"><i class="ic" aria-hidden="true">⇅</i><span class="tl">Datos</span><span class="ts">Datos</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
 <main>
 <div id="app"></div></main>
 <div id="toast"></div>
@@ -328,17 +328,18 @@ function filt(rows){rows=rows.filter(r=>!r.h);if(!q)return rows;const n=s=>s.nor
 function equiv(){
  app.innerHTML=`<h2>Alimentos</h2><p class="sub">Todo se pesa en crudo salvo la legumbre, que va cocida.</p><input id="q" type="search" placeholder="Buscar alimento (p. ej. salmón)" value="${esc(q)}" autocomplete="off"><div id="eq" style="margin-top:12px"></div>`;
  eqBody()}
+let eqO={};
+function fold(id,t,body){return `<details class="card fold" data-f="${id}" ${q||eqO[id]?'open':''}><summary><h3>${t}</h3></summary>${body}</details>`}
 function eqBody(){
- const secs=[['Desayuno','des'],['Media mañana','mm'],['Comida y cena','com'],['Merienda / snack','snk']];
- let h=secs.map(([t,id])=>{const x=meal(id);const parts=Object.keys(x.g).filter(g=>g!=='fru').map(g=>{const r=filt(x.g[g]);return r.length?`<div class="grp">${GN[g]}</div>${tbl(r)}`:''}).join('');return parts?`<section class="card"><h3>${t}</h3>${parts}</section>`:''}).join('');
- const fr=filt(FR);if(fr.length)h+=`<section class="card"><h3>Fruta</h3><p class="meta">Una ración. Objetivo: 3 al día.</p>${tbl(fr)}</section>`;
+ const secs=[['Desayuno','des'],['Media mañana','mm'],['Comida / cena','com'],['Merienda / snack','snk']];
+ let h=secs.map(([t,id])=>{const x=meal(id);const parts=Object.keys(x.g).filter(g=>g!=='fru').map(g=>{const r=filt(x.g[g]);return r.length?`<div class="grp">${GN[g]}</div>${tbl(r)}`:''}).join('');return parts?fold(id,t,parts):''}).join('');
+ const fr=filt(FR);if(fr.length)h+=fold('fru','Fruta',`<p class="meta">Una ración. Objetivo: 3 al día.</p>${tbl(fr)}`);
+ if(!q)h+=fold('pau','Pautas',PAUTAS);
  $('#eq').innerHTML=h||'<p class="empty">Nada coincide con la búsqueda.</p>'}
-function pautas(){
- app.innerHTML=`<h2>Pautas</h2>
- <section class="card"><h3>Objetivo</h3><p>Mejora de la composición corporal y pérdida de grasa. Marta revisa cómo evolucionan físico y peso las dos primeras semanas y ajusta cantidades o cardio y NEAT según la respuesta. Con tu trabajo activo no hace falta cardio específico: mantén tu media actual.</p></section>
- <section class="card"><h3>Cómo seguir el plan</h3><ul class="b"><li>Desayunos: 10 opciones (4 dulces, 4 saladas, 2 rápidas). Elige la que te apetezca cada día.</li><li>Snack: igual que el desayuno, con 8 opciones.</li><li>Comidas y cenas: combina hidrato, proteína y grasa. Son intercambiables entre sí.</li><li>Verdura sin pautar: añádela a todo, en ensaladas, gazpachos o cremas.</li><li>Todo se pesa en crudo, salvo la legumbre, que va cocida.</li><li>Puedes cambiar el orden de las comidas sin problema.</li></ul></section>
- <section class="card"><h3>Recomendaciones</h3><ul class="b"><li>Plancha, horno o asado. Evita frituras y empanados; AOVE para cocinar, sin pasarte.</li><li>2 L de agua al día + 1 L mínimo durante el entreno.</li><li>Nada de bebidas azucaradas ni alcohol. Las zero se pueden tomar, aunque los edulcorantes pueden inflamar.</li><li>Salsas y mermeladas zero permitidas, con la misma advertencia.</li><li>Acompaña todas las comidas de verdura.</li><li>En el desayuno, la avena en copos sacia más por su fibra.</li><li>Deja 1 h – 1 h 30 entre el preentreno y el entreno.</li><li>Sin comida libre pautada. Si comes fuera por compromiso, sin problema. Si la dieta te da ansiedad, díselo a Marta.</li></ul></section>
- <section class="card"><h3>Revisiones</h3><p>Todos los <b>jueves</b>. Formulario por Telegram y fotos de frente, perfil y espalda.</p></section>`}
+const PAUTAS=`<h4>Objetivo</h4><p>Mejora de la composición corporal y pérdida de grasa. Marta revisa cómo evolucionan físico y peso las dos primeras semanas y ajusta cantidades o cardio y NEAT según la respuesta. Con tu trabajo activo no hace falta cardio específico: mantén tu media actual.</p>
+ <h4>Cómo seguir el plan</h4><ul class="b"><li>Desayunos: 10 opciones (4 dulces, 4 saladas, 2 rápidas). Elige la que te apetezca cada día.</li><li>Snack: igual que el desayuno, con 8 opciones.</li><li>Comidas y cenas: combina hidrato, proteína y grasa. Son intercambiables entre sí.</li><li>Verdura sin pautar: añádela a todo, en ensaladas, gazpachos o cremas.</li><li>Todo se pesa en crudo, salvo la legumbre, que va cocida.</li><li>Puedes cambiar el orden de las comidas sin problema.</li></ul>
+ <h4>Recomendaciones</h4><ul class="b"><li>Plancha, horno o asado. Evita frituras y empanados; AOVE para cocinar, sin pasarte.</li><li>2 L de agua al día + 1 L mínimo durante el entreno.</li><li>Nada de bebidas azucaradas ni alcohol. Las zero se pueden tomar, aunque los edulcorantes pueden inflamar.</li><li>Salsas y mermeladas zero permitidas, con la misma advertencia.</li><li>Acompaña todas las comidas de verdura.</li><li>En el desayuno, la avena en copos sacia más por su fibra.</li><li>Deja 1 h – 1 h 30 entre el preentreno y el entreno.</li><li>Sin comida libre pautada. Si comes fuera por compromiso, sin problema. Si la dieta te da ansiedad, díselo a Marta.</li></ul>
+ <h4>Revisiones</h4><p>Todos los <b>jueves</b>. Formulario por Telegram y fotos de frente, perfil y espalda.</p>`;
 function datos(){
  app.innerHTML=`<h2>Datos</h2>
  <section class="card"><h3>Opciones</h3><label class="sup"><input type="checkbox" data-opt="dist" ${S.opt.dist?'checked':''}> Distinguir días de pesas y de descanso</label><p class="meta" style="margin-top:4px">Si lo activas, cada día eliges «Día de pesas» o «Descanso»: el pre-entreno solo sale los días de pesas y la meta de agua sube a 3 L esos días. Desactivado, el pre-entreno sale todos los días y la meta de agua es 2 L.</p></section>
@@ -400,7 +401,7 @@ function editar(){
  else{const x=meal(ev),ch=x.o.filter(o=>o.i.some((t,j)=>t!==o.i0[j]));
   h+=`<section class="card"><h3>${x.n}</h3><p class="meta">Las opciones de Marta que usan cada alimento se ajustan solas.</p>${Object.keys(x.g).filter(g=>g!=='fru').map(g=>`<div class="grp">${GN[g]}</div>${lst(ev+':'+g,x.g[g])}`).join('')}</section>`;
   if(ch.length)h+=`<section class="card"><h3>Opciones de Marta ajustadas</h3>${ch.map(o=>`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map((t,j)=>`<li>${esc(t)}${t!==o.i0[j]?` <span class="q">(antes ${esc((o.i0[j].split(' · ')[1])||o.i0[j])})</span>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`}
- h+=`<section class="card"><h3>Cambios guardados</h3><p class="meta">${n?n+(n>1?' cambios guardados':' cambio guardado')+' (cantidades, alimentos o suplementos). Entran en la copia de seguridad de Pautas.':'Todo está como en el plan original.'}</p>${n?`<button class="chip" data-erall="1">${rall?'Pulsa otra vez para volver al plan original':'Volver todo al plan original'}</button>`:''}</section>`;
+ h+=`<section class="card"><h3>Cambios guardados</h3><p class="meta">${n?n+(n>1?' cambios guardados':' cambio guardado')+' (cantidades, alimentos o suplementos). Entran en la copia de seguridad de Datos.':'Todo está como en el plan original.'}</p>${n?`<button class="chip" data-erall="1">${rall?'Pulsa otra vez para volver al plan original':'Volver todo al plan original'}</button>`:''}</section>`;
  app.innerHTML=h}
 // Calculadora de equivalencias: regla de tres entre alimentos del mismo grupo y comida
 const VR=/(\d+(?:[.,]\d+)?)(?:\s*-\s*(\d+(?:[.,]\d+)?))?\s*(g|ml|piezas?|huevos?|c[áa]psulas?)\b/i;
@@ -436,7 +437,8 @@ function calcR(){
   ${Math.abs(falta)>0.005?`<table>${rows(Math.abs(falta))}</table>`:''}</section>`;
  h+=`<section class="card"><h3>Lo que has tomado equivale a</h3><table>${rows(p)}</table></section>`;
  out.innerHTML=h}
-const V={hoy,marta:martaV,alimentos:equiv,equivalencias,pautas,editar,datos};
+const V={hoy,marta:martaV,alimentos:equiv,equivalencias,editar,datos};
+app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&!q)eqO[d.dataset.f]=d.open},true);
 function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));V[v]()}
 function draw(){route();wrapSels()}
 // Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
@@ -499,7 +501,7 @@ app.addEventListener('input',e=>{const t=e.target;
  else if(t.dataset.ek){const k=t.dataset.ek,v=t.value.trim();if(!v||v===t.dataset.orig)delete S.ed[k];else S.ed[k]=v;rall=false;applyEd();save()}});
 app.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ek&&location.hash==='#editar'){const y=scrollY,o=[...document.querySelectorAll('details.opt')].map(d=>d.open);setTimeout(()=>{if(document.activeElement&&document.activeElement.dataset.ek)return;editar();document.querySelectorAll('details.opt').forEach((d,i)=>d.open=o[i]);scrollTo(0,y)},0)}});
 addEventListener('hashchange',()=>{if(/^#sync=/.test(location.hash)){const l=location.hash;history.replaceState(null,'',location.pathname+location.search+'#hoy');Sync.connect(l)}scrollTo(0,0);draw()});
-// Enlaces internos (#hoy, #pautas…): se resuelven aquí para que funcionen también dentro de Google Apps Script
+// Enlaces internos (#hoy, #datos…): se resuelven aquí para que funcionen también dentro de Google Apps Script
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;else{scrollTo(0,0);draw()}});
 if(!S.ed)S.ed={};if(!S.sup)S.sup={};applyEd();resig();
 if(/^#sync=/.test(location.hash)){const ok=Sync.fromLink(location.hash);history.replaceState(null,'',location.pathname+location.search+'#hoy');toast(ok?'Dispositivo conectado a Google Drive ✓':'Enlace no válido')}
