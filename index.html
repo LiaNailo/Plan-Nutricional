@@ -53,7 +53,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{border:1px solid var(--line);background:none;color:var(--ink);border-radius:20px;padding:8px 14px;font:inherit;font-size:15px;min-height:40px}
 .chip.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
-.stats{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.stats{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1.2fr);grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:11px}
+.st{margin:0;padding:8px 9px}.sh{display:flex;justify-content:space-between;align-items:baseline;gap:2px 6px;flex-wrap:wrap}.mid{font:700 20px/1 "Barlow Condensed",sans-serif}.mid small{font:500 12px Barlow,sans-serif;color:var(--mut)}
+.st .bar{height:6px;margin:7px 0}.st .row.nw{flex-wrap:nowrap;gap:4px}.st .mini{flex:1;width:auto;min-width:0;height:30px;padding:0;border-radius:8px;font-size:12px;white-space:nowrap}.st .sm{font-size:12px}
+.st .sup{font-size:12px;padding:6px 0 0;gap:4px;line-height:1.2}.st .sup input{width:16px;height:16px;margin:0;flex:none}.st .sup span{min-width:0}
 .big{font:700 30px/1 "Barlow Condensed",sans-serif}.big small{font:500 15px Barlow,sans-serif;color:var(--mut)}
 .bar{height:8px;border-radius:4px;background:var(--sur2);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
 .bar.fr i{background:var(--acc2)}
@@ -294,9 +297,9 @@ function hoy(){
  const d=day(),dist=!!S.opt.dist,pesas=dist&&d.t==='pesas',goal=pesas?3:2,fr=M.reduce((a,x)=>a+fruit(x,ms(d,x.id)),0),done=M.filter(x=>ms(d,x.id).ok).length;
  app.innerHTML=`<div class="day"><button class="nav" data-d="-1" aria-label="Día anterior">‹</button><div><h2>${dateLabel()}</h2></div><button class="nav" data-d="1" aria-label="Día siguiente">›</button></div>
  ${dist?`<div class="row" style="justify-content:center;margin-bottom:10px"><button class="chip ${d.t==='pesas'?'on':''}" data-t="pesas">Día de pesas</button><button class="chip ${d.t==='descanso'?'on':''}" data-t="descanso">Descanso</button></div>`:''}
- <div class="stats"><section class="card"><div class="meta">Agua</div><div class="big">${(d.w/1000).toLocaleString('es-ES')} <small>de ${goal} L</small></div><div class="bar"><i style="width:${Math.min(100,d.w/goal/10)}%"></i></div><div class="row"><button class="mini" data-w="-250" aria-label="Quitar 250 ml">−</button><button class="mini" data-w="250" style="flex:1">+250 ml</button><button class="mini" data-w="500" style="flex:1">+500</button></div></section>
- <section class="card"><div class="meta">Fruta</div><div class="big">${fr} <small>de 3</small></div><div class="bar fr"><i style="width:${Math.min(100,fr/3*100)}%"></i></div><div class="meta">${done} de 5 comidas hechas</div></section></div>
- ${(!dist||pesas)&&supl('pre').length?`<section class="card"><h3>Pre-entreno</h3>${supl('pre').map(s=>`<label class="sup"><input type="checkbox" data-pre="${esc(s)}" ${d.pre&&d.pre[s]?'checked':''}> ${esc(s)}</label>`).join('')}<p class="meta" style="margin-top:4px">Deja 1 h – 1 h 30 entre el preentreno y el entrenamiento.</p></section>`:''}
+ <div class="stats"><section class="card st"><div class="sh"><span class="meta">Agua</span><b class="mid">${(d.w/1000).toLocaleString('es-ES')} <small>/ ${goal} L</small></b></div><div class="bar"><i style="width:${Math.min(100,d.w/goal/10)}%"></i></div><div class="row nw"><button class="mini" data-w="-250" aria-label="Quitar 250 ml">−</button><button class="mini" data-w="250" aria-label="Añadir 250 ml">+250</button><button class="mini" data-w="500" aria-label="Añadir 500 ml">+500</button></div></section>
+ <section class="card st"><div class="sh"><span class="meta">Fruta</span><b class="mid">${fr} <small>/ 3</small></b></div><div class="bar fr"><i style="width:${Math.min(100,fr/3*100)}%"></i></div><div class="meta sm">${done}/5 comidas</div></section>
+ ${(!dist||pesas)&&supl('pre').length?`<section class="card st"><div class="sh"><span class="meta">Pre-entreno</span></div>${supl('pre').map(s=>`<label class="sup" title="${esc(s)}"><input type="checkbox" data-pre="${esc(s)}" ${d.pre&&d.pre[s]?'checked':''}> <span>${esc(s.split(' · ')[0])}</span></label>`).join('')}</section>`:''}</div>
  ${M.map(x=>mealCard(d,x)).join('')}
  <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#datos">Datos</a>.'}</p>`}
 function mealCard(d,x){
