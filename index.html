@@ -32,11 +32,12 @@ p{margin:0 0 8px}.sub,.meta{color:var(--mut)}.meta{font-size:14px}
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .side{max-width:600px;margin:0 auto;padding:16px 14px 0}.side+main{padding-top:0}
-.brand{display:none;align-items:center;gap:10px}.logo{display:none}.motto{font:600 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:4px 0 6px}.motto.off{display:none}.ic{display:none;font-style:normal;width:20px;text-align:center;color:var(--mut)}
+.brand{display:none;align-items:center;gap:10px}.logo{display:none}.motto{font:600 22px/1.15 "Barlow Condensed","Arial Narrow",sans-serif;margin:4px 0 6px}.desk{display:none}.motto.off{display:none}.ic{display:none;font-style:normal;width:20px;text-align:center;color:var(--mut)}
 @media(min-width:800px){
  .side{position:fixed;top:0;bottom:0;left:0;width:250px;max-width:none;margin:0;padding:22px 12px;background:var(--card);border-right:1px solid var(--line);overflow-y:auto;z-index:2}
  .brand{display:flex;font-size:22px;margin:0 8px 26px}.logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--acc);color:var(--bg);font-size:17px}
  .mob{display:none}
+ .desk{display:block;max-width:820px;margin:0 0 16px;font-size:28px;text-align:center}
  .tabs{position:static;flex-direction:column;gap:4px;overflow:visible;margin:0;padding:0;background:none;border:0}
  .tabs a{flex:none;flex-direction:row;align-items:center;gap:12px;border:0;border-radius:10px;padding:12px 14px;font-size:17px;line-height:1.45;text-align:left;color:var(--mut)}
  .tabs .ic{display:inline-block;width:20px;font-size:inherit;color:var(--mut)}
@@ -104,6 +105,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <aside class="side"><h1 class="brand"><span class="logo" aria-hidden="true"><svg viewBox='10 8 44 44' width='24' height='24' aria-hidden='true'><path d='M32 22C32 18 32 16 33.5 13.5' fill='none' stroke='#121612' stroke-width='2.6' stroke-linecap='round'/><path d='M32 22C28 19 21 19 18 24C14 30 17 41 22 46C25 49 28 49 32 47C36 49 39 49 42 46C47 41 50 30 46 24C43 19 36 19 32 22z' fill='#121612'/><path d='M34 18C36 12 42 10 47 11C46 16 40 19 34 18z' fill='#121612'/></svg></span>Mi plan nutricional</h1><p class="mob motto">La constancia transforma el resultado 🫡</p>
 <nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#marta"><i class="ic" aria-hidden="true">☰</i><span class="tl">Opciones de Marta</span><span class="ts">Marta</span></a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i><span class="tl">Alimentos</span><span class="ts">Alimentos</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a><a href="#datos"><i class="ic" aria-hidden="true">⇅</i><span class="tl">Datos</span><span class="ts">Datos</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
 <main>
+<p class="desk motto">La constancia transforma el resultado 🫡</p>
 <div id="app"></div></main>
 <div id="toast"></div>
 <script id="gas" type="text/plain">
@@ -446,7 +448,7 @@ function calcR(){
  out.innerHTML=h}
 const V={hoy,marta:martaV,alimentos:equiv,equivalencias,editar,datos};
 app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&!q)eqO[d.dataset.f]=d.open},true);
-function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));const mt=$('.motto');if(mt)mt.classList.toggle('off',v!=='hoy');V[v]()}
+function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));document.querySelectorAll('.motto').forEach(m=>m.classList.toggle('off',v!=='hoy'));V[v]()}
 function draw(){route();wrapSels()}
 // Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
 function refocus(n){if(n.tagName==='SELECT'&&matchMedia('(pointer:coarse)').matches)return;n.focus({preventScroll:true})}
