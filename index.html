@@ -83,7 +83,7 @@ label.f{display:block;font-size:14px;color:var(--mut);margin:8px 0 3px}
 select,input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 textarea{resize:vertical;margin-top:8px}
 .sup{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}.sup input{width:20px;height:20px;accent-color:var(--acc)}
-details.fold summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:30px}details.fold summary::-webkit-details-marker{display:none}details.fold summary h3{flex:1}details.fold summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .15s}details.fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}details.fold[open]>summary{margin-bottom:6px}details.sub{border-top:1px solid var(--line)}details.sub:first-of-type{margin-top:6px}details.sub summary{min-height:40px}details.sub summary .grp{flex:1;margin:0}details.sub summary::after{width:6px;height:6px}details.sub[open]>summary{margin-bottom:2px}details.s{margin-top:8px}details.s summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:30px}details.fold>summary::-webkit-details-marker{display:none}details.fold>summary h3{flex:1}details.fold>summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .15s}details.fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}details.fold[open]>summary{margin-bottom:6px}details.sub{border-top:1px solid var(--line)}details.sub:first-of-type{margin-top:6px}details.sub>summary{min-height:40px}details.sub>summary .grp{flex:1;margin:0}details.sub>summary::after{width:6px;height:6px}details.sub[open]>summary{margin-bottom:2px}details.s{margin-top:8px}details.s summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px}
 .note{font-size:14px;background:var(--sur2);border-radius:10px;padding:8px 10px;margin:8px 0}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;color:var(--mut)}
 .grp{font:600 14px Barlow,sans-serif;color:var(--acc);margin:12px 0 2px}
@@ -408,7 +408,7 @@ function editar(){
  else if(ev==='fr')h+=`<section class="card"><h3>Fruta</h3>${lst('fr',FR)}</section>`;
  else if(ev==='cc')h+=`<section class="card"><h3>Comida y cena</h3>${['hc','pro','gra'].map(g=>`<div class="grp">${GN[g]}</div>${lst('cc:'+g,CC[g])}`).join('')}</section>`;
  else{const x=meal(ev),ch=x.o.filter(o=>o.i.some((t,j)=>t!==o.i0[j]));
-  h+=`<section class="card"><h3>${x.n}</h3><p class="meta">Las opciones de Marta que usan cada alimento se ajustan solas.</p>${Object.keys(x.g).filter(g=>g!=='fru').map(g=>`<div class="grp">${GN[g]}</div>${lst(ev+':'+g,x.g[g])}`).join('')}</section>`;
+  h+=`<section class="card"><h3>${x.n}</h3><p class="meta">Las opciones de Marta que usan cada alimento se ajustan solas.</p>${Object.keys(x.g).filter(g=>g!=='fru').map(g=>{const f='ed-'+ev+'-'+g;return `<details class="fold sub" data-f="${f}" ${eqO[f]?'open':''}><summary><span class="grp">${GN[g]}</span></summary>${lst(ev+':'+g,x.g[g])}</details>`}).join('')}</section>`;
   if(ch.length)h+=`<section class="card"><h3>Opciones de Marta ajustadas</h3>${ch.map(o=>`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map((t,j)=>`<li>${esc(t)}${t!==o.i0[j]?` <span class="q">(antes ${esc((o.i0[j].split(' · ')[1])||o.i0[j])})</span>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`}
  h+=`<section class="card"><h3>Cambios guardados</h3><p class="meta">${n?n+(n>1?' cambios guardados':' cambio guardado')+' (cantidades, alimentos o suplementos). Entran en la copia de seguridad de Datos.':'Todo está como en el plan original.'}</p>${n?`<button class="chip" data-erall="1">${rall?'Pulsa otra vez para volver al plan original':'Volver todo al plan original'}</button>`:''}</section>`;
  app.innerHTML=h}
@@ -447,7 +447,7 @@ function calcR(){
  h+=`<section class="card"><h3>Lo que has tomado equivale a</h3><table>${rows(p)}</table></section>`;
  out.innerHTML=h}
 const V={hoy,marta:martaV,alimentos:equiv,equivalencias,editar,datos};
-app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&!q)eqO[d.dataset.f]=d.open},true);
+app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&(!q||d.dataset.f.startsWith('ed-')))eqO[d.dataset.f]=d.open},true);
 function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));document.querySelectorAll('.motto').forEach(m=>m.classList.toggle('off',v!=='hoy'));V[v]()}
 function draw(){route();wrapSels()}
 // Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
