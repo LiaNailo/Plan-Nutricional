@@ -134,25 +134,190 @@ function json_(o) {
 
 // La app lee aquí tus datos
 function doGet(e) {
-  if (!e || !e.parameter || e.parameter.token !== TOKEN) return json_({ error: 'token' });
+  const p = (e && e.parameter) || {};
+  if (p.ask != null) return siri_(p.token, p.ask, p.meal);
+  if (p.token !== TOKEN) return json_({ error: 'token' });
   const txt = getFile_().getBlob().getDataAsString();
   return ContentService.createTextOutput(txt || '{}').setMimeType(ContentService.MimeType.JSON);
 }
 
-// La app guarda aquí cada cambio
+// La app guarda aquí cada cambio (y el atajo de Siri pregunta aquí)
 function doPost(e) {
   let body;
   try { body = JSON.parse(e.postData.contents); } catch (err) { return json_({ error: 'json' }); }
+  if (body.ask != null) return siri_(body.token || (e.parameter || {}).token, body.ask, body.meal);
   if (body.token !== TOKEN) return json_({ error: 'token' });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     getFile_().setContent(JSON.stringify(body.data));
     try { writeSheet_(body.rows || []); } catch (err) {}
+    if (body.foods) {
+      try {
+        const f = getFoodsFile_(), s = JSON.stringify(body.foods);
+        if (f.getBlob().getDataAsString() !== s) f.setContent(s);
+      } catch (err) {}
+    }
   } finally {
     lock.releaseLock();
   }
   return json_({ ok: true });
+}
+
+// ---------- Siri: «Oye Siri, cuánto como» ----------
+// Tus cantidades actuales (las guarda la app al sincronizar)
+function getFoodsFile_() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('FOODS_ID');
+  if (id) {
+    try { return DriveApp.getFileById(id); } catch (err) {}
+  }
+  const name = 'plan-nutricional-cantidades.json';
+  const found = DriveApp.getFilesByName(name);
+  const file = found.hasNext() ? found.next() : DriveApp.createFile(name, '{}', 'application/json');
+  props.setProperty('FOODS_ID', file.getId());
+  return file;
+}
+
+function siri_(token, ask, meal) {
+  let txt;
+  if (token !== TOKEN) txt = 'La contraseña del atajo no coincide con la del script.';
+  else {
+    let foods = {};
+    try { foods = JSON.parse(getFoodsFile_().getBlob().getDataAsString() || '{}'); } catch (err) {}
+    txt = reply_(foods, ask, meal);
+    txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+  }
+  return ContentService.createTextOutput(txt).setMimeType(ContentService.MimeType.TEXT);
+}
+
+const STOP_ = ('de del la el los las lo un una unos unas y o u a al con en por para que cuanto cuanta cuantos cuantas ' +
+  'equivale equivalen equivalencia equivalencias es son tengo tomo tomar comer como puedo debo me mi mis quiero saber dime ' +
+  'cual cuales hay oye siri cantidad racion porcion cambio cambiar sustituir sin').split(' ');
+const QUAL_ = ['seco', 'crud', 'cocid'];
+
+function norm_(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/(\d),(\d)/g, '$1.$2').replace(/[^a-z0-9.+ ]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function stem_(w) {
+  if (w.length > 3) w = w.replace(/(es|s)$/, '');
+  if (w.length > 4) w = w.replace(/[aoe]$/, '');
+  return w;
+}
+function toks_(s) {
+  return norm_(s).split(' ').filter(function (w) { return w && STOP_.indexOf(w) < 0 && !/^[\d.+]+$/.test(w); }).map(stem_);
+}
+function same_(a, b) {
+  return a === b || (a.length >= 4 && b.indexOf(a) === 0) || (b.length >= 4 && a.indexOf(b) === 0);
+}
+function mealOf_(m) {
+  m = norm_(m);
+  if (/media/.test(m)) return 'mm';
+  if (/desayun/.test(m)) return 'des';
+  if (/merienda|snack/.test(m)) return 'snk';
+  if (/comida|cena|almuerzo/.test(m)) return 'cc';
+  return '';
+}
+// Alimentos que mejor encajan con lo que has dicho
+function find_(list, text) {
+  const q = toks_(text).filter(function (t) { return QUAL_.indexOf(t) < 0; });
+  if (!q.length) return [];
+  let best = 0, out = [];
+  list.forEach(function (f) {
+    const nt = toks_(f[0]);
+    const s = q.filter(function (t) { return nt.some(function (n) { return same_(t, n); }); }).length;
+    if (s > best) { best = s; out = [f]; } else if (s && s === best) out.push(f);
+  });
+  // Primero los que empiezan por lo que has dicho y tienen el nombre más corto
+  const key = function (f) {
+    const nt = toks_(clean_(f[0]));
+    return (q.some(function (t) { return nt.length && same_(t, nt[0]); }) ? 0 : 100) + nt.length;
+  };
+  out.sort(function (a, b) { return key(a) - key(b); });
+  out.score = best;
+  return out;
+}
+// «150 gramos de …», «un …», «medio …»
+function amount_(text) {
+  let t = norm_(text), m = t.match(/(\d+(?:\.\d+)?)\s*(kilos?|kg|gramos?|gr|g|mililitros?|ml|litros?|l)?\b/);
+  if (m) {
+    let v = parseFloat(m[1]);
+    if (/^(kilo|kg|litro|l$)/.test(m[2] || '')) v *= 1000;
+    return { v: v, rest: t.replace(m[0], ' ') };
+  }
+  m = t.match(/^(un|una|dos|tres|medio|media)\s/);
+  if (m) return { v: { un: 1, una: 1, dos: 2, tres: 3, medio: 0.5, media: 0.5 }[m[1]], rest: t.slice(m[0].length) };
+  return { v: null, rest: t };
+}
+function clean_(name) {
+  name = name.replace(/\s*\([^)]*\)/g, '').replace(/>\s*/g, 'más de ');
+  return name.charAt(0).toLowerCase() + name.slice(1);
+}
+function say_(s) {
+  return String(s).replace(/(\d)\.(\d)/g, '$1,$2').replace(/(\d)\s*g\b/g, '$1 gramos').replace(/(\d)\s*ml\b/g, '$1 mililitros')
+    .replace(/\s*·\s*/g, '; ').replace(/>\s*(\d)/g, 'más de $1');
+}
+function round_(v) {
+  if (v >= 20) return Math.round(v / 5) * 5;
+  if (v >= 10) return Math.round(v);
+  return Math.round(v * 2) / 2;
+}
+function scale_(q, k) {
+  return q.replace(/\d+(?:[.,]\d+)?/g, function (n) { return String(round_(parseFloat(n.replace(',', '.')) * k)); });
+}
+
+function reply_(foods, ask, meal) {
+  const id = mealOf_(meal);
+  if (!id) return 'Dime en qué comida: desayuno, media mañana, comida o cena, o merienda.';
+  const M = foods[id];
+  if (!M || !M.f || !M.f.length) return 'Todavía no tengo tus cantidades. Abre la app una vez con internet para que se sincronicen.';
+  const list = M.f, text = norm_(ask);
+  if (!text) return 'No te he entendido. Dime un alimento, por ejemplo: arroz, o 150 gramos de arroz cocido en patata.';
+
+  // ¿Equivalencia? Prueba a partir la frase por «en» o «por»
+  let eq = null;
+  const re = /\s(en|por)\s/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const left = text.slice(0, m.index), right = text.slice(m.index + m[0].length);
+    const a = amount_(left), src = find_(list, a.rest), tgt = find_(list, right);
+    if (!src.length || !tgt.length) continue;
+    let pair = null;
+    src.forEach(function (s) { tgt.forEach(function (t) { if (!pair && s !== t && s[2] === t[2]) pair = [s, t]; }); });
+    const sc = src.score + tgt.score;
+    if (!pair && src[0] !== tgt[0]) pair = [src[0], tgt[0]];
+    if (pair && (!eq || sc >= eq.sc)) eq = { sc: sc, s: pair[0], t: pair[1], v: a.v, left: left };
+  }
+  if (eq) {
+    const s = eq.s, t = eq.t;
+    if (s[2] !== t[2]) return clean_(s[0]) + ' es ' + s[2].toLowerCase() + ' y ' + clean_(t[0]) + ' es ' + t[2].toLowerCase() +
+      '. Solo se cambian alimentos del mismo grupo.';
+    const segs = s[1].split(' · '), lq = toks_(eq.left);
+    let seg = segs[0], qual = '';
+    segs.forEach(function (g) { const gt = toks_(g); QUAL_.forEach(function (q) { if (lq.indexOf(q) >= 0 && gt.indexOf(q) >= 0) { seg = g; qual = q; } }); });
+    // Destino: si tiene «en seco» y «cocido», usa el mismo estado que el origen
+    let tq = t[1];
+    if (qual) {
+      const ts = t[1].split(' · ').filter(function (g) { return toks_(g).indexOf(qual) >= 0; });
+      if (ts.length) tq = ts.join(' · ');
+    }
+    const part = function (q, name) { return q.indexOf(' · ') >= 0 ? clean_(name) + ': ' + say_(q) : say_(q) + ' de ' + clean_(name); };
+    const base = parseFloat((seg.match(/\d+(?:[.,]\d+)?/) || ['0'])[0].replace(',', '.'));
+    if (eq.v == null || !base) {
+      return 'En ' + M.n + ', tu ración de ' + clean_(s[0]) + ' (' + say_(s[1]) + ') equivale a ' + part(tq, t[0]) + '.';
+    }
+    const k = eq.v / base;
+    const unit = /ml|mililitro|litro/.test(eq.left) ? ' mililitros' : /\d\s*(g|gr|gramos?|kg|kilos?)\b/.test(eq.left) ? ' gramos' : '';
+    const how = segs.length > 1 ? ' (' + seg.replace(/^[\d.,\s]*(g|ml)?\s*/, '') + ')' : '';
+    return 'En ' + M.n + ', ' + String(eq.v).replace('.', ',') + unit + (unit ? ' de ' : ' ') + clean_(s[0]) + how +
+      (eq.v === 1 && !unit ? ' equivale a ' : ' equivalen a ') + part(scale_(tq, k), t[0]) + '.';
+  }
+
+  // Pregunta simple: tu cantidad
+  const hit = find_(list, amount_(text).rest);
+  if (!hit.length) return 'No encuentro ' + ask + ' en ' + M.n + '.';
+  return 'En ' + M.n + ': ' + hit.slice(0, 4).map(function (f) { return clean_(f[0]) + ', ' + say_(f[1]); }).join('. ') + '.';
 }
 
 // Copia lo que apuntas en la pestaña «Registro» de la hoja
@@ -230,6 +395,8 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const meal=id=>M.find(m=>m.id===id);
+// Cantidades actuales por comida (con tus cambios), para que Siri las consulte en el script de la hoja
+const foods=()=>{const o={};[['des','el desayuno'],['mm','la media mañana'],['cc','la comida o cena'],['snk','la merienda']].forEach(([id,n])=>{const g=id==='cc'?CC:meal(id).g;o[id]={n,f:[]};for(const k in g)g[k].forEach(f=>{if(!f.h&&f[0])o[id].f.push([f[0],f[1],GN[k]])})});return o};
 let S={days:{},opt:{},ed:{},sup:{}},cur=new Date(),open=null,mx={},pv='marta',q='';
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('nutricion')||'{}'))}catch(e){}
 // Sincronización: cuando la app se abre desde la hoja de Google (Apps Script), los datos viven en Google Drive
@@ -275,7 +442,7 @@ const Sync={busy:false,again:false,t:null,st:'',last:null,err:'',
   try{const raw=await this.load();const R=raw?JSON.parse(raw):null;
    if(R&&R.days){const m=merge(S,R),before=JSON.stringify(S);S=m;
     if(JSON.stringify(S)!==before){try{localStorage.setItem('nutricion',JSON.stringify(S))}catch(_){}applyEd();resig();if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))draw()}}
-   await this.push({data:S,rows:rows()});this.st='ok';this.last=new Date();this.err=''}
+   await this.push({data:S,rows:rows(),foods:foods()});this.st='ok';this.last=new Date();this.err=''}
   catch(e){this.st='err';this.err=navigator.onLine===false?'sin conexión':e.message}
   this.busy=false;this.show();
   if(location.hash==='#datos'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const y=scrollY;draw();scrollTo(0,y)}
@@ -333,7 +500,7 @@ function martaV(){
  `<div class="row" style="margin-bottom:12px">${['des','mm','snk'].map(id=>`<button class="chip ${mv===id?'on':''}" data-mv="${id}">${meal(id).n==='Merienda / snack'?'Snack':meal(id).n}</button>`).join('')}</div>`+
  `<section class="card"><h3>${x.n}</h3>`+[...new Set(x.o.map(o=>o.c))].map(c=>`<h4>${esc(c)}</h4>`+x.o.map((o,i)=>o.c!==c?'':`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${o.x?`<p class="note">${esc(o.x)}</p>`:''}<button class="link" data-use="${x.id}" data-i="${i}">Usar hoy</button></details>`).join('')).join('')+'</section>'}
 function tbl(rows){return `<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}
-function filt(rows){rows=rows.filter(r=>!r.h);if(!q)return rows;const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();return rows.filter(r=>n(r[0]+' '+r[1]).includes(n(q)))}
+function filt(rows){rows=rows.filter(r=>!r.h);if(!q)return rows;const n=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return rows.filter(r=>n(r[0]+' '+r[1]).includes(n(q)))}
 function equiv(){
  app.innerHTML=`<h2>Alimentos</h2><p class="sub">Todo se pesa en crudo salvo la legumbre, que va cocida.</p><input id="q" type="search" placeholder="Buscar alimento (p. ej. salmón)" value="${esc(q)}" autocomplete="off"><div id="eq" style="margin-top:12px"></div>`;
  eqBody()}
@@ -362,6 +529,19 @@ function datos(){
  <li>Copia la URL de la aplicación web, pégala aquí y pulsa Conectar:</li></ol>
  <input type="url" id="gsurl" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%"><button class="primary" data-conn="1">Conectar</button>
  <p class="meta" style="margin-top:8px">¿Ya lo configuraste en otro dispositivo? Abre aquí el enlace que te enviaste, o pégalo en la casilla.</p>`}</section>
+ ${Sync.on&&!GS?`<section class="card" id="siri"><h3>🎙️ Preguntar a Siri</h3><p class="meta">Di <b>«Oye Siri, cuánto como»</b>, dile un alimento («arroz») o una equivalencia («150 gramos de arroz cocido en patata») y elige la comida. Siri te responde con tus cantidades de ahora, también las que cambies en Editar.</p>
+ <ol class="meta" style="padding-left:20px;line-height:1.6;margin:6px 0 10px">
+ <li><b>En el ordenador</b>, actualiza el script de la hoja (solo una vez): <b>Extensiones → Apps Script</b>, borra todo en <b>Código.gs</b> y pega el código nuevo <button class="chip" data-gas="1">Copiar código</button>. Guarda (💾), elige <b>autorizar</b> y pulsa <b>▶ Ejecutar</b>. Luego <b>Implementar → Gestionar implementaciones → ✎ → Versión: Nueva versión → Implementar</b>. La URL no cambia.</li>
+ <li>Pulsa <b>Sincronizar ahora</b> (arriba) para que el script tenga tus cantidades.</li>
+ <li><b>En el iPhone</b>, copia el enlace del atajo <button class="chip" data-siri="1">Copiar enlace para Siri</button> Lleva tu contraseña: no lo compartas.</li>
+ <li>Crea el atajo en la app <b>Atajos</b>:</li></ol>
+ <details class="s"><summary>Pasos del atajo</summary><ol class="meta" style="padding-left:20px;line-height:1.6;margin:6px 0">
+ <li>Atajos → <b>+</b>. Arriba, cambia el nombre a <b>Cuánto como</b> (es lo que dirás a Siri).</li>
+ <li>Añade <b>Solicitar entrada</b>: tipo Texto, pregunta <b>¿Qué quieres saber?</b></li>
+ <li>Añade <b>Lista</b> con 4 elementos: <b>Desayuno</b>, <b>Media mañana</b>, <b>Comida o cena</b>, <b>Merienda</b>.</li>
+ <li>Añade <b>Seleccionar de la lista</b>, toca ⌄ y pon la pregunta <b>¿En qué comida?</b></li>
+ <li>Añade <b>Obtener contenido de URL</b>. En URL pega el enlace copiado. Toca ⌄: Método <b>POST</b>, Cuerpo de la solicitud <b>JSON</b>, y añade 2 campos de tipo Texto: <b>ask</b> = variable <b>Entrada proporcionada</b>, y <b>meal</b> = variable <b>Elemento seleccionado</b>.</li>
+ <li>Añade <b>Mostrar resultado</b> con <b>Contenido de URL</b>. Con Siri, te lo lee en voz alta.</li></ol></details></section>`:''}
  <section class="card"><h3>Copia de seguridad</h3><p class="meta">Tus días se guardan en ${Sync.on?'Google Drive y en este dispositivo':'este dispositivo'}. Copia el texto y guárdalo en Notas; para pasarlo al otro dispositivo, pégalo abajo y restaura.</p><button class="primary" data-copy="1">Copiar copia</button><textarea id="bk" rows="3" placeholder="Pega aquí tu copia"></textarea><button class="chip" data-restore="1" style="margin-top:8px">Restaurar</button></section>`}
 // Suplementos: lista original de DÍA ENTRENO; S.sup[id] la sustituye cuando la editas
 const SUPS=[['des','Desayuno'],['mm','Media mañana'],['com','Comida'],['snk','Merienda / snack'],['cen','Cena'],['pre','Pre-entreno']];
@@ -486,6 +666,7 @@ app.addEventListener('click',async e=>{
  else if(k.conn){Sync.connect($('#gsurl').value)}
  else if(k.soff){if(!roff){roff=true;b.textContent='Pulsa otra vez para desconectar';setTimeout(()=>{roff=false},4000)}else{roff=false;Sync.off()}}
  else if(k.gas){const c=Sync.code();try{await navigator.clipboard.writeText(c);toast('Código copiado ✓')}catch(_){const a=$('#bk');a.value=c;a.select();toast('Selecciona y copia el texto de la casilla de abajo')}}
+ else if(k.siri){const l=Sync.cfg.url+(Sync.cfg.url.includes('?')?'&':'?')+'token='+encodeURIComponent(Sync.cfg.token);try{await navigator.clipboard.writeText(l);toast('Enlace copiado ✓')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}
  else if(k.slink){const l=Sync.link();if(navigator.share){try{await navigator.share({title:'Mi plan nutricional',url:l})}catch(_){}}else{try{await navigator.clipboard.writeText(l);toast('Enlace copiado: mándatelo a ti misma')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}}
  else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};save();draw()}
  else if(k.pick){applyOpt(k.pick,+k.i);const o=meal(k.pick).o[+k.i];if(!o.i.some(t=>/^pieza de fruta$/i.test(t)))open=null;save();draw();const n=document.getElementById('fr-'+k.pick);if(n)refocus(n)}
