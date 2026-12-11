@@ -212,6 +212,7 @@ function same_(a, b) {
   return a === b || (a.length >= 4 && b.indexOf(a) === 0) || (b.length >= 4 && a.indexOf(b) === 0);
 }
 function mealOf_(m) {
+  if (m && typeof m === 'object') m = JSON.stringify(m);
   m = norm_(m);
   if (/media/.test(m)) return 'mm';
   if (/desayun/.test(m)) return 'des';
@@ -268,8 +269,10 @@ function scale_(q, k) {
 }
 
 function reply_(foods, ask, meal) {
-  const id = mealOf_(meal);
-  if (!id) return 'Dime en qué comida: desayuno, media mañana, comida o cena, o merienda.';
+  if (ask && typeof ask === 'object') ask = Array.isArray(ask) ? ask.join(' ') : JSON.stringify(ask);
+  const id = mealOf_(meal) || mealOf_(ask);
+  if (!id) return 'Dime en qué comida: desayuno, media mañana, comida o cena, o merienda. (Me ha llegado como comida: ' +
+    (meal == null || meal === '' ? 'nada' : JSON.stringify(meal).slice(0, 80)) + ')';
   const M = foods[id];
   if (!M || !M.f || !M.f.length) return 'Todavía no tengo tus cantidades. Abre la app una vez con internet para que se sincronicen.';
   const list = M.f, text = norm_(ask);
