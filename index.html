@@ -292,7 +292,7 @@ function items(M_,m){
  if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o],f=FR[m.s.fru];return o?o.i.map(t=>{if(/^pieza de fruta$/i.test(t))return f?[f[0],f[1]]:['Pieza de fruta','elige cuál'];const [a,b]=t.split(' · ');return [a,b||'']}):[]}
  if(m.mo==='yo')return Object.keys(M_.g).filter(g=>m.s[g]!==''&&m.s[g]!=null).map(g=>{const f=M_.g[g][m.s[g]];return f?[f[0],f[1]]:null}).filter(Boolean);
  return []}
-function fruit(M_,m){if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o];return o&&o.i?o.i.some(t=>/fruta/i.test(t))?1:0:0}return m.mo==='yo'&&m.s.fru!==''&&m.s.fru!=null?1:0}
+function fruit(M_,m){const el=m.s&&m.s.fru!==''&&m.s.fru!=null&&FR[m.s.fru];if(!el)return 0;if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o];return o&&o.i&&o.i.some(t=>/fruta/i.test(t))?1:0}return m.mo==='yo'?1:0}
 function dateLabel(){const t=new Date();const diff=Math.round((new Date(cur.getFullYear(),cur.getMonth(),cur.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
  const f=cur.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return (diff===0?'Hoy':diff===1?'Mañana':diff===-1?'Ayer':f.charAt(0).toUpperCase()+f.slice(1))+(Math.abs(diff)<=1?'<br><small class="meta">'+f+'</small>':'')}
 function hoy(){
