@@ -603,7 +603,10 @@ function variants(q){return q.split(' · ').map(p=>{const m=p.match(VR);if(!m)re
  return {lo,hi,u:m[3].toLowerCase(),ctx:before||after.replace(/^\(|\)$/g,'')}}).filter(Boolean)}
 const fmt=(v,u)=>{const r=/^(g|ml)$/.test(u)?Math.round(v):Math.round(v*10)/10;return r.toLocaleString('es-ES')};
 const un=(v,u)=>/^(g|ml)$/.test(u)?u:(u.replace(/s$/,'')+(Math.round(v*10)/10===1?'':'s'));
-let cm='cc',cg='pro',cf='0:0',cq='';
+let cm='cc',cg='pro',cf='0:0',cq='',ck=false;
+// Proteína cocinada: pesa un 10 % menos que en crudo (las cantidades del plan son en crudo). No aplica a fiambres, latas, embutidos, huevos, lácteos ni batidos.
+const CK=0.9,NOCOOK=/fiambre|embutido|lata|at[úu]n claro|mejillones|caballa|sardinas|anchoas|embuchado|jam[óo]n|huevo|clara|yogur|qfb|queso|whey|pudding|natillas|k[ée]fir|ahumado|burgos|cottage|leche|bebida/i;
+const canCook=name=>cg==='pro'&&!NOCOOK.test(String(name).replace(/\s*\([^)]*\)/g,''));
 function calcGroups(){const g=cm==='cc'?CC:cm==='fr'?{fru:FR}:meal(cm).g;return g}
 function equivalencias(){
  const G=calcGroups();if(!G[cg])cg=Object.keys(G).filter(k=>k!=='fru'||cm==='fr')[0];
@@ -614,17 +617,22 @@ function equivalencias(){
  <div class="row" style="margin-bottom:8px">${meals.map(([id,t])=>`<button class="chip ${cm===id?'on':''}" data-cm="${id}">${t}</button>`).join('')}</div>
  ${cm==='fr'?'':`<div class="row" style="margin-bottom:8px">${Object.keys(G).filter(k=>k!=='fru').map(k=>`<button class="chip ${cg===k?'on':''}" data-cg="${k}">${GN[k]}</button>`).join('')}</div>`}
  <section class="card"><label class="f" for="cf">Alimento que has tomado</label><select id="cf">${opts.map(o=>`<option value="${o[0]}" ${o[0]===cf?'selected':''}>${esc(o[1])}</option>`).join('')}</select>
- <label class="f" for="cq">¿Cuánto has tomado? <span id="cu"></span></label><input id="cq" inputmode="decimal" placeholder="Ej.: 70" value="${esc(cq)}"></section><div id="cr"></div>`;
+ <label class="f" for="cq">¿Cuánto has tomado? <span id="cu"></span></label><input id="cq" inputmode="decimal" placeholder="Ej.: 70" value="${esc(cq)}"><div id="ck"></div></section><div id="cr"></div>`;
  calcR()}
 function calcR(){
  const G=calcGroups(),L=G[cg],[fi,vi]=cf.split(':').map(Number),f=L&&L[fi],v=f&&variants(f[1])[vi],out=$('#cr');if(!v){out.innerHTML='';return}
- $('#cu').textContent='('+v.u+')';const q=num(cq);
- if(!(q>=0)||cq===''){out.innerHTML=`<p class="meta">La ración completa es ${fmt(v.lo,v.u)}${v.hi!==v.lo?'-'+fmt(v.hi,v.u):''} ${v.u}${v.ctx?' '+esc(v.ctx):''}.</p>`;return}
+ $('#cu').textContent='('+v.u+')';
+ const cook=canCook(f[0])&&v.u==='g',cooked=cook&&ck;
+ $('#ck').innerHTML=cook?`<div class="seg" style="margin-top:8px"><button class="${cooked?'':'on'}" data-ck="0">En crudo</button><button class="${cooked?'on':''}" data-ck="1">Cocinado</button></div>`:'';
+ const qi=num(cq),q=cooked?qi/CK:qi;
+ if(!(qi>=0)||cq===''){out.innerHTML=`<p class="meta">La ración completa es ${fmt(v.lo,v.u)}${v.hi!==v.lo?'-'+fmt(v.hi,v.u):''} ${v.u}${v.ctx?' '+esc(v.ctx):''}${cook?` en crudo (unos ${fmt(v.lo*CK,v.u)}${v.hi!==v.lo?'-'+fmt(v.hi*CK,v.u):''} g cocinado)`:''}.</p>`;return}
  const base=(v.lo+v.hi)/2,p=q/base,falta=1-p;
+ // Con «Cocinado», a las proteínas que se cocinan les añado su peso ya hecho
+ const ckTxt=(g,w,a,b)=>cooked&&w.u==='g'&&canCook(g[0])?` <span class="q">en crudo · ${fmt(a*CK,'g')}${w.hi!==w.lo?'-'+fmt(b*CK,'g'):''} g cocinado</span>`:'';
  const rows=fr=>L.map((g,i)=>{if(g.h)return '';const vs=variants(g[1]);if(!vs.length)return '';
-  return `<tr><td>${esc(g[0])}${i===fi?' <span class="q">(el mismo)</span>':''}</td><td>${vs.map(w=>{const a=w.lo*fr,b=w.hi*fr;return `<span style="white-space:nowrap">${fmt(a,w.u)}${w.hi!==w.lo?'-'+fmt(b,w.u):''} ${un(w.hi*fr,w.u)}</span>${vs.length>1&&w.ctx?' <span class="q">'+esc(w.ctx)+'</span>':''}`}).join('<br>')}</td></tr>`}).join('');
+  return `<tr><td>${esc(g[0])}${i===fi?' <span class="q">(el mismo)</span>':''}</td><td>${vs.map(w=>{const a=w.lo*fr,b=w.hi*fr;return `<span style="white-space:nowrap">${fmt(a,w.u)}${w.hi!==w.lo?'-'+fmt(b,w.u):''} ${un(w.hi*fr,w.u)}</span>${ckTxt(g,w,a,b)}${vs.length>1&&w.ctx?' <span class="q">'+esc(w.ctx)+'</span>':''}`}).join('<br>')}</td></tr>`}).join('');
  const pct=Math.round(p*100);
- let h=`<section class="card"><div class="big">${pct.toLocaleString('es-ES')} % <small>de la ración</small></div><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>
+ let h=`${cooked?`<p class="meta">${fmt(qi,'g')} g cocinado = ${fmt(q,'g')} g en crudo (al cocinarla pierde un 10 % del peso).</p>`:''}<section class="card"><div class="big">${pct.toLocaleString('es-ES')} % <small>de la ración</small></div><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>
   <p class="meta">${falta>0.005?`Te falta el ${Math.round(falta*100)} %. Complétalo con cualquiera de estos (uno solo):`:falta<-0.005?`Te has pasado un ${Math.round(-falta*100)} %. Puedes compensarlo quitando esto de otra comida:`:'Ración completa.'}</p>
   ${Math.abs(falta)>0.005?`<table>${rows(Math.abs(falta))}</table>`:''}</section>`;
  h+=`<section class="card"><h3>Lo que has tomado equivale a</h3><table>${rows(p)}</table></section>`;
@@ -653,6 +661,7 @@ app.addEventListener('click',async e=>{
  else if(k.ev){ev=k.ev;rall=false;draw()}
  else if(k.cm){cm=k.cm;cg=cm==='fr'?'fru':'pro';cf='0:0';draw()}
  else if(k.cg){cg=k.cg;cf='0:0';draw()}
+ else if(k.ck){ck=k.ck==='1';calcR()}
  else if(k.sua){const a=(S.sup[k.sua]||SUP0[k.sua]||[]).slice();a.push('');S.sup[k.sua]=a;save();draw();const ins=document.querySelectorAll(`[data-su="${k.sua}"]`);if(ins.length)ins[ins.length-1].focus()}
  else if(k.sud){const a=(S.sup[k.sud]||SUP0[k.sud]||[]).slice();a.splice(+k.i,1);S.sup[k.sud]=a;save();draw();toast('Suplemento quitado')}
  else if(k.sur){delete S.sup[k.sur];save();draw();toast('Suplementos restablecidos')}
