@@ -690,7 +690,10 @@ function applyOpt(id,i){const x=meal(id),m=ms(day(1),id,1),o=x.o[i];
  else{m.mo='marta';m.o=i}}
 app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
  if(t.id==='cf'){cf=t.value;calcR();return}
- if(k.fr){const m=ms(day(1),k.fr,1);m.s.fru=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
+ if(k.fr){const m=ms(day(1),k.fr,1);m.s.fru=t.value===''?'':+t.value;
+  // Con la opción y la fruta elegidas, se cierra el desplegable de opciones
+  if(t.value!==''&&m.mo==='marta'&&open===k.fr){open=null;save();draw();const c=document.querySelector(`[data-fm="${k.fr}"]`);if(c)c.closest('.meal').scrollIntoView({block:'nearest'});return}
+  save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
  else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
  else if(k.opt){S.opt[k.opt]=t.checked;save();toast(t.checked?'Días de pesas y descanso activados':'Desactivado')}
  else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked;save()}
