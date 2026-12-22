@@ -80,6 +80,10 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 details.opt summary{cursor:pointer;min-height:28px;padding:2px 0}details.opt[open]{border-color:var(--acc)}
 .opt strong{display:block}.opt span{display:block;font-size:14px;color:var(--mut)}
 label.f{display:block;font-size:14px;color:var(--mut);margin:8px 0 3px}
+.ckrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 6px}
+.ckrow label.f{margin:0}
+.ckrow .seg{margin:0;flex:0 1 230px}
+.ckrow .seg button{font-size:14px;padding:6px 8px;min-height:40px}
 select,input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 textarea{resize:vertical;margin-top:8px}
 .sup{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}.sup input{width:20px;height:20px;accent-color:var(--acc)}
@@ -495,11 +499,10 @@ function picker(x,m){
  const opts=x.o.map((o,i)=>({o,i})),cats=[...new Set(x.o.map(o=>o.c))];
  const frSel=`<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:10px"><option value="">Elige la fruta</option>${FR.map((f,i)=>f.h&&String(m.s.fru)!==String(i)?'':`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
  const marta=cats.map(c=>`<h4>${esc(c)}</h4>`+opts.filter(e=>e.o.c===c).map(({o,i})=>{const on=!cc&&m.mo==='marta'&&m.o===i;return `<button class="opt ${on?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>${on&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frSel:''}`}).join('')).join('');
- // En crudo / Ya cocinada, justo encima del desplegable de proteína (salvo si la elegida no se cocina)
- const pf=m.mo==='yo'&&m.s.pro!==''&&m.s.pro!=null?x.g.pro&&x.g.pro[m.s.pro]:null;
- const ckSeg=cc&&(!pf||ccPro(x,pf[0]))?`<div class="seg" style="margin-bottom:8px"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Ya cocinada</button></div>`:'';
+ // En crudo / Cocinado, en la línea de «Proteína», encima de su desplegable: primero el estado y luego el alimento
+ const ckSeg=cc?`<div class="seg"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Cocinado</button></div>`:'';
  const qt=(g,f)=>g==='pro'&&m.s.ck&&ccPro(x,f[0])?cookQ(f[1])+' cocinado':f[1];
- const yo=Object.keys(x.g).map(g=>`<label class="f" for="s-${x.id}-${g}">${GN[g]}</label>${g==='pro'?ckSeg:''}<select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${x.g[g].map((f,i)=>f.h&&String(m.s[g])!==String(i)?'':`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(qt(g,f))}</option>`).join('')}</select>`).join('');
+ const yo=Object.keys(x.g).map(g=>`${g==='pro'&&ckSeg?'<div class="ckrow">':''}<label class="f" for="s-${x.id}-${g}">${GN[g]}</label>${g==='pro'&&ckSeg?ckSeg+'</div>':''}<select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${x.g[g].map((f,i)=>f.h&&String(m.s[g])!==String(i)?'':`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(qt(g,f))}</option>`).join('')}</select>`).join('');
  if(cc)pv='yo';
  return `<div class="pick">${cc?'':`<div class="seg"><button class="${pv==='marta'?'on':''}" data-pv="marta">Opciones de Marta</button><button class="${pv==='yo'?'on':''}" data-pv="yo">Me la monto yo</button></div>`}
  ${pv==='marta'?marta:`<p class="meta">${cc?'Elige una opción de cada macronutriente y combínalas. Verdura al gusto, sin pesar.':'Elige por grupos; las cantidades salen de la pestaña Alimentos.'}</p>${yo}`}</div>`}
