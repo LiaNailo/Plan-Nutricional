@@ -486,7 +486,6 @@ function mealCard(d,x){
  ${o?`<div class="meta" style="margin-top:4px">Opción de Marta · ${esc(o.n)}</div>`:m.mo==='yo'&&it.length?'<div class="meta" style="margin-top:4px">Montada por ti</div>':''}
  ${it.length?`<ul class="sum">${it.map(([a,b])=>`<li><b>${esc(a)}</b>${b?` <span class="q">· ${esc(b)}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">Sin elegir todavía</p>'}
  ${o&&o.x?`<p class="note">${esc(o.x)}</p>`:''}
- ${m.mo==='yo'&&m.s.pro!==''&&m.s.pro!=null&&x.g.pro[m.s.pro]&&ccPro(x,x.g.pro[m.s.pro][0])?`<div class="meta" style="margin:6px 0 2px">Proteína</div><div class="seg" style="margin-bottom:8px"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Ya cocinada</button></div>`:''}
  <div class="row"><button class="chip ${isOpen?'on':''}" data-open="${x.id}">${isOpen?'Cerrar':it.length?'Cambiar':'Elegir'}</button>${it.length?`<button class="chip" data-clear="${x.id}">Vaciar</button>`:''}</div>
  ${isOpen?picker(x,m):''}
  ${sups.length?`<h4>Suplementos</h4>${sups.map((s,i)=>`<label class="sup"><input type="checkbox" data-sp="${x.id}" data-i="${esc(s)}" ${m.sp[s]?'checked':''}> ${esc(s)}</label>`).join('')}`:''}
@@ -496,7 +495,11 @@ function picker(x,m){
  const opts=x.o.map((o,i)=>({o,i})),cats=[...new Set(x.o.map(o=>o.c))];
  const frSel=`<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:10px"><option value="">Elige la fruta</option>${FR.map((f,i)=>f.h&&String(m.s.fru)!==String(i)?'':`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
  const marta=cats.map(c=>`<h4>${esc(c)}</h4>`+opts.filter(e=>e.o.c===c).map(({o,i})=>{const on=!cc&&m.mo==='marta'&&m.o===i;return `<button class="opt ${on?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>${on&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frSel:''}`}).join('')).join('');
- const yo=Object.keys(x.g).map(g=>`<label class="f" for="s-${x.id}-${g}">${GN[g]}</label><select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${x.g[g].map((f,i)=>f.h&&String(m.s[g])!==String(i)?'':`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`).join('');
+ // En crudo / Ya cocinada, justo encima del desplegable de proteína (salvo si la elegida no se cocina)
+ const pf=m.mo==='yo'&&m.s.pro!==''&&m.s.pro!=null?x.g.pro&&x.g.pro[m.s.pro]:null;
+ const ckSeg=cc&&(!pf||ccPro(x,pf[0]))?`<div class="seg" style="margin-bottom:8px"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Ya cocinada</button></div>`:'';
+ const qt=(g,f)=>g==='pro'&&m.s.ck&&ccPro(x,f[0])?cookQ(f[1])+' cocinado':f[1];
+ const yo=Object.keys(x.g).map(g=>`<label class="f" for="s-${x.id}-${g}">${GN[g]}</label>${g==='pro'?ckSeg:''}<select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${x.g[g].map((f,i)=>f.h&&String(m.s[g])!==String(i)?'':`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(qt(g,f))}</option>`).join('')}</select>`).join('');
  if(cc)pv='yo';
  return `<div class="pick">${cc?'':`<div class="seg"><button class="${pv==='marta'?'on':''}" data-pv="marta">Opciones de Marta</button><button class="${pv==='yo'?'on':''}" data-pv="yo">Me la monto yo</button></div>`}
  ${pv==='marta'?marta:`<p class="meta">${cc?'Elige una opción de cada macronutriente y combínalas. Verdura al gusto, sin pesar.':'Elige por grupos; las cantidades salen de la pestaña Alimentos.'}</p>${yo}`}</div>`}
@@ -702,7 +705,7 @@ app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
   // Con la opción y la fruta elegidas, se cierra el desplegable de opciones
   if(t.value!==''&&m.mo==='marta'&&open===k.fr){open=null;save();draw();const c=document.querySelector(`[data-fm="${k.fr}"]`);if(c)c.closest('.meal').scrollIntoView({block:'nearest'});return}
   save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
- else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
+ else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru,ck:m.s.ck}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
  else if(k.opt){S.opt[k.opt]=t.checked;save();toast(t.checked?'Días de pesas y descanso activados':'Desactivado')}
  else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked;save()}
  else if(k.sp){const m=ms(day(1),k.sp,1);m.sp[k.i]=t.checked;save()}});
