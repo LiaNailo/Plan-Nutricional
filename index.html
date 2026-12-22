@@ -408,7 +408,7 @@ const PORD=[[7,/whey|pudding|yogur|qfb|queso|natillas|kefir|cottage|burgos|batid
  [5,/\blatas?\b|conserva|en aceite|al natural|atun claro|mejillon|berberecho|anchoa|(sardina|caballa)(?!.*fresc)/],[4,/salmon|atun|bonito|sardina|caballa|boqueron|jurel|arenque|emperador/],[3.5,/sepia|calamar|pulpo|gamba|langostino|marisco/],
  [3,/merluza|lubina|dorada|trucha|bacalao|lenguado|rape|pescad/],[1,/pollo|pavo|conejo/],[1.9,/cerdo/],[2,/ternera|buey|vaca|cordero|carne|solomillo|hamburguesa/]];
 const pOrd=n=>{const s=String(n).replace(/\s*\([^)]*\)/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return (PORD.find(p=>p[1].test(s))||[9])[0]};
-const srt=(g,arr)=>{const a=arr.map((f,i)=>[f,i]);return g==='pro'?a.sort((x,y)=>pOrd(x[0][0])-pOrd(y[0][0])||x[1]-y[1]):g==='hc'||g==='gra'?a.sort((x,y)=>x[0][0].localeCompare(y[0][0],'es',{sensitivity:'base'})||x[1]-y[1]):a}; // hidratos y grasas, por orden alfabético
+const srt=(g,arr)=>{const a=arr.map((f,i)=>[f,i]);return g==='pro'?a.sort((x,y)=>pOrd(x[0][0])-pOrd(y[0][0])||x[1]-y[1]):g==='hc'||g==='gra'||g==='fru'?a.sort((x,y)=>x[0][0].localeCompare(y[0][0],'es',{sensitivity:'base'})||x[1]-y[1]):a}; // hidratos, grasas y fruta, por orden alfabético
 // Cantidades actuales por comida (con tus cambios), para que Siri las consulte en el script de la hoja
 const foods=()=>{const o={};[['des','el desayuno'],['mm','la media mañana'],['cc','la comida o cena'],['snk','la merienda']].forEach(([id,n])=>{const g=id==='cc'?CC:meal(id).g;o[id]={n,f:[]};for(const k in g)g[k].forEach(f=>{if(!f.h&&f[0])o[id].f.push([f[0],f[1],GN[k]])})});return o};
 let S={days:{},opt:{},ed:{},sup:{}},cur=new Date(),open=null,mx={},pv='marta',q='';
@@ -504,7 +504,7 @@ function mealCard(d,x){
 function picker(x,m){
  const cc=x.id==='com'||x.id==='cen';
  const opts=x.o.map((o,i)=>({o,i})),cats=[...new Set(x.o.map(o=>o.c))];
- const frSel=`<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:10px"><option value="">Elige la fruta</option>${FR.map((f,i)=>f.h&&String(m.s.fru)!==String(i)?'':`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
+ const frSel=`<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:10px"><option value="">Elige la fruta</option>${srt('fru',FR).map(([f,i])=>f.h&&String(m.s.fru)!==String(i)?'':`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
  const marta=cats.map(c=>`<h4>${esc(c)}</h4>`+opts.filter(e=>e.o.c===c).map(({o,i})=>{const on=!cc&&m.mo==='marta'&&m.o===i;return `<button class="opt ${on?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>${on&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frSel:''}`}).join('')).join('');
  // En crudo / Cocinado, en la línea de «Proteína», encima de su desplegable: primero el estado y luego el alimento
  const ckSeg=cc?`<div class="seg"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Cocinado</button></div>`:'';
@@ -529,7 +529,7 @@ function fold(id,t,body){return `<details class="card fold" data-f="${id}" ${q||
 function eqBody(){
  const secs=[['Desayuno','des'],['Media mañana','mm'],['Comida / cena','com'],['Merienda / snack','snk']];
  let h=secs.map(([t,id])=>{const x=meal(id);const parts=Object.keys(x.g).filter(g=>g!=='fru').map(g=>{const r=filt(srt(g,x.g[g]).map(a=>a[0]));const f=id+'-'+g;return r.length?`<details class="fold sub" data-f="${f}" ${q||eqO[f]?'open':''}><summary><span class="grp">${GN[g]}</span></summary>${tbl(r)}</details>`:''}).join('');return parts?fold(id,t,parts):''}).join('');
- const fr=filt(FR);if(fr.length)h+=fold('fru','Fruta',`<p class="meta">Una ración. Objetivo: 3 al día.</p>${tbl(fr)}`);
+ const fr=filt(srt('fru',FR).map(a=>a[0]));if(fr.length)h+=fold('fru','Fruta',`<p class="meta">Una ración. Objetivo: 3 al día.</p>${tbl(fr)}`);
  if(!q)h+=fold('pau','Pautas',PAUTAS);
  $('#eq').innerHTML=h||'<p class="empty">Nada coincide con la búsqueda.</p>'}
 const PAUTAS=`<h4>Objetivo</h4><p>Mejora de la composición corporal y pérdida de grasa. Marta revisa cómo evolucionan físico y peso las dos primeras semanas y ajusta cantidades o cardio y NEAT según la respuesta. Con tu trabajo activo no hace falta cardio específico: mantén tu media actual.</p>
@@ -597,7 +597,7 @@ let ev='des',rall=false;
 function fld(k,lab,cur,orig){const id='e-'+k.replace(/[^a-z0-9]/gi,'-');
  return `<label class="f" for="${id}">${esc(lab)}</label><input id="${id}" data-ek="${esc(k)}" data-orig="${esc(orig)}" value="${esc(cur)}">${cur!==orig?`<p class="meta" style="margin:3px 0 0">Original: ${esc(orig)} <button class="link" data-er="${esc(k)}">Restablecer</button></p>`:''}`}
 function lst(k,arr){const n0=arr.n0==null?arr.length:arr.n0;
- const ord=srt(k.split(':')[1],arr),vis=ord.map(([f,i])=>f.h?'':`<div class="eit">${fld('g:'+k+':'+i,f[0]+(i>=n0?' · añadido por ti':''),f[1],f[2])}<button class="link" data-gdel="${esc(k)}|${i}" aria-label="Quitar ${esc(f[0])}">Quitar</button></div>`).join('');
+ const ord=srt(k==='fr'?'fru':k.split(':')[1],arr),vis=ord.map(([f,i])=>f.h?'':`<div class="eit">${fld('g:'+k+':'+i,f[0]+(i>=n0?' · añadido por ti':''),f[1],f[2])}<button class="link" data-gdel="${esc(k)}|${i}" aria-label="Quitar ${esc(f[0])}">Quitar</button></div>`).join('');
  const hid=ord.map(([f,i])=>f.h&&i<n0?`<li>${esc(f[0])} <button class="link" data-gres="${esc(k)}|${i}" aria-label="Recuperar ${esc(f[0])}">Recuperar</button></li>`:'').join('');
  return (vis||'<p class="empty">Sin alimentos</p>')+(hid?`<p class="meta" style="margin:10px 0 0">Quitados:</p><ul class="b meta">${hid}</ul>`:'')+
   `<details class="s"><summary>+ Añadir alimento</summary><input data-gan="${esc(k)}" placeholder="Alimento (p. ej. Salmón)" aria-label="Nombre del alimento"><input data-gaq="${esc(k)}" placeholder="Cantidad (p. ej. 120 g)" aria-label="Cantidad" style="margin-top:6px"><button class="chip" data-gadd="${esc(k)}" style="margin-top:8px">Añadir</button></details>`}
