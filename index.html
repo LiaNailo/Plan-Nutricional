@@ -402,9 +402,9 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const meal=id=>M.find(m=>m.id===id);
-// Orden de las proteínas al mostrarlas: 1 carne blanca, 2 carne roja, 3 pescado blanco (y marisco), 4 pescado azul, 5 latas, 6 fiambres y embutidos, 7 whey y lácteos, 8 huevos, 9 otros.
+// Orden de las proteínas al mostrarlas: 1 carne blanca, 2 carne roja (y huevos), 3 pescado blanco (y marisco), 4 pescado azul, 5 latas, 6 fiambres y embutidos, 7 whey y lácteos, 9 otros.
 // Solo cambia la vista: las comidas guardadas apuntan a la posición original de cada alimento.
-const PORD=[[7,/whey|pudding|yogur|qfb|queso|natillas|kefir|cottage|burgos|batido|caseina|skyr|leche/],[8,/huevo|\bclaras?\b/],[6,/fiambre|embutido|embuchado|jamon|cecina|chorizo|mortadela|salchich/],[4,/ahumad/],
+const PORD=[[7,/whey|pudding|yogur|qfb|queso|natillas|kefir|cottage|burgos|batido|caseina|skyr|leche/],[2.5,/huevo|\bclaras?\b/],[6,/fiambre|embutido|embuchado|jamon|cecina|chorizo|mortadela|salchich/],[4,/ahumad/],
  [5,/\blatas?\b|conserva|en aceite|al natural|atun claro|mejillon|berberecho|anchoa|(sardina|caballa)(?!.*fresc)/],[4,/salmon|atun|bonito|sardina|caballa|boqueron|jurel|arenque|emperador/],[3.5,/sepia|calamar|pulpo|gamba|langostino|marisco/],
  [3,/merluza|lubina|dorada|trucha|bacalao|lenguado|rape|pescad/],[1,/pollo|pavo|conejo/],[1.9,/cerdo/],[2,/ternera|buey|vaca|cordero|carne|solomillo|hamburguesa/]];
 const pOrd=n=>{const s=String(n).replace(/\s*\([^)]*\)/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return (PORD.find(p=>p[1].test(s))||[9])[0]};
