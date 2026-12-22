@@ -460,7 +460,10 @@ const ms=(d,id,w)=>{let m=d.m[id];if(!m){m={mo:'',o:null,s:{},ok:false,sp:{},nt:
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';setTimeout(()=>e.className='',1800)}
 function items(M_,m){
  if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o],f=FR[m.s.fru];return o?o.i.map(t=>{if(/^pieza de fruta$/i.test(t))return f?[f[0],f[1]]:['Pieza de fruta','elige cuál'];const [a,b]=t.split(' · ');return [a,b||'']}):[]}
- if(m.mo==='yo')return Object.keys(M_.g).filter(g=>m.s[g]!==''&&m.s[g]!=null).map(g=>{const f=M_.g[g][m.s[g]];return f?[f[0],f[1]]:null}).filter(Boolean);
+ if(m.mo==='yo')return Object.keys(M_.g).filter(g=>m.s[g]!==''&&m.s[g]!=null).map(g=>{const f=M_.g[g][m.s[g]];if(!f)return null;
+  // Proteína de comida o cena ya cocinada: pesa un 10 % menos que en crudo
+  if(g==='pro'&&m.s.ck&&ccPro(M_,f[0]))return [f[0],cookQ(f[1])+' cocinado ('+f[1]+' en crudo)'];
+  return [f[0],f[1]]}).filter(Boolean);
  return []}
 function fruit(M_,m){const el=m.s&&m.s.fru!==''&&m.s.fru!=null&&FR[m.s.fru];if(!el)return 0;if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o];return o&&o.i&&o.i.some(t=>/fruta/i.test(t))?1:0}return m.mo==='yo'?1:0}
 function dateLabel(){const t=new Date();const diff=Math.round((new Date(cur.getFullYear(),cur.getMonth(),cur.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
@@ -483,6 +486,7 @@ function mealCard(d,x){
  ${o?`<div class="meta" style="margin-top:4px">Opción de Marta · ${esc(o.n)}</div>`:m.mo==='yo'&&it.length?'<div class="meta" style="margin-top:4px">Montada por ti</div>':''}
  ${it.length?`<ul class="sum">${it.map(([a,b])=>`<li><b>${esc(a)}</b>${b?` <span class="q">· ${esc(b)}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">Sin elegir todavía</p>'}
  ${o&&o.x?`<p class="note">${esc(o.x)}</p>`:''}
+ ${m.mo==='yo'&&m.s.pro!==''&&m.s.pro!=null&&x.g.pro[m.s.pro]&&ccPro(x,x.g.pro[m.s.pro][0])?`<div class="meta" style="margin:6px 0 2px">Proteína</div><div class="seg" style="margin-bottom:8px"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Ya cocinada</button></div>`:''}
  <div class="row"><button class="chip ${isOpen?'on':''}" data-open="${x.id}">${isOpen?'Cerrar':it.length?'Cambiar':'Elegir'}</button>${it.length?`<button class="chip" data-clear="${x.id}">Vaciar</button>`:''}</div>
  ${isOpen?picker(x,m):''}
  ${sups.length?`<h4>Suplementos</h4>${sups.map((s,i)=>`<label class="sup"><input type="checkbox" data-sp="${x.id}" data-i="${esc(s)}" ${m.sp[s]?'checked':''}> ${esc(s)}</label>`).join('')}`:''}
@@ -606,7 +610,10 @@ const un=(v,u)=>/^(g|ml)$/.test(u)?u:(u.replace(/s$/,'')+(Math.round(v*10)/10===
 let cm='cc',cg='pro',cf='0:0',cq='',ck=false;
 // Proteína cocinada: pesa un 10 % menos que en crudo (las cantidades del plan son en crudo). No aplica a fiambres, latas, embutidos, huevos, lácteos ni batidos.
 const CK=0.9,NOCOOK=/fiambre|embutido|lata|at[úu]n claro|mejillones|caballa|sardinas|anchoas|embuchado|jam[óo]n|huevo|clara|yogur|qfb|queso|whey|pudding|natillas|k[ée]fir|ahumado|burgos|cottage|leche|bebida/i;
-const canCook=name=>cg==='pro'&&!NOCOOK.test(String(name).replace(/\s*\([^)]*\)/g,''));
+const cookOK=name=>!NOCOOK.test(String(name).replace(/\s*\([^)]*\)/g,''));
+const canCook=name=>cg==='pro'&&cookOK(name);
+const ccPro=(x,name)=>(x.id==='com'||x.id==='cen')&&cookOK(name);
+const cookQ=q=>String(q).replace(/(\d+(?:[.,]\d+)?)(\s*g\b)/g,(_,n,u)=>Math.round(num(n)*CK)+u);
 function calcGroups(){const g=cm==='cc'?CC:cm==='fr'?{fru:FR}:meal(cm).g;return g}
 function equivalencias(){
  const G=calcGroups();if(!G[cg])cg=Object.keys(G).filter(k=>k!=='fru'||cm==='fr')[0];
@@ -662,6 +669,7 @@ app.addEventListener('click',async e=>{
  else if(k.cm){cm=k.cm;cg=cm==='fr'?'fru':'pro';cf='0:0';draw()}
  else if(k.cg){cg=k.cg;cf='0:0';draw()}
  else if(k.ck){ck=k.ck==='1';calcR()}
+ else if(k.ckm){const m=ms(day(1),k.ckm,1);m.s.ck=k.v==='1';save();draw()}
  else if(k.sua){const a=(S.sup[k.sua]||SUP0[k.sua]||[]).slice();a.push('');S.sup[k.sua]=a;save();draw();const ins=document.querySelectorAll(`[data-su="${k.sua}"]`);if(ins.length)ins[ins.length-1].focus()}
  else if(k.sud){const a=(S.sup[k.sud]||SUP0[k.sud]||[]).slice();a.splice(+k.i,1);S.sup[k.sud]=a;save();draw();toast('Suplemento quitado')}
  else if(k.sur){delete S.sup[k.sur];save();draw();toast('Suplementos restablecidos')}
