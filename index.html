@@ -408,7 +408,7 @@ const PORD=[[7,/whey|pudding|yogur|qfb|queso|natillas|kefir|cottage|burgos|batid
  [5,/\blatas?\b|conserva|en aceite|al natural|atun claro|mejillon|berberecho|anchoa|(sardina|caballa)(?!.*fresc)/],[4,/salmon|atun|bonito|sardina|caballa|boqueron|jurel|arenque|emperador/],[3.5,/sepia|calamar|pulpo|gamba|langostino|marisco/],
  [3,/merluza|lubina|dorada|trucha|bacalao|lenguado|rape|pescad/],[1,/pollo|pavo|conejo/],[1.9,/cerdo/],[2,/ternera|buey|vaca|cordero|carne|solomillo|hamburguesa/]];
 const pOrd=n=>{const s=String(n).replace(/\s*\([^)]*\)/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return (PORD.find(p=>p[1].test(s))||[9])[0]};
-const srt=(g,arr)=>{const a=arr.map((f,i)=>[f,i]);return g==='pro'?a.sort((x,y)=>pOrd(x[0][0])-pOrd(y[0][0])||x[1]-y[1]):a};
+const srt=(g,arr)=>{const a=arr.map((f,i)=>[f,i]);return g==='pro'?a.sort((x,y)=>pOrd(x[0][0])-pOrd(y[0][0])||x[1]-y[1]):g==='hc'||g==='gra'?a.sort((x,y)=>x[0][0].localeCompare(y[0][0],'es',{sensitivity:'base'})||x[1]-y[1]):a}; // hidratos y grasas, por orden alfabético
 // Cantidades actuales por comida (con tus cambios), para que Siri las consulte en el script de la hoja
 const foods=()=>{const o={};[['des','el desayuno'],['mm','la media mañana'],['cc','la comida o cena'],['snk','la merienda']].forEach(([id,n])=>{const g=id==='cc'?CC:meal(id).g;o[id]={n,f:[]};for(const k in g)g[k].forEach(f=>{if(!f.h&&f[0])o[id].f.push([f[0],f[1],GN[k]])})});return o};
 let S={days:{},opt:{},ed:{},sup:{}},cur=new Date(),open=null,mx={},pv='marta',q='';
