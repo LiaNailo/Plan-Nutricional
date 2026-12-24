@@ -99,6 +99,7 @@ ul.b{padding-left:18px;margin:0}ul.b li{margin-bottom:6px}
 .eit{margin-bottom:2px}.eit>.link{font-size:14px;color:var(--mut)}
 /* Desplegables: el texto elegido se ve entero (en varias líneas si hace falta) */
 .selw{position:relative}
+optgroup{color:var(--acc2);font-weight:700;font-style:normal}option{color:var(--ink);font-weight:400}
 .selw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
 .selv{position:relative;font-size:16px;line-height:1.35;min-height:46px;padding:11px 34px 11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);white-space:normal;overflow-wrap:anywhere}
 .selv::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
@@ -409,6 +410,9 @@ const PORD=[[7,/whey|pudding|yogur|qfb|queso|natillas|kefir|cottage|burgos|batid
  [3,/merluza|lubina|dorada|trucha|bacalao|lenguado|rape|pescad/],[1,/pollo|pavo|conejo/],[1.9,/cerdo/],[2,/ternera|buey|vaca|cordero|carne|solomillo|hamburguesa/]];
 const pOrd=n=>{const s=String(n).replace(/\s*\([^)]*\)/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return (PORD.find(p=>p[1].test(s))||[9])[0]};
 const srt=(g,arr)=>{const a=arr.map((f,i)=>[f,i]);return g==='pro'?a.sort((x,y)=>pOrd(x[0][0])-pOrd(y[0][0])||x[1]-y[1]):g==='hc'||g==='gra'||g==='fru'?a.sort((x,y)=>x[0][0].localeCompare(y[0][0],'es',{sensitivity:'base'})||x[1]-y[1]):a}; // hidratos, grasas y fruta, por orden alfabético
+// Títulos de grupo dentro de los desplegables de proteína. L: [nombre, <option>], ya en orden.
+const PTIT={1:'Carne blanca',1.9:'Carne roja',2:'Carne roja',2.5:'Huevos',3:'Pescado blanco',3.5:'Marisco',4:'Pescado azul',5:'Latas y conservas',6:'Fiambres y embutidos',7:'Whey y lácteos',9:'Otras proteínas'};
+const optG=(g,L)=>{if(g!=='pro')return L.map(o=>o[1]).join('');let h='',c='';L.forEach(([n,o])=>{const t=PTIT[pOrd(n)];if(t!==c){h+=(c?'</optgroup>':'')+`<optgroup label="${t}">`;c=t}h+=o});return h+(c?'</optgroup>':'')};
 // Cantidades actuales por comida (con tus cambios), para que Siri las consulte en el script de la hoja
 const foods=()=>{const o={};[['des','el desayuno'],['mm','la media mañana'],['cc','la comida o cena'],['snk','la merienda']].forEach(([id,n])=>{const g=id==='cc'?CC:meal(id).g;o[id]={n,f:[]};for(const k in g)g[k].forEach(f=>{if(!f.h&&f[0])o[id].f.push([f[0],f[1],GN[k]])})});return o};
 let S={days:{},opt:{},ed:{},sup:{}},cur=new Date(),open=null,mx={},pv='marta',q='';
@@ -509,7 +513,7 @@ function picker(x,m){
  // En crudo / Cocinado, en la línea de «Proteína», encima de su desplegable: primero el estado y luego el alimento
  const ckSeg=cc?`<div class="seg"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Cocinado</button></div>`:'';
  const qt=(g,f)=>g==='pro'&&m.s.ck&&ccPro(x,f[0])?cookQ(f[1])+' cocinado':f[1];
- const yo=Object.keys(x.g).map(g=>`${g==='pro'&&ckSeg?'<div class="ckrow">':''}<label class="f" for="s-${x.id}-${g}">${GN[g]}</label>${g==='pro'&&ckSeg?ckSeg+'</div>':''}<select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${srt(g,x.g[g]).map(([f,i])=>f.h&&String(m.s[g])!==String(i)?'':`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(qt(g,f))}</option>`).join('')}</select>`).join('');
+ const yo=Object.keys(x.g).map(g=>`${g==='pro'&&ckSeg?'<div class="ckrow">':''}<label class="f" for="s-${x.id}-${g}">${GN[g]}</label>${g==='pro'&&ckSeg?ckSeg+'</div>':''}<select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${optG(g,srt(g,x.g[g]).filter(([f,i])=>!f.h||String(m.s[g])===String(i)).map(([f,i])=>[f[0],`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(qt(g,f))}</option>`]))}</select>`).join('');
  if(cc)pv='yo';
  return `<div class="pick">${cc?'':`<div class="seg"><button class="${pv==='marta'?'on':''}" data-pv="marta">Opciones de Marta</button><button class="${pv==='yo'?'on':''}" data-pv="yo">Me la monto yo</button></div>`}
  ${pv==='marta'?marta:`<p class="meta">${cc?'Elige una opción de cada macronutriente y combínalas. Verdura al gusto, sin pesar.':'Elige por grupos; las cantidades salen de la pestaña Alimentos.'}</p>${yo}`}</div>`}
@@ -630,13 +634,13 @@ const cookQ=q=>String(q).replace(/(\d+(?:[.,]\d+)?)(\s*g\b)/g,(_,n,u)=>Math.roun
 function calcGroups(){const g=cm==='cc'?CC:cm==='fr'?{fru:FR}:meal(cm).g;return g}
 function equivalencias(){
  const G=calcGroups();if(!G[cg])cg=Object.keys(G).filter(k=>k!=='fru'||cm==='fr')[0];
- const L=G[cg],opts=[];srt(cg,L).forEach(([f,i])=>f.h||variants(f[1]).forEach((v,j,a)=>opts.push([i+':'+j,f[0]+' · '+fmt(v.lo,v.u)+(v.hi!==v.lo?'-'+fmt(v.hi,v.u):'')+' '+v.u+(a.length>1&&v.ctx?' ('+v.ctx+')':'')])));
+ const L=G[cg],opts=[];srt(cg,L).forEach(([f,i])=>f.h||variants(f[1]).forEach((v,j,a)=>opts.push([i+':'+j,f[0]+' · '+fmt(v.lo,v.u)+(v.hi!==v.lo?'-'+fmt(v.hi,v.u):'')+' '+v.u+(a.length>1&&v.ctx?' ('+v.ctx+')':''),f[0]])));
  if(!opts.some(o=>o[0]===cf))cf=opts[0]?opts[0][0]:'0:0';
  const meals=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta']];
  app.innerHTML=`<h2>Equivalencias</h2><p class="sub">Pon lo que has tomado de un alimento y te digo cuánto te falta, en ese u otro alimento del mismo grupo, para completar la ración.</p>
  <div class="row" style="margin-bottom:8px">${meals.map(([id,t])=>`<button class="chip ${cm===id?'on':''}" data-cm="${id}">${t}</button>`).join('')}</div>
  ${cm==='fr'?'':`<div class="row" style="margin-bottom:8px">${Object.keys(G).filter(k=>k!=='fru').map(k=>`<button class="chip ${cg===k?'on':''}" data-cg="${k}">${GN[k]}</button>`).join('')}</div>`}
- <section class="card"><label class="f" for="cf">Alimento que has tomado</label><select id="cf">${opts.map(o=>`<option value="${o[0]}" ${o[0]===cf?'selected':''}>${esc(o[1])}</option>`).join('')}</select>
+ <section class="card"><label class="f" for="cf">Alimento que has tomado</label><select id="cf">${optG(cg,opts.map(o=>[o[2],`<option value="${o[0]}" ${o[0]===cf?'selected':''}>${esc(o[1])}</option>`]))}</select>
  <label class="f" for="cq">¿Cuánto has tomado? <span id="cu"></span></label><input id="cq" inputmode="decimal" placeholder="Ej.: 70" value="${esc(cq)}"><div id="ck"></div></section><div id="cr"></div>`;
  calcR()}
 function calcR(){
