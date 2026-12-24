@@ -58,6 +58,7 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .st{margin:0;padding:8px 9px}.sh{display:flex;justify-content:space-between;align-items:baseline;gap:2px 6px;flex-wrap:wrap}.mid{font:700 20px/1 "Barlow Condensed",sans-serif}.mid small{font:500 12px Barlow,sans-serif;color:var(--mut)}
 .st .bar{height:6px;margin:7px 0}.st .row.nw{flex-wrap:nowrap;gap:4px}.st .mini{flex:1;width:auto;min-width:0;height:30px;padding:0;border-radius:8px;font-size:12px;white-space:nowrap}.st .sm{font-size:12px}
 .st .sup{font-size:12px;padding:6px 0 0;gap:4px;line-height:1.2}.st .sup input{width:16px;height:16px;margin:0;flex:none}.st .sup span{min-width:0}
+.stats.k2{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;align-items:start}.st.su{grid-column:2;grid-row:1/span 2}.su .sg{font-size:11px;font-weight:600;color:var(--acc2);margin-top:7px}.su .sup{font-size:13px}.su details.s{margin-top:8px}.su summary{font-size:12px}
 .big{font:700 30px/1 "Barlow Condensed",sans-serif}.big small{font:500 15px Barlow,sans-serif;color:var(--mut)}
 .bar{height:8px;border-radius:4px;background:var(--sur2);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .3s}
 .bar.fr i{background:var(--acc2)}
@@ -483,13 +484,20 @@ function items(M_,m){
 function fruit(M_,m){const el=m.s&&m.s.fru!==''&&m.s.fru!=null&&FR[m.s.fru];if(!el)return 0;if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o];return o&&o.i&&o.i.some(t=>/fruta/i.test(t))?1:0}return m.mo==='yo'?1:0}
 function dateLabel(){const t=new Date();const diff=Math.round((new Date(cur.getFullYear(),cur.getMonth(),cur.getDate())-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
  const f=cur.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});return (diff===0?'Hoy':diff===1?'Mañana':diff===-1?'Ayer':f.charAt(0).toUpperCase()+f.slice(1))+(Math.abs(diff)<=1?'<br><small class="meta">'+f+'</small>':'')}
+// Tarjeta «Suplementos» de Hoy: lo que falta por tomar, por momento del día. Usa las mismas marcas que cada comida (m.sp) y el pre-entreno (d.pre)
+let supO=false;
+const supAll=(d,pre)=>SUPS.filter(([id])=>id!=='pre'||pre).flatMap(([id,n])=>[...new Set(supl(id))].map(s=>({id,n,s,on:!!(id==='pre'?d.pre&&d.pre[s]:ms(d,id).sp[s])})));
+function supCard(d,pre){
+ const L=supAll(d,pre),P=L.filter(a=>!a.on),T=L.filter(a=>a.on);if(!L.length)return '';
+ const li=A=>{let c='';return A.map(a=>{const [n,...q]=a.s.split(' · '),h=a.id!==c?`<div class="sg">${a.n}</div>`:'';c=a.id;return h+`<label class="sup"><input type="checkbox" ${a.id==='pre'?`data-pre="${esc(a.s)}"`:`data-sp="${a.id}" data-i="${esc(a.s)}"`} ${a.on?'checked':''}> <span>${esc(n)}${q.length?` <span class="q">· ${esc(q.join(' · '))}</span>`:''}</span></label>`}).join('')};
+ return `<section class="card st su"><div class="sh"><span class="meta">Suplementos</span><b class="mid">${T.length} <small>/ ${L.length}</small></b></div>${P.length?li(P):'<div class="meta sm" style="margin-top:6px">Todo tomado ✓</div>'}${T.length?`<details class="s" data-supo ${supO?'open':''}><summary>Tomados (${T.length})</summary>${li(T)}</details>`:''}</section>`}
 function hoy(){
  const d=day(),dist=!!S.opt.dist,pesas=dist&&d.t==='pesas',goal=pesas?3:2,fr=M.reduce((a,x)=>a+fruit(x,ms(d,x.id)),0),done=M.filter(x=>ms(d,x.id).ok).length;
  app.innerHTML=`<div class="day"><button class="nav" data-d="-1" aria-label="Día anterior">‹</button><div><h2>${dateLabel()}</h2></div><button class="nav" data-d="1" aria-label="Día siguiente">›</button></div>
  ${dist?`<div class="row" style="justify-content:center;margin-bottom:10px"><button class="chip ${d.t==='pesas'?'on':''}" data-t="pesas">Día de pesas</button><button class="chip ${d.t==='descanso'?'on':''}" data-t="descanso">Descanso</button></div>`:''}
- <div class="stats"><section class="card st"><div class="sh"><span class="meta">Agua</span><b class="mid">${(d.w/1000).toLocaleString('es-ES')} <small>/ ${goal} L</small></b></div><div class="bar"><i style="width:${Math.min(100,d.w/goal/10)}%"></i></div><div class="row nw"><button class="mini" data-w="-250" aria-label="Quitar 250 ml">−</button><button class="mini" data-w="250" aria-label="Añadir 250 ml">+250</button><button class="mini" data-w="500" aria-label="Añadir 500 ml">+500</button></div></section>
+ <div class="stats ${supAll(d,!dist||pesas).length?'k2':''}"><section class="card st"><div class="sh"><span class="meta">Agua</span><b class="mid">${(d.w/1000).toLocaleString('es-ES')} <small>/ ${goal} L</small></b></div><div class="bar"><i style="width:${Math.min(100,d.w/goal/10)}%"></i></div><div class="row nw"><button class="mini" data-w="-250" aria-label="Quitar 250 ml">−</button><button class="mini" data-w="250" aria-label="Añadir 250 ml">+250</button><button class="mini" data-w="500" aria-label="Añadir 500 ml">+500</button></div></section>
  <section class="card st"><div class="sh"><span class="meta">Fruta</span><b class="mid">${fr} <small>/ 3</small></b></div><div class="bar fr"><i style="width:${Math.min(100,fr/3*100)}%"></i></div><div class="meta sm">${done}/5 comidas</div></section>
- ${(!dist||pesas)&&supl('pre').length?`<section class="card st"><div class="sh"><span class="meta">Pre-entreno</span></div>${supl('pre').map(s=>`<label class="sup" title="${esc(s)}"><input type="checkbox" data-pre="${esc(s)}" ${d.pre&&d.pre[s]?'checked':''}> <span>${esc(s.split(' · ')[0])}</span></label>`).join('')}</section>`:''}</div>
+ ${supCard(d,!dist||pesas)}</div>
  ${M.map(x=>mealCard(d,x)).join('')}
  <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#datos">Datos</a>.'}</p>`}
 function mealCard(d,x){
@@ -721,8 +729,9 @@ app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
   save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
  else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru,ck:m.s.ck}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
  else if(k.opt){S.opt[k.opt]=t.checked;save();toast(t.checked?'Días de pesas y descanso activados':'Desactivado')}
- else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked;save()}
- else if(k.sp){const m=ms(day(1),k.sp,1);m.sp[k.i]=t.checked;save()}});
+ else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked;save();redrawSup()}
+ else if(k.sp){const m=ms(day(1),k.sp,1);m.sp[k.i]=t.checked;save();redrawSup()}});
+function redrawSup(){const y=scrollY,o=app.querySelector('[data-supo]');supO=!!(o&&o.open);draw();scrollTo(0,y)}
 app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.nt){ms(day(1),t.dataset.nt,1).nt=t.value;save()}
  else if(t.id==='q'){q=t.value.trim();eqBody()}
