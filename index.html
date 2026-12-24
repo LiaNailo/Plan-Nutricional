@@ -105,6 +105,17 @@ optgroup{color:var(--acc2);font-weight:700;font-style:normal}option{color:var(--
 .selv{position:relative;font-size:16px;line-height:1.35;min-height:46px;padding:11px 34px 11px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);white-space:normal;overflow-wrap:anywhere}
 .selv::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mut)}
 .selw:focus-within .selv{outline:3px solid var(--acc2);outline-offset:2px}
+.selw.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}.selw.tap select{display:none}.selw.tap:focus{outline:none}
+/* Lista de opciones en el móvil: el menú del iPhone no deja dar color a los títulos */
+html.noscr{overflow:hidden}
+#sheet{position:fixed;inset:auto 0 0 0;width:100%;max-width:600px;max-height:80vh;max-height:80dvh;margin:0 auto;padding:0;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;background:var(--card);color:var(--ink);overflow:hidden}
+#sheet[open]{display:flex;flex-direction:column}#sheet::backdrop{background:rgba(0,0,0,.6)}
+#sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 8px 10px 16px;border-bottom:1px solid var(--line)}
+#sheet header button{border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif;min-height:44px;padding:0 10px}
+#shl{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 8px calc(16px + env(safe-area-inset-bottom,0px))}
+#shl h4{position:sticky;top:0;z-index:1;margin:0;padding:14px 8px 6px;background:var(--card);color:var(--acc2);font:700 17px/1.2 Barlow,sans-serif}
+#shl button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:46px;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 16px/1.3 Barlow,sans-serif;text-align:left}
+#shl button .q{flex:none;max-width:50%;text-align:right;font-size:15px}#shl button[aria-selected=true]{background:var(--soft);color:var(--acc);border-radius:10px}
 button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -114,6 +125,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 <p class="desk motto">La constancia transforma el resultado <span class="emo">🫡</span></p>
 <div id="app"></div></main>
 <div id="toast"></div>
+<dialog id="sheet" aria-labelledby="sht"><header><h3 id="sht"></h3><button type="button" data-shx="1">Cerrar</button></header><div id="shl" role="listbox" aria-labelledby="sht"></div></dialog>
 <script id="gas" type="text/plain">
 // Mi plan nutricional · script de la hoja de Google
 // Guarda los datos de la app en Google Drive y copia lo que apuntas en la pestaña «Registro».
@@ -680,7 +692,21 @@ function refocus(n){if(n.tagName==='SELECT'&&matchMedia('(pointer:coarse)').matc
 function wrapSels(){app.querySelectorAll('select').forEach(s=>{if(s.parentNode.classList.contains('selw'))return;
  const w=document.createElement('div'),v=document.createElement('div');w.className='selw';v.className='selv';v.setAttribute('aria-hidden','true');
  if(s.style.marginBottom){w.style.marginBottom=s.style.marginBottom;s.style.marginBottom=''}
- s.before(w);w.append(v,s);const upd=()=>{const o=s.options[s.selectedIndex];v.textContent=o?o.text:''};upd();s.addEventListener('change',upd)})}
+ s.before(w);w.append(v,s);const upd=()=>{const o=s.options[s.selectedIndex];v.textContent=o?o.text:''};upd();s.addEventListener('change',upd);
+ if(TOUCH.matches&&sheet.showModal){w.classList.add('tap');w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-haspopup','listbox');w.setAttribute('aria-label',selName(s)+': '+v.textContent);
+  w.addEventListener('click',()=>openSheet(s));w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSheet(s)}})}})}
+// En el móvil, los desplegables se abren en una lista propia, con los títulos de grupo en naranja
+const TOUCH=matchMedia('(pointer:coarse)'),sheet=$('#sheet');let shSel=null;
+function selName(s){const l=s.id&&document.querySelector(`label[for="${s.id}"]`);return l?l.textContent.trim():'Elige'}
+function openSheet(s){shSel=s;$('#sht').textContent=selName(s);
+ const op=o=>{const i=o.text.indexOf(' · '),n=i<0?o.text:o.text.slice(0,i),c=i<0?'':o.text.slice(i+3);return `<button type="button" role="option" aria-selected="${o.selected}" data-shv="${esc(o.value)}"><span>${esc(n)}</span>${c?`<span class="q">${esc(c)}</span>`:''}</button>`};
+ $('#shl').innerHTML=[...s.children].map(c=>c.tagName==='OPTGROUP'?`<div role="group" aria-label="${esc(c.label)}"><h4>${esc(c.label)}</h4>${[...c.children].map(op).join('')}</div>`:op(c)).join('');
+ document.documentElement.classList.add('noscr');sheet.showModal();$('#shl').scrollTop=0;
+ const on=$('#shl [aria-selected=true]');if(on&&on.dataset.shv!=='')on.scrollIntoView({block:'center'})}
+const shUnlock=()=>{if(!sheet.open)document.documentElement.classList.remove('noscr')},shut=()=>{sheet.close();shUnlock()};sheet.addEventListener('close',shUnlock);
+sheet.addEventListener('click',e=>{const b=e.target.closest('[data-shv]');
+ if(b){let s=shSel;const v=b.dataset.shv;if(s&&!s.isConnected)s=document.getElementById(s.id);shut();if(s&&s.value!==v){s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}return}
+ if(e.target===sheet||e.target.closest('[data-shx]'))shut()});
 app.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const k=b.dataset;
  if(k.d){cur=new Date(cur.getFullYear(),cur.getMonth(),cur.getDate()+ +k.d);open=null;draw()}
