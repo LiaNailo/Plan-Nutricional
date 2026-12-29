@@ -121,7 +121,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{ou
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <aside class="side"><h1 class="brand"><span class="logo" aria-hidden="true"><svg viewBox='10 8 44 44' width='24' height='24' aria-hidden='true'><path d='M32 22C32 18 32 16 33.5 13.5' fill='none' stroke='#121612' stroke-width='2.6' stroke-linecap='round'/><path d='M32 22C28 19 21 19 18 24C14 30 17 41 22 46C25 49 28 49 32 47C36 49 39 49 42 46C47 41 50 30 46 24C43 19 36 19 32 22z' fill='#121612'/><path d='M34 18C36 12 42 10 47 11C46 16 40 19 34 18z' fill='#121612'/></svg></span>Mi plan nutricional</h1><p class="mob motto">La constancia transforma el resultado <span class="emo">🫡</span></p>
-<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#marta"><i class="ic" aria-hidden="true">☰</i><span class="tl">Opciones de Marta</span><span class="ts">Marta</span></a><a href="#alimentos"><i class="ic" aria-hidden="true">◎</i><span class="tl">Alimentos</span><span class="ts">Alimentos</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a><a href="#datos"><i class="ic" aria-hidden="true">⇅</i><span class="tl">Datos</span><span class="ts">Datos</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
+<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a><a href="#plan"><i class="ic" aria-hidden="true">☰</i><span class="tl">Plan de Marta</span><span class="ts">Plan</span></a><a href="#datos"><i class="ic" aria-hidden="true">⇅</i><span class="tl">Datos</span><span class="ts">Datos</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
 <main>
 <p class="desk motto">La constancia transforma el resultado <span class="emo">🫡</span></p>
 <div id="app"></div></main>
@@ -541,17 +541,20 @@ function picker(x,m){
  const yo=Object.keys(x.g).map(g=>`${g==='pro'&&ckSeg?'<div class="ckrow">':''}<label class="f" for="s-${x.id}-${g}">${GN[g]}</label>${g==='pro'&&ckSeg?ckSeg+'</div>':''}<select id="s-${x.id}-${g}" data-sel="${x.id}" data-g="${g}"><option value="">Sin ${GN[g].toLowerCase()}</option>${optG(g,srt(g,x.g[g]).filter(([f,i])=>!f.h||String(m.s[g])===String(i)).map(([f,i])=>[f[0],`<option value="${i}" ${(m.mo==='yo'||g==='fru')&&String(m.s[g])===String(i)?'selected':''}>${esc(f[0])} · ${esc(qt(g,f))}</option>`]))}</select>`).join('');
  if(cc)pv='yo';
  return `<div class="pick">${cc?'':`<div class="seg"><button class="${pv==='marta'?'on':''}" data-pv="marta">Opciones de Marta</button><button class="${pv==='yo'?'on':''}" data-pv="yo">Me la monto yo</button></div>`}
- ${pv==='marta'?marta:`<p class="meta">${cc?'Elige una opción de cada macronutriente y combínalas. Verdura al gusto, sin pesar.':'Elige por grupos; las cantidades salen de la pestaña Alimentos.'}</p>${yo}`}</div>`}
-let mv='des';
+ ${pv==='marta'?marta:`<p class="meta">${cc?'Elige una opción de cada macronutriente y combínalas. Verdura al gusto, sin pesar.':'Elige por grupos; las cantidades salen de Plan de Marta › Alimentos.'}</p>${yo}`}</div>`}
+let mv='des',pt='marta';
+// Pestaña «Plan de Marta»: las opciones de Marta y la lista de alimentos, con un selector arriba
+const planHd=()=>`<h2>Plan de Marta</h2><div class="seg"><button class="${pt==='marta'?'on':''}" data-pt="marta" aria-pressed="${pt==='marta'}">Opciones de Marta</button><button class="${pt==='marta'?'':'on'}" data-pt="alimentos" aria-pressed="${pt!=='marta'}">Alimentos</button></div>`;
+const planV=()=>pt==='marta'?martaV():equiv();
 function martaV(){
  const x=meal(mv);
- app.innerHTML='<h2>Opciones de Marta</h2><p class="sub">Tal y como vienen en el plan. Elige la comida y abre la opción que quieras ver.</p>'+
+ app.innerHTML=planHd()+'<p class="sub">Tal y como vienen en el plan. Elige la comida y abre la opción que quieras ver.</p>'+
  `<div class="row" style="margin-bottom:12px">${['des','mm','snk'].map(id=>`<button class="chip ${mv===id?'on':''}" data-mv="${id}">${meal(id).n==='Merienda / snack'?'Snack':meal(id).n}</button>`).join('')}</div>`+
  `<section class="card"><h3>${x.n}</h3>`+[...new Set(x.o.map(o=>o.c))].map(c=>`<h4>${esc(c)}</h4>`+x.o.map((o,i)=>o.c!==c?'':`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${o.x?`<p class="note">${esc(o.x)}</p>`:''}<button class="link" data-use="${x.id}" data-i="${i}">Usar hoy</button></details>`).join('')).join('')+'</section>'}
 function tbl(rows){return `<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}
 function filt(rows){rows=rows.filter(r=>!r.h);if(!q)return rows;const n=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return rows.filter(r=>n(r[0]+' '+r[1]).includes(n(q)))}
 function equiv(){
- app.innerHTML=`<h2>Alimentos</h2><p class="sub">Todo se pesa en crudo salvo la legumbre, que va cocida.</p><input id="q" type="search" placeholder="Buscar alimento (p. ej. salmón)" value="${esc(q)}" autocomplete="off"><div id="eq" style="margin-top:12px"></div>`;
+ app.innerHTML=planHd()+`<p class="sub">Todo se pesa en crudo salvo la legumbre, que va cocida.</p><input id="q" type="search" placeholder="Buscar alimento (p. ej. salmón)" value="${esc(q)}" autocomplete="off"><div id="eq" style="margin-top:12px"></div>`;
  eqBody()}
 let eqO={};
 function fold(id,t,body){return `<details class="card fold" data-f="${id}" ${q||eqO[id]?'open':''}><summary><h3>${t}</h3></summary>${body}</details>`}
@@ -687,9 +690,9 @@ function calcR(){
   ${Math.abs(falta)>0.005?`<table>${rows(Math.abs(falta))}</table>`:''}</section>`;
  h+=`<section class="card"><h3>Lo que has tomado equivale a</h3><table>${rows(p)}</table></section>`;
  out.innerHTML=h}
-const V={hoy,marta:martaV,alimentos:equiv,equivalencias,editar,datos};
+const V={hoy,plan:planV,equivalencias,editar,datos};
 app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&(!q||d.dataset.f.startsWith('ed-')))eqO[d.dataset.f]=d.open},true);
-function route(){const h=(location.hash||'#hoy').slice(1);const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));document.querySelectorAll('.motto').forEach(m=>m.classList.toggle('off',v!=='hoy'));V[v]()}
+function route(){let h=(location.hash||'#hoy').slice(1);if(h==='marta'||h==='alimentos'){pt=h;h='plan';history.replaceState(null,'',location.pathname+location.search+'#plan')}const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));document.querySelectorAll('.motto').forEach(m=>m.classList.toggle('off',v!=='hoy'));V[v]()}
 function draw(){route();wrapSels()}
 // Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
 function refocus(n){if(n.tagName==='SELECT'&&matchMedia('(pointer:coarse)').matches)return;n.focus({preventScroll:true})}
@@ -722,6 +725,7 @@ app.addEventListener('click',async e=>{
  else if(k.open){if(open===k.open)open=null;else{open=k.open;const m=ms(day(),k.open);pv=m.mo||(k.open==='com'||k.open==='cen'?'yo':'marta')}draw()}
  else if(k.pv){pv=k.pv;draw()}
  else if(k.mv){mv=k.mv;draw()}
+ else if(k.pt){pt=k.pt;if(location.hash!=='#plan')location.hash='#plan';else draw()}
  else if(k.ev){ev=k.ev;rall=false;draw()}
  else if(k.cm){cm=k.cm;cg=cm==='fr'?'fru':'pro';cf='';draw()}
  else if(k.cg){cg=k.cg;cf='';draw()}
