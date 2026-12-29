@@ -83,7 +83,7 @@ details.opt summary{cursor:pointer;min-height:28px;padding:2px 0}details.opt[ope
 label.f{display:block;font-size:14px;color:var(--mut);margin:8px 0 3px}
 .ckrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 6px}
 .ckrow label.f{margin:0}
-.ckrow .seg{margin:0;flex:0 1 230px}
+h2+.seg{margin-top:14px}.ckrow .seg{margin:0;flex:0 1 230px}
 .ckrow .seg button{font-size:14px;padding:6px 8px;min-height:40px}
 select,input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 textarea{resize:vertical;margin-top:8px}
@@ -555,7 +555,8 @@ function martaV(){
  app.innerHTML=planHd()+'<p class="sub">Tal y como vienen en el plan. Elige la comida y abre la opción que quieras ver.</p>'+
  `<div class="row" style="margin-bottom:12px">${['des','mm','snk'].map(id=>`<button class="chip ${mv===id?'on':''}" data-mv="${id}">${meal(id).n==='Merienda / snack'?'Snack':meal(id).n}</button>`).join('')}</div>`+
  `<section class="card"><h3>${x.n}</h3>`+[...new Set(x.o.map(o=>o.c))].map(c=>`<h4>${esc(c)}</h4>`+x.o.map((o,i)=>o.c!==c?'':`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${o.x?`<p class="note">${esc(o.x)}</p>`:''}<button class="link" data-use="${x.id}" data-i="${i}">Usar hoy</button></details>`).join('')).join('')+'</section>'}
-function tbl(rows){return `<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</table>`}
+// La cantidad y su unidad van siempre en la misma línea (espacio duro)
+function tbl(rows){return `<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1]).replace(/(\d) +(?=[a-z])/gi,'$1&nbsp;')}</td></tr>`).join('')}</table>`}
 function filt(rows){rows=rows.filter(r=>!r.h);if(!q)return rows;const n=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return rows.filter(r=>n(r[0]+' '+r[1]).includes(n(q)))}
 function equiv(){
  app.innerHTML=planHd()+`<p class="sub">Todo se pesa en crudo salvo la legumbre, que va cocida.</p><input id="q" type="search" placeholder="Buscar alimento (p. ej. salmón)" value="${esc(q)}" autocomplete="off"><div id="eq" style="margin-top:12px"></div>`;
