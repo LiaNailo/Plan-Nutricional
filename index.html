@@ -523,15 +523,19 @@ function mealCard(d,x){
  ${o?`<div class="meta" style="margin-top:4px">Opción de Marta · ${esc(o.n)}</div>`:m.mo==='yo'&&it.length?'<div class="meta" style="margin-top:4px">Montada por ti</div>':''}
  ${it.length?`<ul class="sum">${it.map(([a,b])=>`<li><b>${esc(a)}</b>${b?` <span class="q">· ${esc(b)}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">Sin elegir todavía</p>'}
  ${o&&o.x?`<p class="note">${esc(o.x)}</p>`:''}
+ ${isOpen&&pv==='marta'&&o&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frPick(x,m):''}
  <div class="row"><button class="chip ${isOpen?'on':''}" data-open="${x.id}">${isOpen?'Cerrar':it.length?'Cambiar':'Elegir'}</button>${it.length?`<button class="chip" data-clear="${x.id}">Vaciar</button>`:''}</div>
  ${isOpen?picker(x,m):''}
  ${sups.length?`<h4>Suplementos</h4>${sups.map((s,i)=>`<label class="sup"><input type="checkbox" data-sp="${x.id}" data-i="${esc(s)}" ${m.sp[s]?'checked':''}> ${esc(s)}</label>`).join('')}`:''}
  <details class="s" ${m.nt?'open':''}><summary>Notas y verduras (libres, sin pesar)</summary><textarea rows="2" data-nt="${x.id}" placeholder="Ej.: 300 g verduras al grill, café solo">${esc(m.nt)}</textarea></details></section>`}
+// Fruta de la opción de Marta elegida: va arriba, con los alimentos de la comida, no entre las opciones
+function frPick(x,m){
+ return `<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:12px"><option value="">Elige la fruta</option>${srt('fru',FR).map(([f,i])=>f.h&&String(m.s.fru)!==String(i)?'':`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
+}
 function picker(x,m){
  const cc=x.id==='com'||x.id==='cen';
  const opts=x.o.map((o,i)=>({o,i})),cats=[...new Set(x.o.map(o=>o.c))];
- const frSel=`<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:10px"><option value="">Elige la fruta</option>${srt('fru',FR).map(([f,i])=>f.h&&String(m.s.fru)!==String(i)?'':`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
- const marta=cats.map(c=>`<h4>${esc(c)}</h4>`+opts.filter(e=>e.o.c===c).map(({o,i})=>{const on=!cc&&m.mo==='marta'&&m.o===i;return `<button class="opt ${on?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>${on&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frSel:''}`}).join('')).join('');
+ const marta=cats.map(c=>`<h4>${esc(c)}</h4>`+opts.filter(e=>e.o.c===c).map(({o,i})=>{const on=!cc&&m.mo==='marta'&&m.o===i;return `<button class="opt ${on?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>`}).join('')).join('');
  // En crudo / Cocinado, en la línea de «Proteína», encima de su desplegable: primero el estado y luego el alimento
  const ckSeg=cc?`<div class="seg"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Cocinado</button></div>`:'';
  const qt=(g,f)=>g==='pro'&&m.s.ck&&ccPro(x,f[0])?cookQ(f[1])+' cocinado':f[1];
@@ -743,7 +747,7 @@ app.addEventListener('click',async e=>{
  else if(k.siri){const l=Sync.cfg.url+(Sync.cfg.url.includes('?')?'&':'?')+'token='+encodeURIComponent(Sync.cfg.token);try{await navigator.clipboard.writeText(l);toast('Enlace copiado ✓')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}
  else if(k.slink){const l=Sync.link();if(navigator.share){try{await navigator.share({title:'Mi plan nutricional',url:l})}catch(_){}}else{try{await navigator.clipboard.writeText(l);toast('Enlace copiado: mándatelo a ti misma')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}}
  else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};save();draw()}
- else if(k.pick){applyOpt(k.pick,+k.i);const o=meal(k.pick).o[+k.i];if(!o.i.some(t=>/^pieza de fruta$/i.test(t)))open=null;save();draw();const n=document.getElementById('fr-'+k.pick);if(n)refocus(n)}
+ else if(k.pick){applyOpt(k.pick,+k.i);const o=meal(k.pick).o[+k.i];if(!o.i.some(t=>/^pieza de fruta$/i.test(t)))open=null;save();draw();const n=document.getElementById('fr-'+k.pick);if(n){n.closest('.selw').scrollIntoView({block:'center'});refocus(n)}}
  else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
  else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{})};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
