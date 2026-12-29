@@ -114,6 +114,7 @@ html.noscr{overflow:hidden}
 #sheet header button{border:0;background:none;color:var(--acc);font:600 16px Barlow,sans-serif;min-height:44px;padding:0 10px}
 #shl{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 8px calc(16px + env(safe-area-inset-bottom,0px))}
 .dp .sh{flex-wrap:nowrap;align-items:flex-start}.dp h3{min-width:0}.dp .mid{white-space:nowrap}.dp.low{border-color:var(--acc2)}.dp.low .mid,.dp.low .mid small{color:var(--acc2)}.dp.low .bar i{background:var(--acc2)}.dp .row{margin-top:10px}.dpn{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.lowc{display:block;border-color:var(--acc2);padding:10px 12px;color:var(--ink);text-decoration:none;font-size:15px}.lowc b{color:var(--acc2)}
+.su .sh{align-items:center;flex-wrap:nowrap}.locs{display:inline-flex;border:1px solid var(--line);border-radius:16px;overflow:hidden}.locs button{border:0;background:none;color:var(--mut);font:500 14px Barlow,sans-serif;padding:0 13px;min-height:32px}.locs button.on{background:var(--soft);color:var(--acc);font-weight:600}
 tr.gt th{padding:16px 0 5px;text-align:left;color:var(--acc2);font:700 17px/1.2 Barlow,sans-serif}
 #shl h4{position:sticky;top:0;z-index:1;margin:0;padding:14px 8px 6px;background:var(--card);color:var(--acc2);font:700 17px/1.2 Barlow,sans-serif}
 #shl button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:46px;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:500 16px/1.3 Barlow,sans-serif;text-align:left}
@@ -444,7 +445,8 @@ function merge(a,b){const o={days:{}},ks=new Set([...Object.keys(a.days||{}),...
  ks.forEach(k=>{const x=(a.days||{})[k],y=(b.days||{})[k];o.days[k]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)});
  const c=(b.cu||0)>(a.cu||0)?b:a;o.opt=c.opt||{};o.ed=c.ed||{};o.sup=c.sup||{};o.cu=c.cu||0;
  // Despensa: de cada producto vale la última versión guardada (los quitados se guardan con x)
- const p=a.desp||{},q=b.desp||{};o.desp=Object.assign({},p);for(const k in q)if(!p[k]||(q[k].t||0)>(p[k].t||0))o.desp[k]=q[k];return o}
+ const p=a.desp||{},q=b.desp||{};o.desp=Object.assign({},p);for(const k in q)if(!p[k]||(q[k].t||0)>(p[k].t||0))o.desp[k]=q[k];
+ const la=a.loc,lb=b.loc,lc=!la?lb:!lb?la:(lb.t||0)>(la.t||0)?lb:la;if(lc)o.loc=lc;return o}
 // Igual que la app de entreno: la app (en GitHub) habla con el script de la hoja mediante su URL y una contraseña
 const SYNC_KEY='nutricion-sync';let roff=false;
 const Sync={busy:false,again:false,t:null,st:'',last:null,err:'',
@@ -506,7 +508,7 @@ const supAll=(d,pre)=>SUPS.filter(([id])=>id!=='pre'||pre).flatMap(([id,n])=>[..
 function supCard(d,pre){
  const L=supAll(d,pre),P=L.filter(a=>!a.on),T=L.filter(a=>a.on);if(!L.length)return '';
  const li=A=>`<div class="sgs">${SUPS.map(([id,n])=>{const G=A.filter(a=>a.id===id);return G.length?`<div class="sg"><b>${id==='snk'?'Merienda':id==='mm'?'M. mañana':n}</b><div class="scs">${G.map(a=>{const [n,...q]=a.s.split(' · '),c=q.join(' · ').split(',')[0].replace(/^1 cápsula$/i,'').replace(/^(\d+) cápsulas$/i,'×$1');return `<label class="sc" title="${esc(a.s)}"><input type="checkbox" ${id==='pre'?`data-pre="${esc(a.s)}"`:`data-sp="${id}" data-i="${esc(a.s)}"`} ${a.on?'checked':''}><span>${esc(n)}${c?` <span class="q">${esc(c)}</span>`:''}</span></label>`}).join('')}</div></div>`:''}).join('')}</div>`;
- return `<section class="card st su"><div class="sh"><span class="meta">Suplementos por tomar</span><b class="mid">${P.length} <small>de ${L.length}</small></b></div>${P.length?li(P):'<div class="meta sm" style="margin-top:6px">Todo tomado ✓</div>'}${T.length?`<details class="s" data-supo ${supO?'open':''}><summary>Tomados (${T.length})</summary>${li(T)}</details>`:''}</section>`}
+ return `<section class="card st su"><div class="sh"><span class="meta">Suplementos</span><span class="locs" role="group" aria-label="Dónde estás">${Object.keys(LOC).map(l=>`<button class="${locN()===l?'on':''}" data-loc="${l}" aria-pressed="${locN()===l}">${LOC[l]}</button>`).join('')}</span><b class="mid">${P.length} <small>de ${L.length}</small></b></div>${P.length?li(P):'<div class="meta sm" style="margin-top:6px">Todo tomado ✓</div>'}${T.length?`<details class="s" data-supo ${supO?'open':''}><summary>Tomados (${T.length})</summary>${li(T)}</details>`:''}</section>`}
 function hoy(){
  const d=day(),dist=!!S.opt.dist,pesas=dist&&d.t==='pesas',goal=pesas?3:2,fr=M.reduce((a,x)=>a+fruit(x,ms(d,x.id)),0),done=M.filter(x=>ms(d,x.id).ok).length;
  app.innerHTML=`<div class="day"><button class="nav" data-d="-1" aria-label="Día anterior">‹</button><div><h2>${dateLabel()}</h2></div><button class="nav" data-d="1" aria-label="Día siguiente">›</button></div>
@@ -700,6 +702,10 @@ function calcR(){
  out.innerHTML=h}
 // Despensa. De cada producto se guarda lo que había (q) el día que se apuntó (d); lo que queda se calcula restando lo marcado desde entonces.
 // Así, desmarcar algo lo devuelve solo y no se descuenta dos veces al sincronizar. b: lo ya marcado ese día antes de apuntarlo.
+// Dos sitios, Resi y Casa, cada uno con lo suyo. Al marcar algo se guarda dónde estabas (S.loc) y se descuenta de ese sitio.
+// En S.desp, lo de Resi va con el nombre del producto y lo de Casa con «casa|» delante. Las marcas antiguas (true) cuentan como Resi.
+const LOC={resi:'Resi',casa:'Casa'},locN=()=>S.loc&&S.loc.v==='casa'?'casa':'resi',dKey=(l,id)=>l==='casa'?'casa|'+id:id,lOf=v=>v==='casa'?'casa':'resi';
+let dl=null;const dL=()=>dl||locN();
 let dEd=null,dF={s:'',q:''};
 const dId=n=>{const s=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return /whey/.test(s)?'whey':s};
 const dDose=s=>{const [n,...z]=String(s).split(' · '),v=variants(z.join(', '))[0];return {id:dId(n),n:n.trim(),v:v?v.lo:1,u:v?(/^c/.test(v.u)?'cápsula':v.u.replace(/s$/,'')):'toma'}};
@@ -708,40 +714,48 @@ const dTx=(v,u)=>fmt(v,u)+' '+un(v,u);
 function wheyQ(x,m){let t=0;items(x,m).forEach(([a,b])=>{if(!/whey/i.test(a))return;const vs=variants(b).filter(v=>v.u==='g');if(!vs.length)return;
  const h=x.g.hc&&m.mo==='yo'&&x.g.hc[m.s.hc],ce=!!h&&/cereal|corn|weetabix/i.test(h[0]);t+=(vs.length>1&&vs.find(v=>/cereal/i.test(v.ctx)===ce)||vs[0]).lo});return t}
 // Al guardar, cada comida hecha se queda con su whey, para que cambiar el plan no altere lo ya gastado
-function wheySnap(){const d=S.days[key(cur)];if(d)M.forEach(x=>{const m=d.m[x.id];if(!m)return;const g=m.ok?wheyQ(x,m):0;if(g)m.wh=g;else delete m.wh})}
-const wheyDay=d=>M.reduce((a,x)=>{const m=d.m&&d.m[x.id];return a+(m&&m.ok?m.wh||wheyQ(x,m):0)},0);
-function dUse(id,u,from){let t=0;for(const k in S.days){if(k<from)continue;const d=S.days[k];
- [...M.map(x=>d.m&&d.m[x.id]&&d.m[x.id].sp),d.pre].forEach(o=>{if(o&&typeof o==='object')for(const s in o)if(o[s]){const c=dDose(s);if(c.id===id&&c.u===u)t+=c.v}});
- if(id==='whey'&&u==='g')t+=wheyDay(d)}return t}
+function wheySnap(){const d=S.days[key(cur)];if(d)M.forEach(x=>{const m=d.m[x.id];if(!m)return;const g=m.ok?wheyQ(x,m):0;if(g){if(!m.whl)m.whl=m.wh?'resi':locN();m.wh=g}else{delete m.wh;delete m.whl}})}
+const wheyDay=(d,l)=>M.reduce((a,x)=>{const m=d.m&&d.m[x.id];return a+(m&&m.ok&&(!l||lOf(m.whl)===l)?m.wh||wheyQ(x,m):0)},0);
+function dUse(l,id,u,from){let t=0;for(const k in S.days){if(k<from)continue;const d=S.days[k];
+ [...M.map(x=>d.m&&d.m[x.id]&&d.m[x.id].sp),d.pre].forEach(o=>{if(o&&typeof o==='object')for(const s in o)if(o[s]&&lOf(o[s])===l){const c=dDose(s);if(c.id===id&&c.u===u)t+=c.v}});
+ if(id==='whey'&&u==='g')t+=wheyDay(d,l)}return t}
 // Lo que se gasta al día según el plan; la whey, por la media de los últimos 14 días
 function dPlan(){const o={},hoyK=key(new Date());
  SUPS.forEach(([id])=>[...new Set(supl(id))].forEach(s=>{const c=dDose(s),v=c.v*(id==='pre'&&S.opt.dist?5/7:1);if(!o[c.id])o[c.id]={id:c.id,n:c.n,u:c.u,v:0};if(o[c.id].u===c.u)o[c.id].v+=v}));
  const D=new Date();D.setDate(D.getDate()-14);const ks=Object.keys(S.days).filter(k=>k>=key(D)&&k<hoyK&&M.some(x=>((S.days[k].m||{})[x.id]||{}).ok)),av=ks.length?ks.reduce((a,k)=>a+wheyDay(S.days[k]),0)/ks.length:0;
  if(!o.whey)o.whey={id:'whey',n:'Whey protein',u:'g',v:av||25,ap:true};else if(o.whey.u==='g')o.whey.v+=av;return o}
-function dList(){const P=dPlan();return Object.keys(S.desp).filter(id=>!S.desp[id].x).map(id=>{const p=S.desp[id],c=P[id],left=Math.max(0,p.q-(dUse(id,p.u,p.d)-p.b)),rate=c&&c.u===p.u?c.v:0;
+const dGet=(l,id)=>{const p=S.desp[dKey(l,id)];return p&&!p.x?p:null},dReal=(l,id,p)=>p.q-(dUse(l,id,p.u,p.d)-p.b);
+function dList(l){const P=dPlan();return Object.keys(S.desp).filter(k=>!S.desp[k].x&&k.startsWith('casa|')===(l==='casa')).map(k=>{const id=l==='casa'?k.slice(5):k,p=S.desp[k],c=P[id],left=Math.max(0,dReal(l,id,p)),rate=c&&c.u===p.u?c.v:0;
  return {id,p,left,rate,ap:!!(c&&c.ap),days:left<=0?0:rate?Math.floor(left/rate+1e-9):Infinity}}).sort((a,b)=>a.days-b.days||a.p.n.localeCompare(b.p.n,'es'))}
 const dDays=e=>e.left<=0?'Se acabó':e.days<1?'Menos de 1 día':e.days===1?'1 día':e.days+' días';
-function lowCard(){if(key(cur)!==key(new Date()))return '';const L=dList().filter(e=>e.days<7);
- return L.length?`<a class="card lowc" href="#despensa"><b>Queda poco:</b> ${L.map(e=>esc(e.p.n)+' ('+dDays(e).toLowerCase()+')').join(' · ')}</a>`:''}
+function lowCard(){if(key(cur)!==key(new Date()))return '';const L=dList(locN()).filter(e=>e.days<7);
+ return L.length?`<a class="card lowc" href="#despensa"><b>Queda poco en ${LOC[locN()]}:</b> ${L.map(e=>esc(e.p.n)+' ('+dDays(e).toLowerCase()+')').join(' · ')}</a>`:''}
 const dForm=(id,n,u,ed)=>{const U=un(2,u);return `<label class="f" for="dps">¿Cuánto trae el envase? (${U})</label><input id="dps" inputmode="${u==='g'?'text':'decimal'}" placeholder="${u==='g'?'Ej.: 500 g o 1 kg':'Ej.: 60'}" value="${esc(dF.s)}" autocomplete="off">
  <label class="f" for="dpq">¿Cuánto te queda ahora? (${U})</label><input id="dpq" inputmode="${u==='g'?'text':'decimal'}" placeholder="${ed?'':'Vacío = sin empezar'}" value="${esc(dF.q)}" autocomplete="off">
- <div class="row" style="margin-top:10px"><button class="chip on" data-dsave="${esc(id)}">Guardar</button><button class="chip" data-dcan="1">Cancelar</button>${ed?`<button class="link" data-ddel="${esc(id)}">Quitar de la despensa</button>`:''}</div>`};
+ <div class="row" style="margin-top:10px"><button class="chip on" data-dsave="${esc(id)}">Guardar</button><button class="chip" data-dcan="1">Cancelar</button>${ed?`<button class="link" data-ddel="${esc(id)}">Quitar</button><button class="link" data-dmov="${esc(id)}">Llevar a ${LOC[dL()==='casa'?'resi':'casa']}</button>`:''}</div>`};
 function despensa(){
- const L=dList(),P=dPlan(),N=Object.values(P).filter(c=>!S.desp[c.id]||S.desp[c.id].x);
- app.innerHTML=`<h2>Despensa</h2><p class="sub">Se descuenta sola: los suplementos, al marcarlos en Hoy; la whey, al marcar como hecha una comida que la lleve.</p>
+ const l=dL(),here=l===locN(),L=dList(l),P=dPlan(),N=Object.values(P).filter(c=>!dGet(l,c.id));
+ app.innerHTML=`<h2>Despensa</h2><div class="seg">${Object.keys(LOC).map(z=>`<button class="${z===l?'on':''}" data-dl="${z}" aria-pressed="${z===l}">${LOC[z]}</button>`).join('')}</div>
+ <p class="sub">${here?`Estás en ${LOC[l]}: lo que marques en Hoy se descuenta de aquí (los suplementos, y la whey de las comidas hechas).`:`Ahora estás en ${LOC[locN()]}, así que de aquí no se descuenta nada.`}</p>${here?'':`<button class="chip" data-loc="${l}" style="margin-bottom:12px">Ahora estoy en ${LOC[l]}</button>`}
  ${L.map(e=>{const p=e.p;return `<section class="card dp ${e.days<7?'low':''}"><div class="sh"><h3>${esc(p.n)}</h3><b class="mid">${e.days===Infinity?'':dDays(e)}</b></div><div class="bar"><i style="width:${Math.min(100,e.left/p.s*100)}%"></i></div>
   <div class="meta">Quedan ${dTx(e.left,p.u)} · ${e.rate?(e.ap?'unos ':'')+dTx(e.rate,p.u)+' al día':'ahora no está en tu plan'}</div>${dEd===e.id?dForm(e.id,p.n,p.u,true):`<div class="row"><button class="chip" data-dbuy="${esc(e.id)}">He comprado otro</button><button class="chip" data-dadd="${esc(e.id)}">Ajustar</button></div>`}</section>`}).join('')}
- ${N.length?`<section class="card"><h3>${L.length?'Sin añadir':'Añade lo que tienes en casa'}</h3><p class="meta" style="margin-bottom:8px">Son los suplementos de tu plan y la whey. Solo tienes que decir cuánto trae el envase y cuánto te queda.</p>${N.map(c=>dEd===c.id?`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(c.n)}</b>${dForm(c.id,c.n,c.u,false)}</div>`:`<div class="dpn"><span>${esc(c.n)}</span><button class="chip" data-dadd="${esc(c.id)}" aria-label="Añadir ${esc(c.n)}">Añadir</button></div>`).join('')}</section>`:''}`}
+ ${N.length?`<section class="card"><h3>${L.length?'Sin añadir':'Añade lo que tienes en '+LOC[l]}</h3><p class="meta" style="margin-bottom:8px">Son los suplementos de tu plan y la whey. Solo tienes que decir cuánto trae el envase y cuánto te queda.</p>${N.map(c=>dEd===c.id?`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(c.n)}</b>${dForm(c.id,c.n,c.u,false)}</div>`:`<div class="dpn"><span>${esc(c.n)}</span><button class="chip" data-dadd="${esc(c.id)}" aria-label="Añadir ${esc(c.n)}">Añadir</button></div>`).join('')}</section>`:''}`}
 const dNum=(s,u)=>{const v=num(String(s).replace(/\.(?=\d{3}(\D|$))/g,''));return u==='g'&&/\d\s*k/i.test(s)?v*1000:v};
 const dDraw=()=>{const y=scrollY;draw();scrollTo(0,y)};
-function dAct(k){
- if(k.dadd){const p=S.desp[k.dadd],e=p&&!p.x&&dList().find(z=>z.id===k.dadd);dEd=k.dadd;dF=e?{s:String(p.s).replace('.',','),q:String(Math.round(e.left*10)/10).replace('.',',')}:{s:'',q:''};dDraw();const i=$('#dps');if(i)i.focus({preventScroll:true})}
+function dAct(k){const l=dL();
+ if(k.dl){dl=k.dl;dEd=null;draw()}
+ else if(k.loc){S.loc={v:k.loc,t:Date.now()};dl=null;dEd=null;save();if(location.hash==='#despensa')dDraw();else redrawSup();toast('Estás en '+LOC[k.loc])}
+ else if(k.dadd){const p=dGet(l,k.dadd),n=p&&Math.max(0,dReal(l,k.dadd,p));dEd=k.dadd;dF=p?{s:String(p.s).replace('.',','),q:String(Math.round(n*10)/10).replace('.',',')}:{s:'',q:''};dDraw();const i=$('#dps');if(i)i.focus({preventScroll:true})}
  else if(k.dcan){dEd=null;dDraw()}
- else if(k.dsave){const id=k.dsave,old=S.desp[id],c=old&&!old.x?old:dPlan()[id];if(!c)return;const s=dNum(dF.s,c.u),q=dF.q.trim()===''?s:dNum(dF.q,c.u);
+ else if(k.dsave){const id=k.dsave,c=dGet(l,id)||dPlan()[id];if(!c)return;const s=dNum(dF.s,c.u),q=dF.q.trim()===''?s:dNum(dF.q,c.u);
   if(!(s>0))return toast('Escribe cuánto trae el envase');if(!(q>=0))return toast('Escribe cuánto te queda');
-  const d=key(new Date());S.desp[id]={n:c.n,u:c.u,s,q,d,b:dUse(id,c.u,d),t:Date.now()};dEd=null;save();dDraw();toast('Guardado ✓')}
- else if(k.dbuy){const p=S.desp[k.dbuy],real=p.q-(dUse(k.dbuy,p.u,p.d)-p.b);p.q+=p.s+Math.max(0,-real);p.t=Date.now();save();dDraw();toast('+'+dTx(p.s,p.u)+' de '+p.n)}
- else if(k.ddel){S.desp[k.ddel]={x:1,t:Date.now()};dEd=null;save();dDraw();toast('Quitado de la despensa')}}
+  dSet(l,id,c,s,q);dEd=null;save();dDraw();toast('Guardado en '+LOC[l]+' ✓')}
+ else if(k.dbuy){const p=dGet(l,k.dbuy);if(!p)return;p.q+=p.s+Math.max(0,-dReal(l,k.dbuy,p));p.t=Date.now();save();dDraw();toast('+'+dTx(p.s,p.u)+' de '+p.n)}
+ else if(k.ddel){S.desp[dKey(l,k.ddel)]={x:1,t:Date.now()};dEd=null;save();dDraw();toast('Quitado de '+LOC[l])}
+ // Llevar: pasa todo lo que queda al otro sitio, sumándolo a lo que ya hubiera allí
+ else if(k.dmov){const id=k.dmov,o=l==='casa'?'resi':'casa',p=dGet(l,id),z=dGet(o,id);if(!p)return;if(z&&z.u!==p.u)return toast('En '+LOC[o]+' está en otra unidad');
+  dSet(o,id,p,z?z.s:p.s,Math.max(0,dReal(l,id,p))+(z?Math.max(0,dReal(o,id,z)):0));S.desp[dKey(l,id)]={x:1,t:Date.now()};dEd=null;save();dDraw();toast(p.n+' está ahora en '+LOC[o])}}
+function dSet(l,id,c,s,q){const d=key(new Date());S.desp[dKey(l,id)]={n:c.n,u:c.u,s,q,d,b:dUse(l,id,c.u,d),t:Date.now()}}
 const V={hoy,plan:planV,equivalencias,despensa,editar,datos};
 app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&(!q||/^(ed|pk)-/.test(d.dataset.f)))eqO[d.dataset.f]=d.open},true);
 function route(){let h=(location.hash||'#hoy').slice(1);if(h==='marta'||h==='alimentos'){pt=h;h='plan';history.replaceState(null,'',location.pathname+location.search+'#plan')}const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));document.querySelectorAll('.motto').forEach(m=>m.classList.toggle('off',v!=='hoy'));V[v]()}
@@ -778,7 +792,7 @@ app.addEventListener('click',async e=>{
  else if(k.pv){pv=k.pv;draw()}
  else if(k.mv){mv=k.mv;draw()}
  else if(k.pt){pt=k.pt;if(location.hash!=='#plan')location.hash='#plan';else draw()}
- else if(k.dadd||k.dcan||k.dsave||k.dbuy||k.ddel)dAct(k);
+ else if(k.loc||k.dl||k.dadd||k.dcan||k.dsave||k.dbuy||k.ddel||k.dmov)dAct(k);
  else if(k.ev){ev=k.ev;rall=false;draw()}
  else if(k.cm){cm=k.cm;cg=cm==='fr'?'fru':'pro';cf='';draw()}
  else if(k.cg){cg=k.cg;cf='';draw()}
@@ -806,7 +820,7 @@ app.addEventListener('click',async e=>{
  else if(k.pick){applyOpt(k.pick,+k.i);pkShut();open=null;mx[k.pick]=true;save();draw();const n=document.getElementById('fr-'+k.pick);if(n){n.closest('.selw').scrollIntoView({block:'center'});refocus(n)}}
  else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
- else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{}),desp:Object.assign(S.desp||{},o.desp||{})};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
+ else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{}),desp:Object.assign(S.desp||{},o.desp||{}),loc:o.loc||S.loc};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
 function applyOpt(id,i){const x=meal(id),m=ms(day(1),id,1),o=x.o[i];
  if(o.s){m.mo='yo';m.o=null;m.s={};for(const g in o.s){const j=x.g[g].findIndex(f=>f[0].startsWith(o.s[g]));if(j>=0)m.s[g]=j}}
  else{m.mo='marta';m.o=i}}
@@ -818,8 +832,8 @@ app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
   save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
  else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru,ck:m.s.ck}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
  else if(k.opt){S.opt[k.opt]=t.checked;save();toast(t.checked?'Días de pesas y descanso activados':'Desactivado')}
- else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked;save();redrawSup()}
- else if(k.sp){const m=ms(day(1),k.sp,1);m.sp[k.i]=t.checked;save();redrawSup()}});
+ else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked&&locN();save();redrawSup()}
+ else if(k.sp){const m=ms(day(1),k.sp,1);m.sp[k.i]=t.checked&&locN();save();redrawSup()}});
 function redrawSup(){const y=scrollY,o=app.querySelector('[data-supo]');supO=!!(o&&o.open);draw();scrollTo(0,y)}
 app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.nt){ms(day(1),t.dataset.nt,1).nt=t.value;save()}
