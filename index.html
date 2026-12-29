@@ -88,7 +88,7 @@ label.f{display:block;font-size:14px;color:var(--mut);margin:8px 0 3px}
 select,input,textarea{font:inherit;font-size:16px;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 textarea{resize:vertical;margin-top:8px}
 .sup{display:flex;gap:8px;align-items:center;font-size:15px;padding:4px 0}.sup input{width:20px;height:20px;accent-color:var(--acc)}
-details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:30px}details.fold>summary::-webkit-details-marker{display:none}details.fold>summary h3{flex:1}details.fold>summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .15s}details.fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}details.fold[open]>summary{margin-bottom:6px}details.sub{border-top:1px solid var(--line)}details.sub:first-of-type{margin-top:6px}details.sub>summary{min-height:40px}details.sub>summary .grp{flex:1;margin:0}details.sub>summary::after{width:6px;height:6px}details.sub[open]>summary{margin-bottom:2px}details.s{margin-top:8px}details.s summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:30px}details.fold>summary::-webkit-details-marker{display:none}details.fold>summary h3{flex:1}details.fold>summary::after{content:"";width:8px;height:8px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .15s}details.fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}details.fold[open]>summary{margin-bottom:6px}details.sub{border-top:1px solid var(--line)}details.sub:first-of-type{margin-top:6px}details.sub>summary{min-height:40px}details.sub>summary .grp{flex:1;margin:0}details.sub>summary::after{width:6px;height:6px}details.sub[open]>summary{margin-bottom:2px}details.pkc{border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:7px 12px;margin-bottom:8px}details.pkc.on{border-color:var(--acc)}.pkt{flex:1;min-width:0}.pkt b{display:block;font-weight:600}.pkt .q{display:block;font-size:14px;line-height:1.3}.pkc.on .pkt .q{color:var(--acc)}.pkc .opt{background:var(--card)}.pkc .opt.on{background:var(--soft)}details.s{margin-top:8px}details.s summary{color:var(--mut);font-size:14px;cursor:pointer;min-height:32px}
 .note{font-size:14px;background:var(--sur2);border-radius:10px;padding:8px 10px;margin:8px 0}
 table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td:last-child{text-align:right;color:var(--mut)}
 .grp{font:600 14px Barlow,sans-serif;color:var(--acc);margin:12px 0 2px}
@@ -531,10 +531,14 @@ function mealCard(d,x){
 function frPick(x,m){
  return `<label class="f" for="fr-${x.id}">Fruta</label><select id="fr-${x.id}" data-fr="${x.id}" style="margin-bottom:12px"><option value="">Elige la fruta</option>${srt('fru',FR).map(([f,i])=>f.h&&String(m.s.fru)!==String(i)?'':`<option value="${i}" ${String(m.s.fru)===String(i)?'selected':''}>${esc(f[0])} · ${esc(f[1])}</option>`).join('')}</select>`;
 }
+const pkShut=()=>Object.keys(eqO).forEach(k=>{if(k.startsWith('pk-'))delete eqO[k]});
 function picker(x,m){
  const cc=x.id==='com'||x.id==='cen';
  const opts=x.o.map((o,i)=>({o,i})),cats=[...new Set(x.o.map(o=>o.c))];
- const marta=cats.map(c=>`<h4>${esc(c)}</h4>`+opts.filter(e=>e.o.c===c).map(({o,i})=>{const on=!cc&&m.mo==='marta'&&m.o===i;return `<button class="opt ${on?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>`}).join('')).join('');
+ // Dulces, Saladas, Rápidas: un desplegable por tipo; con un solo tipo, las opciones van a la vista
+ const marta=cats.map(c=>{const L=opts.filter(e=>e.o.c===c),sel=!cc&&m.mo==='marta'?L.find(e=>e.i===m.o):null,f='pk-'+x.id+'-'+c;
+  const h=L.map(({o,i})=>`<button class="opt ${sel&&sel.i===i?'on':''}" data-pick="${x.id}" data-i="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>`).join('');
+  return cats.length<2?`<h4>${esc(c)}</h4>${h}`:`<details class="fold pkc ${sel?'on':''}" data-f="${esc(f)}" ${eqO[f]?'open':''}><summary><span class="pkt"><b>${esc(c)}</b><span class="q">${sel?'✓ '+esc(sel.o.n):L.length+(L.length===1?' opción':' opciones')}</span></span></summary>${h}</details>`}).join('');
  // En crudo / Cocinado, en la línea de «Proteína», encima de su desplegable: primero el estado y luego el alimento
  const ckSeg=cc?`<div class="seg"><button class="${m.s.ck?'':'on'}" data-ckm="${x.id}" data-v="0">En crudo</button><button class="${m.s.ck?'on':''}" data-ckm="${x.id}" data-v="1">Cocinado</button></div>`:'';
  const qt=(g,f)=>g==='pro'&&m.s.ck&&ccPro(x,f[0])?cookQ(f[1])+' cocinado':f[1];
@@ -691,7 +695,7 @@ function calcR(){
  h+=`<section class="card"><h3>Lo que has tomado equivale a</h3><table>${rows(p)}</table></section>`;
  out.innerHTML=h}
 const V={hoy,plan:planV,equivalencias,editar,datos};
-app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&(!q||d.dataset.f.startsWith('ed-')))eqO[d.dataset.f]=d.open},true);
+app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&(!q||/^(ed|pk)-/.test(d.dataset.f)))eqO[d.dataset.f]=d.open},true);
 function route(){let h=(location.hash||'#hoy').slice(1);if(h==='marta'||h==='alimentos'){pt=h;h='plan';history.replaceState(null,'',location.pathname+location.search+'#plan')}const v=V[h]?h:'hoy';document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));document.querySelectorAll('.motto').forEach(m=>m.classList.toggle('off',v!=='hoy'));V[v]()}
 function draw(){route();wrapSels()}
 // Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
@@ -722,7 +726,7 @@ app.addEventListener('click',async e=>{
  else if(k.w){const d=day(1);d.w=Math.max(0,d.w+ +k.w);save();draw()}
  else if(k.fm){mx[k.fm]=!mx[k.fm];if(!mx[k.fm]&&open===k.fm)open=null;draw()}
  else if(k.ok){const m=ms(day(1),k.ok,1);m.ok=!m.ok;save();draw()}
- else if(k.open){if(open===k.open)open=null;else{open=k.open;const m=ms(day(),k.open);pv=m.mo||(k.open==='com'||k.open==='cen'?'yo':'marta')}draw()}
+ else if(k.open){if(open===k.open)open=null;else{open=k.open;pkShut();const m=ms(day(),k.open);pv=m.mo||(k.open==='com'||k.open==='cen'?'yo':'marta')}draw()}
  else if(k.pv){pv=k.pv;draw()}
  else if(k.mv){mv=k.mv;draw()}
  else if(k.pt){pt=k.pt;if(location.hash!=='#plan')location.hash='#plan';else draw()}
@@ -750,7 +754,7 @@ app.addEventListener('click',async e=>{
  else if(k.siri){const l=Sync.cfg.url+(Sync.cfg.url.includes('?')?'&':'?')+'token='+encodeURIComponent(Sync.cfg.token);try{await navigator.clipboard.writeText(l);toast('Enlace copiado ✓')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}
  else if(k.slink){const l=Sync.link();if(navigator.share){try{await navigator.share({title:'Mi plan nutricional',url:l})}catch(_){}}else{try{await navigator.clipboard.writeText(l);toast('Enlace copiado: mándatelo a ti misma')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}}
  else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};save();draw()}
- else if(k.pick){applyOpt(k.pick,+k.i);const o=meal(k.pick).o[+k.i];if(!o.i.some(t=>/^pieza de fruta$/i.test(t)))open=null;save();draw();const n=document.getElementById('fr-'+k.pick);if(n){n.closest('.selw').scrollIntoView({block:'center'});refocus(n)}}
+ else if(k.pick){applyOpt(k.pick,+k.i);pkShut();const o=meal(k.pick).o[+k.i];if(!o.i.some(t=>/^pieza de fruta$/i.test(t)))open=null;save();draw();const n=document.getElementById('fr-'+k.pick);if(n){n.closest('.selw').scrollIntoView({block:'center'});refocus(n)}}
  else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
  else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{})};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
