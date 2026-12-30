@@ -95,7 +95,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:7px 4px;bord
 ul.b{padding-left:18px;margin:0}ul.b li{margin-bottom:6px}
 .primary{width:100%;margin-top:10px;background:var(--acc);color:var(--bg);border:0;border-radius:12px;padding:13px;font:600 17px Barlow,sans-serif}
 .link{background:none;border:0;color:var(--acc);font:inherit;padding:6px 0;text-decoration:underline}
-#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast{position:fixed;z-index:6;left:50%;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
 .eit{margin-bottom:2px}.eit>.link{font-size:14px;color:var(--mut)}
 /* Desplegables: el texto elegido se ve entero (en varias líneas si hace falta) */
@@ -899,7 +899,7 @@ function dSet(l,id,c,s,q){const d=key(new Date());S.desp[dKey(l,id)]={n:c.n,u:c.
 // ===== Menú semanal =====
 // El menú se guarda en S.menu, cada cosa con su hora (t) para que al sincronizar valga la última: «cc|día|comida», «ov|día|hueco» (solo ese día),
 // «def|día de la semana|hueco» (todos los lunes…), «st» estado de cada alimento, «nt» nota, «aj» ajustes del día y «sb» sobras.
-// Las notas se ven también en Hoy (mnHoy). Va en un solo sentido: al guardar una comida o cena aquí se copia a ese día de Hoy; lo que se cambie en Hoy no toca el menú.
+// Las notas se ven también en Hoy (mnHoy). Va en un solo sentido: al guardar una comida o cena aquí se copia a ese día de Hoy; de Hoy al menú solo pasa lo que se borra (mnDel).
 const MNX={pre:{id:'pre',n:'Pre-run',g:{fru:FR},o:[]}},mnX=id=>MNX[id]||meal(id==='snk2'?'snk':id),mnCC=id=>id==='com'||id==='cen';
 const MNW=(()=>{const a=(id,n,s,x)=>({id,n,m:{mo:'yo',o:null,s,x:x||''}}),
  jam=()=>a('des','Desayuno',{hc:1,pro:4,gra:1,fru:''}),fia=()=>a('des','Desayuno',{hc:1,pro:3,gra:2,fru:''}),qfb=()=>a('mm','Media mañana',{pro:2,fru:''},'Sirope de chocolate'),bat=()=>a('mm','Media mañana',{pro:0,fru:''}),
@@ -975,6 +975,12 @@ function mnToDay(k,id,m,old){let d=S.days[k];const ch=m.mo==='cheat',has=Object.
 // Lo que cambies en Hoy después de anotar el menú se respeta (mt ya es la hora de ese dato)
 function mnRec(){let n=0;const hoyK=key(new Date());for(const q in S.menu||{}){if(!q.startsWith('cc|'))continue;const [,k,id]=q.split('|'),e=S.menu[q],z=((S.days[k]||{}).m||{})[id],em=!z||!z.mo;
   if(z&&z.mt?z.mt>=e.t:!e.v||!(em||k>=hoyK&&!z.ok))continue;mnToDay(k,id,e.v||{mo:'yo',s:{},x:''},null);n++}return n}
+// Lo que se borra en Hoy de la comida o la cena se quita también del menú (g: un alimento o «x», Algo más; sin g, todo). Los cambios de alimento no pasan al menú.
+// mt se pone a la hora del borrado para que mnRec no lo devuelva
+function mnDel(id,g){if(!mnCC(id))return;const k=key(cur),q='cc|'+k+'|'+id,v=mnGet(q),m=ms(day(1),id,1);if(!v)return;const n=JSON.parse(JSON.stringify(v));
+ if(g==='x'){if(!n.x)return;n.x=''}else if(g){if(n.s[g]===''||n.s[g]==null)return;n.s[g]=''}
+ mnPut(q,!g||n.mo!=='cheat'&&!n.x&&!mnLines(mnX(id),n).length?null:n);(g?[g]:['hc','pro','gra','x']).forEach(h=>{const s='st|'+k+'|'+id+'|'+h;if(mnGet(s))mnPut(s,null)});
+ if(!g&&m.mx&&m.nt===m.mx)m.nt='';if(!g||g==='x')m.mx='';m.mt=S.menu[q].t;toast('Quitado del Menú ✓')}
 function mnSave(){const {k,id,m,nt,all}=mnE,wd=mnDate(k).getDay(),ch=mnCC(id)&&m.mo==='cheat',v=ch?{mo:'cheat',o:null,s:{},x:'',c:m.c.trim()}:{mo:m.mo,o:m.o,s:m.s,x:m.x.trim()};
  if(mnCC(id)){const old=mnGet('cc|'+k+'|'+id),em=!ch&&!mnLines(mnX(id),v).length&&!v.x;
   if(old||!em){if(JSON.stringify(old)!==JSON.stringify(v)&&!(em&&!old)){mnPut('cc|'+k+'|'+id,em?null:v);mnToDay(k,id,v,old)}// Si se cambia un alimento, el nuevo empieza sin estado
@@ -1069,7 +1075,7 @@ app.addEventListener('click',async e=>{
  else if(k.gas){const c=Sync.code();try{await navigator.clipboard.writeText(c);toast('Código copiado ✓')}catch(_){const a=$('#bk');a.value=c;a.select();toast('Selecciona y copia el texto de la casilla de abajo')}}
  else if(k.siri){const l=Sync.cfg.url+(Sync.cfg.url.includes('?')?'&':'?')+'token='+encodeURIComponent(Sync.cfg.token);try{await navigator.clipboard.writeText(l);toast('Enlace copiado ✓')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}
  else if(k.slink){const l=Sync.link();if(navigator.share){try{await navigator.share({title:'Mi plan nutricional',url:l})}catch(_){}}else{try{await navigator.clipboard.writeText(l);toast('Enlace copiado: mándatelo a ti misma')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}}
- else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};save();draw()}
+ else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};mnDel(k.clear);save();draw()}
  else if(k.pick){applyOpt(k.pick,+k.i);pkShut();open=null;mx[k.pick]=true;save();draw();const n=document.getElementById('fr-'+k.pick);if(n){n.closest('.selw').scrollIntoView({block:'center'});refocus(n)}}
  else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
@@ -1083,14 +1089,14 @@ app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
   // Con la opción y la fruta elegidas, se cierra el desplegable de opciones
   if(t.value!==''&&m.mo==='marta'&&open===k.fr){open=null;save();draw();const c=document.querySelector(`[data-fm="${k.fr}"]`);if(c)c.closest('.meal').scrollIntoView({block:'nearest'});return}
   save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
- else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru,ck:m.s.ck}}m.s[k.g]=t.value===''?'':+t.value;save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
+ else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru,ck:m.s.ck}}m.s[k.g]=t.value===''?'':+t.value;if(t.value==='')mnDel(k.sel,k.g);save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
   else if(k.wf||k.fl){if(!t.value)return;const d=day(1);if(k.wf)ms(d,k.wf,1).wf=t.value;else(d.fl=d.fl||{})[k.fl]=t.value;save();redrawSup();const n=document.getElementById(t.id);if(n)refocus(n)}
   else if(k.opt){S.opt[k.opt]=t.checked;save();toast(t.checked?'Días de pesas y descanso activados':'Desactivado')}
  else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked&&locN();flMark(d,k.pre,t.checked);save();redrawSup()}
  else if(k.sp){const m=ms(day(1),k.sp,1);m.sp[k.i]=t.checked&&locN();flMark(day(1),k.i,t.checked);save();redrawSup()}});
 function redrawSup(){const y=scrollY,o=app.querySelector('[data-supo]');supO=!!(o&&o.open);draw();scrollTo(0,y)}
 app.addEventListener('input',e=>{const t=e.target;
- if(t.dataset.nt){ms(day(1),t.dataset.nt,1).nt=t.value;save()}
+ if(t.dataset.nt){ms(day(1),t.dataset.nt,1).nt=t.value;if(!t.value.trim())mnDel(t.dataset.nt,'x');save()}
  else if(t.id==='q'){q=t.value.trim();eqBody()}
   else if(t.id==='dps')dF.s=t.value;
   else if(t.id==='dpf')dF.f=t.value;
