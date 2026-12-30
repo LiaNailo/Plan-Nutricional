@@ -774,9 +774,9 @@ function calcR(){
 const LOC={resi:'Resi',casa:'Casa'},locN=()=>S.loc&&S.loc.v==='casa'?'casa':'resi',dKey=(l,id)=>l==='casa'?'casa|'+id:id,lOf=v=>v==='casa'?'casa':'resi';
 let dl=null;const dL=()=>dl||locN();
 let dEd=null,dF={s:'',q:''};
-const dId=n=>{const s=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return /whey/.test(s)?'whey':/glow\s*up/.test(s)?'glow up':s};
+const dId=n=>{const s=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return /whey/.test(s)?'whey':/glow\s*up/.test(s)?'glow up':/pre.?work/.test(s)?'preworkout':s};
 // Productos con sabores: un bote por sabor, con id «whey:chocolate» (sin sabor, solo «whey»). El sabor tomado va en m.wf (whey de una comida) o en d.fl (suplementos)
-const FLV={whey:'la whey','glow up':'Glow Up'},dB=id=>{const b=String(id).split(':')[0];return FLV[b]?b:''},dNm=p=>p.n+(p.f?' · '+p.f:'');
+const FLV={whey:'la whey','glow up':'Glow Up',preworkout:'PreWorkout'},dB=id=>{const b=String(id).split(':')[0];return FLV[b]?b:''},dNm=p=>p.n+(p.f?' · '+p.f:'');
 const dPots=(l,b)=>Object.keys(S.desp).filter(k=>!S.desp[k].x&&k.startsWith('casa|')===(l==='casa')).map(k=>l==='casa'?k.slice(5):k).filter(id=>dB(id)===b).map(id=>({id,p:S.desp[dKey(l,id)]})).sort((a,c)=>(a.p.f||'').localeCompare(c.p.f||'','es'));
 // Sabor por defecto: el último que tomaste, si aún queda; si no, el primero que tenga
 function flDef(l,b){const A=dPots(l,b),V=A.filter(e=>dReal(l,e.id,e.p)>0),ok=id=>V.some(e=>e.id===id);
@@ -807,7 +807,7 @@ function dPlan(){const o={},hoyK=key(new Date());
  const D=new Date();D.setDate(D.getDate()-14);const ks=Object.keys(S.days).filter(k=>k>=key(D)&&k<hoyK&&M.some(x=>((S.days[k].m||{})[x.id]||{}).ok)),av=ks.length?ks.reduce((a,k)=>a+wheyDay(S.days[k]),0)/ks.length:0;
  if(!o.whey)o.whey={id:'whey',n:'Whey protein',u:'g',v:av||25,ap:true};else if(o.whey.u==='g')o.whey.v+=av;
  // Productos de entreno que se pueden apuntar aunque no estén en el plan (sin gasto diario)
- DEXT.forEach(([n,re])=>{const id=dId(n);if(!o[id]&&![...Object.keys(o),...Object.keys(S.desp).filter(k=>!S.desp[k].x).map(k=>k.replace(/^casa\|/,''))].some(k=>k!==id&&re.test(k)))o[id]={id,n,u:'g',v:0}});return o}
+ DEXT.forEach(([n,re])=>{const id=dId(n);if(!o[id]&&![...Object.keys(o),...Object.keys(S.desp).filter(k=>!S.desp[k].x).map(k=>k.replace(/^casa\|/,''))].some(k=>k!==id&&dB(k)!==id&&re.test(k)))o[id]={id,n,u:'g',v:0}});return o}
 const dGet=(l,id)=>{const p=S.desp[dKey(l,id)];return p&&!p.x?p:null},dReal=(l,id,p)=>p.q-(dUse(l,id,p.u,p.d)-p.b);
 function dList(l){const P=dPlan(),E=Object.keys(S.desp).filter(k=>!S.desp[k].x&&k.startsWith('casa|')===(l==='casa')).map(k=>l==='casa'?k.slice(5):k).filter(id=>!dB(id)).map(id=>({id,p:S.desp[dKey(l,id)]}));
  // Los sabores de un mismo producto van juntos: los días se calculan con la suma
