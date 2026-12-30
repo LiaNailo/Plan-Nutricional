@@ -195,7 +195,7 @@ table{font-size:var(--t3)}td{padding:8px 0;line-height:24px}td:last-child{paddin
 .mnd{border:0;border-radius:16px;background:var(--sur2);color:var(--ink);font:600 var(--t4)/24px Barlow,sans-serif;padding:8px 0;min-height:72px}.mnd small{display:block;font-size:var(--t2);line-height:16px;font-weight:500}.mnd em{display:block;font:400 12px/14px Barlow,sans-serif}.mnd.on{background:var(--acc);color:#10180c}
 .mnc{display:flex;flex-direction:column;gap:3px;min-width:0}.mnf{display:flex;min-width:0;border-radius:12px;background:#34352e}.mnf.c{background:#24394a}.mnf.p{background:#4a3820}.mnf.k{background:#2f4527}.mnc>.mnb{flex:none;padding:4px 10px}.mnb{flex:1;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:8px 0 8px 10px;font:400 var(--t2)/18px Barlow,sans-serif;overflow-wrap:anywhere}.mnl{display:block;margin-bottom:3px}.mnl b{font-weight:600}.mnxt{color:var(--mut)}.mnf .mnl{margin:0}.mnc .mnn{margin:0}
 .mns{flex:none;width:36px;min-height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--mut)}.mnf.c .mns{color:#9fd4ff}.mnf.p .mns{color:var(--acc2)}.mnf.k .mns{color:#a9e294}
-.mne0{min-height:72px;border:1.5px dashed #77786c;border-radius:16px;background:none;color:var(--mut);font:500 var(--t3)/24px Barlow,sans-serif}.mnn{display:block;white-space:pre-line;color:#f2dc7e;margin-top:4px}.mnpen{margin-left:6px;vertical-align:-2px;color:var(--mut)}
+.mne0{min-height:72px;border:1.5px dashed #77786c;border-radius:16px;background:none;color:var(--mut);font:500 var(--t3)/24px Barlow,sans-serif}.mnn{display:block;white-space:pre-line;color:#f2dc7e;margin-top:4px}.mnh2{margin:8px 0 0;font-size:var(--t2);line-height:20px;overflow-wrap:anywhere}.mnh2 b{color:var(--mut);font-weight:500}.mnh2 .mnn{margin-top:0}.mnh2+.row{margin-top:14px}.mnpen{margin-left:6px;vertical-align:-2px;color:var(--mut)}
 .mnx{padding:4px 4px 12px 50px}.mnx .mnb{display:block;width:100%;min-height:48px;padding:6px 0;font-size:var(--t3);line-height:21px}.mnx .mnl{color:#d3cebf;margin:0}
 .mnleg{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:var(--t2);color:var(--mut)}.mnleg span{display:flex;align-items:center;gap:6px}
 #msh{width:min(560px,100%);max-width:none;max-height:92dvh;margin:auto auto 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;background:#1d1e19;color:var(--ink);box-shadow:var(--edge)}#msh::backdrop{background:rgba(8,9,6,.72)}
@@ -606,14 +606,17 @@ function hoy(){
  ${lowCard()}${supCard(d,!dist||pesas)}
  ${M.map(x=>mealCard(d,x)).join('')}
  <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#datos">Datos</a>.'}</p>`}
+// Notas del menú de ese día: se leen siempre del menú, no se copian. Pre-run va con el desayuno y la segunda merienda con la merienda
+const mnHoy=id=>{const k=key(cur);return ({des:['pre','des'],snk:['snk','snk2']}[id]||[id]).map(i=>{const t=S.menu?mnNt(k,i):'',b=i!==id&&mnBase(k,i);return t?`<p class="mnh2"><b>Nota${i!==id?' · '+esc(b?b.n:mnX(i).n):''}</b>${mnNote(t)}</p>`:''}).join('')};
 function mealCard(d,x){
  const m=ms(d,x.id),it=items(x,m),mas=m.mx&&m.nt===m.mx?m.mx:'',isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
  const ex=!!mx[x.id]||isOpen;
  const hd=`<header><button class="mh" data-fm="${x.id}" aria-expanded="${ex}"><h3>${x.n}</h3></button><button class="tick" data-ok="${x.id}" aria-pressed="${m.ok}" aria-label="Marcar ${x.n} como hecha">✓</button></header>`;
- if(!ex)return `<section class="card meal ${m.ok?'done':''}">${hd}<div class="mline">${o?esc(o.n):it.length||mas?esc(it.map(a=>a[0]).concat(mas||[]).join(' · ')):'Sin elegir todavía'}</div></section>`;
+ if(!ex)return `<section class="card meal ${m.ok?'done':''}">${hd}<div class="mline">${o?esc(o.n):it.length||mas?esc(it.map(a=>a[0]).concat(mas||[]).join(' · ')):'Sin elegir todavía'}</div>${mnHoy(x.id)}</section>`;
  return `<section class="card meal ${m.ok?'done':''}">${hd}
  ${o?`<div class="meta" style="margin-top:4px">Opción de Marta · ${esc(o.n)}</div>`:m.mo==='yo'&&it.length?'<div class="meta" style="margin-top:4px">Montada por ti</div>':''}
  ${it.length?`<ul class="sum">${it.map(([a,b])=>`<li><b>${esc(a)}</b>${b?` <span class="q">· ${esc(b)}</span>`:''}</li>`).join('')}</ul>`:mas?'':'<p class="empty">Sin elegir todavía</p>'}
+ ${mnHoy(x.id)}
   ${wheyQ(x,m)?flSel(m.ok?lOf(m.whl):locN(),'whey',m.wf,m.ok,x.id):''}
  ${o&&o.x?`<p class="note">${esc(o.x)}</p>`:''}
  ${o&&(isOpen?pv==='marta':m.s.fru===''||m.s.fru==null)&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frPick(x,m):''}
@@ -896,7 +899,7 @@ function dSet(l,id,c,s,q){const d=key(new Date());S.desp[dKey(l,id)]={n:c.n,u:c.
 // ===== Menú semanal =====
 // El menú se guarda en S.menu, cada cosa con su hora (t) para que al sincronizar valga la última: «cc|día|comida», «ov|día|hueco» (solo ese día),
 // «def|día de la semana|hueco» (todos los lunes…), «st» estado de cada alimento, «nt» nota, «aj» ajustes del día y «sb» sobras.
-// Va en un solo sentido: al guardar una comida o cena aquí se copia a ese día de Hoy; lo que se cambie en Hoy no toca el menú.
+// Las notas se ven también en Hoy (mnHoy). Va en un solo sentido: al guardar una comida o cena aquí se copia a ese día de Hoy; lo que se cambie en Hoy no toca el menú.
 const MNX={pre:{id:'pre',n:'Pre-run',g:{fru:FR},o:[]}},mnX=id=>MNX[id]||meal(id==='snk2'?'snk':id),mnCC=id=>id==='com'||id==='cen';
 const MNW=(()=>{const a=(id,n,s,x)=>({id,n,m:{mo:'yo',o:null,s,x:x||''}}),
  jam=()=>a('des','Desayuno',{hc:1,pro:4,gra:1,fru:''}),fia=()=>a('des','Desayuno',{hc:1,pro:3,gra:2,fru:''}),qfb=()=>a('mm','Media mañana',{pro:2,fru:''},'Sirope de chocolate'),bat=()=>a('mm','Media mañana',{pro:0,fru:''}),
