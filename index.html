@@ -183,15 +183,32 @@ table{font-size:var(--t3)}td{padding:8px 0;line-height:24px}td:last-child{paddin
 .flv{display:flex;align-items:center;gap:12px;margin:12px 0}.flv label{flex:none;font-size:var(--t2);color:var(--mut)}.flv .selw{flex:1;min-width:0}.flv select{flex:1;min-width:0;padding:8px 12px;min-height:44px}.su .flv{margin:16px 0 0}
 .dpf{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.dpf .sh{align-items:center}.dpf .row{margin-top:12px}
 .dgt{font-size:var(--t4);line-height:28px;color:var(--acc2);margin:24px 0 12px}
+/* Menú semanal */
+.mnps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}.mnh{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:4px}.mnp.c .mnh,.mnleg .c svg{color:#9fd4ff}.mnp.p .mnh,.mnleg .p svg{color:var(--acc2)}.mnleg .k svg{color:var(--acc)}
+.mnp button{display:flex;gap:8px;width:100%;min-height:48px;padding:4px 0;border:0;background:none;color:var(--ink);font:400 var(--t3)/20px Barlow,sans-serif;text-align:left}.mnp u{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #9fd4ff}.mnp.p u{border-color:var(--acc2)}.mnp small{display:block;font-size:var(--t2);color:var(--mut)}.mnp .meta{margin:4px 0}
+.mnp i,.mnl i{font-style:normal;color:#b5e6a2}.mnns{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;color:#f2dc7e;line-height:22px}.mnns small{color:var(--mut);font-size:var(--t2)}
+.mnlf{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;color:#f2dc7e}.mnlf span{min-width:0;overflow-wrap:anywhere}.mnla{display:flex;align-items:flex-end;gap:8px;margin-top:12px}.mnla textarea{flex:1;min-width:0;margin:0}
+.mnbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}.mnt{padding:12px 10px}.mnr{display:grid;grid-template-columns:44px repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px}.mnth{font-size:var(--t2);color:var(--mut)}.mnth span{padding-left:10px}
+.mnd{border:0;border-radius:16px;background:var(--sur2);color:var(--ink);font:600 var(--t4)/24px Barlow,sans-serif;padding:8px 0;min-height:72px}.mnd small{display:block;font-size:var(--t2);line-height:16px;font-weight:500}.mnd em{display:block;font:400 12px/14px Barlow,sans-serif}.mnd.on{background:var(--acc);color:#10180c}
+.mnc{display:flex;flex-direction:column;gap:3px;min-width:0}.mnf{display:flex;min-width:0;border-radius:12px;background:#34352e}.mnf.c{background:#24394a}.mnf.p{background:#4a3820}.mnf.k{background:#2f4527}.mnc>.mnb{flex:none;padding:4px 10px}.mnb{flex:1;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:8px 0 8px 10px;font:400 var(--t2)/18px Barlow,sans-serif;overflow-wrap:anywhere}.mnl{display:block;margin-bottom:3px}.mnl b{font-weight:600}.mnxt{color:var(--mut)}.mnf .mnl{margin:0}.mnc .mnn{margin:0}
+.mns{flex:none;width:36px;min-height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--mut)}.mnf.c .mns{color:#9fd4ff}.mnf.p .mns{color:var(--acc2)}.mnf.k .mns{color:#a9e294}
+.mne0{min-height:72px;border:1.5px dashed #77786c;border-radius:16px;background:none;color:var(--mut);font:500 var(--t3)/24px Barlow,sans-serif}.mnn{display:block;white-space:pre-line;color:#f2dc7e;margin-top:4px}.mnpen{margin-left:6px;vertical-align:-2px;color:var(--mut)}
+.mnx{padding:4px 4px 12px 50px}.mnx .mnb{display:block;width:100%;min-height:48px;padding:6px 0;font-size:var(--t3);line-height:21px}.mnx .mnl{color:#d3cebf;margin:0}
+.mnleg{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:var(--t2);color:var(--mut)}.mnleg span{display:flex;align-items:center;gap:6px}
+#msh{width:min(560px,100%);max-width:none;max-height:92dvh;margin:auto auto 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;background:#1d1e19;color:var(--ink);box-shadow:var(--edge)}#msh::backdrop{background:rgba(8,9,6,.72)}
+#msh h3{margin:0}.mshd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}#msh .seg{margin-bottom:8px}.mnsc{margin-top:16px}.mnus{margin-top:8px;flex-wrap:wrap}.mnus .chip{background:#3d3a1c;color:#f2dc7e;white-space:normal;flex:0 1 auto;text-align:left}.mnft{margin-top:12px;flex-wrap:nowrap}.mnft .primary{flex:1;border:0;min-height:48px;margin:0}
+.mnc>.mnch{flex:1;min-height:72px;padding:8px 10px;border-radius:12px;background:#4a2b45}.mnch b{display:block;font-weight:600;color:#f6b3e4}.mnch span{display:block;white-space:pre-line;margin-top:2px}.mnchb{width:100%;min-height:48px;border:1.5px solid #a8649a;border-radius:16px;background:none;color:#f6b3e4;font:600 var(--t3)/24px Barlow,sans-serif}.mnchb.on{background:#4a2b45;border-color:#f6b3e4}
+@media(min-width:800px){#msh{margin:auto;border-bottom:1px solid var(--line);border-radius:24px}.mnr{grid-template-columns:64px repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}.mnb,.mnb .mnl{font-size:var(--t3);line-height:22px}.mnx{padding-left:74px}}
 </style></head><body>
 <div class="amb" aria-hidden="true"><i class="im"></i><i class="sc1"></i><i class="lu"></i></div>
 <aside class="side"><h1 class="brand"><span class="logo" aria-hidden="true"><svg viewBox='10 8 44 44' width='24' height='24' aria-hidden='true'><path d='M32 22C32 18 32 16 33.5 13.5' fill='none' stroke='#121612' stroke-width='2.6' stroke-linecap='round'/><path d='M32 22C28 19 21 19 18 24C14 30 17 41 22 46C25 49 28 49 32 47C36 49 39 49 42 46C47 41 50 30 46 24C43 19 36 19 32 22z' fill='#121612'/><path d='M34 18C36 12 42 10 47 11C46 16 40 19 34 18z' fill='#121612'/></svg></span>Mi plan nutricional</h1><p class="mob motto">La constancia transforma el resultado <span class="emo">🫡</span></p>
-<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#despensa"><i class="ic" aria-hidden="true">▤</i><span class="tl">Despensa</span><span class="ts">Despensa</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a><a href="#plan"><i class="ic" aria-hidden="true">☰</i><span class="tl">Plan de Marta</span><span class="ts">Plan</span></a><a href="#datos"><i class="ic" aria-hidden="true">⇅</i><span class="tl">Datos</span><span class="ts">Datos</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
+<nav class="tabs"><a href="#hoy"><i class="ic" aria-hidden="true">⌂</i><span class="tl">Mi día</span><span class="ts">Hoy</span></a><a href="#menu"><i class="ic" aria-hidden="true">▦</i><span class="tl">Menú semanal</span><span class="ts">Menú</span></a><a href="#equivalencias"><i class="ic" aria-hidden="true">⇄</i><span class="tl">Equivalencias</span><span class="ts">Equival.</span></a><a href="#despensa"><i class="ic" aria-hidden="true">▤</i><span class="tl">Despensa</span><span class="ts">Despensa</span></a><a href="#editar"><i class="ic" aria-hidden="true">✎</i><span class="tl">Editar</span><span class="ts">Editar</span></a><a href="#plan"><i class="ic" aria-hidden="true">☰</i><span class="tl">Plan de Marta</span><span class="ts">Plan</span></a><a href="#datos"><i class="ic" aria-hidden="true">⇅</i><span class="tl">Datos</span><span class="ts">Datos</span></a></nav><p id="sync" class="meta" style="margin:10px 8px 0" aria-live="polite"></p></aside>
 <main>
 <p class="desk motto">La constancia transforma el resultado <span class="emo">🫡</span></p>
 <div id="app"></div></main>
 <div id="toast"></div>
 <dialog id="sheet" aria-labelledby="sht"><header><h3 id="sht"></h3><button type="button" data-shx="1">Cerrar</button></header><div id="shl" role="listbox" aria-labelledby="sht"></div></dialog>
+<dialog id="msh" aria-labelledby="msht"></dialog>
 <script id="gas" type="text/plain">
 // Mi plan nutricional · script de la hoja de Google
 // Guarda los datos de la app en Google Drive y copia lo que apuntas en la pestaña «Registro».
@@ -494,7 +511,7 @@ const PTIT={1:'Carne blanca',1.9:'Carne roja',2:'Carne roja',2.5:'Huevos',3:'Pes
 const optG=(g,L)=>{if(g!=='pro')return L.map(o=>o[1]).join('');let h='',c='';L.forEach(([n,o])=>{const t=PTIT[pOrd(n)];if(t!==c){h+=(c?'</optgroup>':'')+`<optgroup label="${t}">`;c=t}h+=o});return h+(c?'</optgroup>':'')};
 // Cantidades actuales por comida (con tus cambios), para que Siri las consulte en el script de la hoja
 const foods=()=>{const o={};[['des','el desayuno'],['mm','la media mañana'],['cc','la comida o cena'],['snk','la merienda']].forEach(([id,n])=>{const g=id==='cc'?CC:meal(id).g;o[id]={n,f:[]};for(const k in g)g[k].forEach(f=>{if(!f.h&&f[0])o[id].f.push([f[0],f[1],GN[k]])})});return o};
-let S={days:{},opt:{},ed:{},sup:{},desp:{}},cur=new Date(),open=null,mx={},pv='marta',q='';
+let S={days:{},opt:{},ed:{},sup:{},desp:{},menu:{}},cur=new Date(),open=null,mx={},pv='marta',q='';
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('nutricion')||'{}'))}catch(e){}
 // Sincronización: cuando la app se abre desde la hoja de Google (Apps Script), los datos viven en Google Drive
 const GS=typeof google==='object'&&google.script&&google.script.run?google.script.run:null;
@@ -509,6 +526,8 @@ function merge(a,b){const o={days:{}},ks=new Set([...Object.keys(a.days||{}),...
  const c=(b.cu||0)>(a.cu||0)?b:a;o.opt=c.opt||{};o.ed=c.ed||{};o.sup=c.sup||{};o.cu=c.cu||0;
  // Despensa: de cada producto vale la última versión guardada (los quitados se guardan con x)
  const p=a.desp||{},q=b.desp||{};o.desp=Object.assign({},p);for(const k in q)if(!p[k]||(q[k].t||0)>(p[k].t||0))o.desp[k]=q[k];
+ // Menú semanal: igual, cada dato con su última versión
+ const na=a.menu||{},nb=b.menu||{};o.menu=Object.assign({},na);for(const k in nb)if(!na[k]||(nb[k].t||0)>(na[k].t||0))o.menu[k]=nb[k];
  const la=a.loc,lb=b.loc,lc=!la?lb:!lb?la:(lb.t||0)>(la.t||0)?lb:la;if(lc)o.loc=lc;return o}
 // Igual que la app de entreno: la app (en GitHub) habla con el script de la hoja mediante su URL y una contraseña
 const SYNC_KEY='nutricion-sync';let roff=false;
@@ -556,6 +575,7 @@ const day=(w)=>{const k=key(cur);let d=S.days[k];if(!d){d={t:defTipo(cur),w:0,m:
 const ms=(d,id,w)=>{let m=d.m[id];if(!m){m={mo:'',o:null,s:{},ok:false,sp:{},nt:''};if(w)d.m[id]=m}return m};
 function toast(t){const e=$('#toast');e.textContent=t;e.className='show';setTimeout(()=>e.className='',1800)}
 function items(M_,m){
+ if(m.mo==='cheat')return [['Cheat Meal',(m.c||'').split('\n').map(t=>t.trim()).filter(Boolean).join(' · ')]];
  if(m.mo==='marta'&&m.o!=null){const o=M_.o[m.o],f=FR[m.s.fru];return o?o.i.map(t=>{if(/^pieza de fruta$/i.test(t))return f?[f[0],f[1]]:['Pieza de fruta','elige cuál'];const [a,b]=t.split(' · ');return [a,b||'']}):[]}
  if(m.mo==='yo')return Object.keys(M_.g).filter(g=>m.s[g]!==''&&m.s[g]!=null).map(g=>{const f=M_.g[g][m.s[g]];if(!f)return null;
   // Proteína de comida o cena ya cocinada: pesa un 10 % menos que en crudo
@@ -850,7 +870,115 @@ function dAct(k){const l=dL();
  else if(k.dmov){const id=k.dmov,o=l==='casa'?'resi':'casa',p=dGet(l,id),z=dGet(o,id);if(!p)return;if(z&&z.u!==p.u)return toast('En '+LOC[o]+' está en otra unidad');
   dSet(o,id,p,z?z.s:p.s,Math.max(0,dReal(l,id,p))+(z?Math.max(0,dReal(o,id,z)):0));S.desp[dKey(l,id)]={x:1,t:Date.now()};dEd=null;save();dDraw();toast(dNm(p)+' está ahora en '+LOC[o])}}
 function dSet(l,id,c,s,q){const d=key(new Date());S.desp[dKey(l,id)]={n:c.n,u:c.u,s,q,d,b:dUse(l,id,c.u,d),t:Date.now()};if(c.f)S.desp[dKey(l,id)].f=c.f}
-const V={hoy,plan:planV,equivalencias,despensa,editar,datos};
+// ===== Menú semanal =====
+// El menú se guarda en S.menu, cada cosa con su hora (t) para que al sincronizar valga la última: «cc|día|comida», «ov|día|hueco» (solo ese día),
+// «def|día de la semana|hueco» (todos los lunes…), «st» estado de cada alimento, «nt» nota, «aj» ajustes del día y «sb» sobras.
+// Va en un solo sentido: al guardar una comida o cena aquí se copia a ese día de Hoy; lo que se cambie en Hoy no toca el menú.
+const MNX={pre:{id:'pre',n:'Pre-run',g:{fru:FR},o:[]}},mnX=id=>MNX[id]||meal(id==='snk2'?'snk':id),mnCC=id=>id==='com'||id==='cen';
+const MNW=(()=>{const a=(id,n,s,x)=>({id,n,m:{mo:'yo',o:null,s,x:x||''}}),
+ jam=()=>a('des','Desayuno',{hc:1,pro:4,gra:1,fru:''}),fia=()=>a('des','Desayuno',{hc:1,pro:3,gra:2,fru:''}),qfb=()=>a('mm','Media mañana',{pro:2,fru:''},'Sirope de chocolate'),bat=()=>a('mm','Media mañana',{pro:0,fru:''}),
+ pan=(id,n)=>a(id||'snk',n||'Merienda',{hc:1,pro:4,gra:2,fru:''}),cor=()=>a('snk','Merienda',{hc:0,pro:7,gra:0,fru:''}),run=()=>a('pre','Pre-run',{fru:12},'Café americano');
+ return [[run(),a('des','Desayuno',{hc:2,pro:2,gra:0}),bat(),cor(),pan('snk2','Merienda 🚗🍋')],[jam(),qfb(),pan()],[fia(),bat(),cor()],
+  [jam(),qfb(),a('snk','Merienda',{hc:1,pro:3,gra:2,fru:''}),a('snk2','Merienda 🎾',{hc:1,pro:7,gra:0,fru:''})],
+  [run(),a('des','Desayuno',{hc:0,pro:6,gra:0},'Sirope de chocolate'),bat(),pan()],[fia(),bat(),cor(),pan('snk2','Merienda 🚗🍋')],[a('des','Desayuno',{hc:1,pro:2,gra:1,fru:''}),qfb(),pan()]]})();
+const mnDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)},mnAdd=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),mnMon=d=>mnAdd(d,-((d.getDay()+6)%7));
+const mnGet=k=>{const e=S.menu[k];return e&&e.v!=null&&e.v!==''?e.v:null},mnPut=(k,v)=>{S.menu[k]={v:v===undefined?null:v,t:Date.now()}};
+let mnW=mnMon(new Date()),mnO=key(new Date()),mnL='',mnE=null;
+const mnBase=(k,id)=>MNW[mnDate(k).getDay()].find(e=>e.id===id),mnOther=(k,id)=>mnGet('ov|'+k+'|'+id)||mnGet('def|'+mnDate(k).getDay()+'|'+id)||mnBase(k,id).m;
+const mnM=(k,id)=>mnCC(id)?mnGet('cc|'+k+'|'+id)||{mo:'yo',o:null,s:{},x:''}:mnOther(k,id),mnN=(k,id)=>mnCC(id)?mnX(id).n:mnBase(k,id).n;
+// Nombre corto para la tabla
+const mnSh=n=>/^weetabix/i.test(n)?'Corn flakes':/^yogur \+/i.test(n)?'QFB 0 %':/^fiambre/i.test(n)?'Fiambre':/^harina o copos/i.test(n)?'Avena':(s=>s.charAt(0).toUpperCase()+s.slice(1))(String(n).replace(/^(Pechuga|Filete) de /,'').replace(/ \(.*?\)/g,'').split(/, | o /)[0]);
+// Cantidad que toca según lo que se combina: «10 g con tortilla · 30 g con fiambre…» se queda en una sola
+function mnQ(x,s,g,i){const f=x.g[g]&&x.g[g][i];if(!f)return '';const q=f[1];
+ if(mnCC(x.id))return g==='pro'&&s.ck&&ccPro(x,f[0])?cookQ(q)+' cocinado ('+q+' en crudo)':q;
+ const nn=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),nm=h=>{const j=h===g?i:s[h],e=x.g[h]&&j!==''&&j!=null&&x.g[h][j];return e?nn(e[0]):''},hc=nm('hc'),pr=nm('pro'),gr=nm('gra'),hue=/huevo/.test(pr),c=[];
+ if(/cereal|corn|weetabix/.test(hc))c.push('cereales');else if(/^pan/.test(hc))c.push(...(g==='pro'?['bocata']:['tostada','bocata']));else if(/avena/.test(hc))c.push(hue?'tortitas':'batido');else if(/arroz/.test(hc))c.push('crema de arroz');
+ if(hue&&!/avena/.test(hc))c.push('tortilla');[['fiambre',/fiambre/],['jamon',/jamon serrano/],['lomo',/lomo/],['burgos',/burgos/]].forEach(([w,r])=>{if(r.test(pr))c.push(w)});
+ const alt=/cottage/.test(gr)&&q.match(/\(o ([^+)]+?) \+[^)]*cottage/i);if(alt)return alt[1];
+ let L=q.split(' · ');if(L.length>1){const sc=L.map(t=>c.filter(w=>nn(t).includes(w)).length),mx=Math.max(...sc);if(!mx||sc.filter(v=>v===mx).length>1)return q;L=[L[sc.indexOf(mx)]]}
+ return L[0].replace(/^con [^:]*: |^[^\d:]*: /,'').replace(/,? con .*$/,'').replace(/ \(.*$/,'')}
+const mnNb=q=>String(q).replace(/(\d) +(?=(g|ml|pieza)\b)/g,'$1\u00a0');
+function mnLines(x,m,full){if(m.mo==='marta'&&m.o!=null)return items(x,m).map(([a,b])=>[mnSh(a),mnNb(b),'']);
+ return Object.keys(x.g).sort((a,b)=>(a==='fru')-(b==='fru')).map(g=>{const i=m.s[g];if(g==='fru'&&i==='')return ['Fruta','a elegir',g];if(i===''||i==null||!x.g[g][i]||!x.g[g][i][0])return null;const q=mnQ(x,m.s,g,i);return [mnSh(x.g[g][i][0]),mnNb(full?q:q.replace(/ \(.* en crudo\)$/,'')),g]}).filter(Boolean)}
+const MNI=p=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const MNS={n:[MNI('<path d="M12 6v12M6 12h12"/>'),'sin marcar','c'],c:[MNI('<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.5l3 3 3-3M9 20.5l3-3 3 3"/>'),'pendiente de sacar','p'],p:[MNI('<path d="M1.5 10H15v2.5a4.5 4.5 0 0 1-4.5 4.5H6a4.5 4.5 0 0 1-4.5-4.5zM15 11.5h7.5"/>'),'pendiente de cocinar','k'],k:[MNI('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),'listo para comer','n']};
+const MNP='<svg class="mnpen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>';
+const mnSt=(k,id,g)=>{const d=S.days[k],m=d&&d.m&&d.m[id];return m&&m.ok?'k':mnGet('st|'+k+'|'+id+'|'+g)||'n'};
+// Alimentos de una comida o cena, cada uno con su grupo; «Algo más» cuenta como uno más
+const mnFoods=(k,id)=>{const m=mnM(k,id);return mnLines(mnX(id),m).concat(m.x?[[m.x,'','x']]:[])};
+const mnNt=(k,id)=>mnGet('nt|'+k+'|'+id)||'',mnNote=t=>t?`<span class="mnn">${esc(t)}</span>`:'';
+const mnLeft=()=>Object.keys(S.menu).filter(k=>k.startsWith('sb|')&&mnGet(k)).sort().map(k=>[k,mnGet(k)]);
+const mnDay=(k,o)=>mnDate(k).toLocaleDateString('es-ES',o);
+function mnCell(k,id){const L=mnFoods(k,id),nt=mnNt(k,id),lab=mnX(id).n+' del '+mnDay(k,{weekday:'long'}),ed=`data-mn="ed" data-a="${k}|${id}"`,ch=mnM(k,id);
+ if(ch.mo==='cheat')return `<div class="mnc"><button type="button" class="mnb mnch" ${ed} aria-label="Cambiar ${lab}: Cheat Meal"><b>Cheat Meal</b>${ch.c?`<span>${esc(ch.c)}</span>`:''}</button>${nt?`<button type="button" class="mnb" ${ed}>${mnNote(nt)}</button>`:''}</div>`;
+ if(!L.length&&!nt)return `<button type="button" class="mne0" ${ed} aria-label="Elegir ${lab}">Elegir</button>`;
+ return `<div class="mnc">${L.map(([a,q,g])=>{const st=mnSt(k,id,g);return `<div class="mnf ${st}"><button type="button" class="mnb" ${ed} aria-label="Cambiar ${lab}: ${esc(a)} ${esc(q)}"><span class="mnl"><b>${esc(a)}</b> <i>${esc(q)}</i></span></button><button type="button" class="mns" data-mn="st" data-a="${k}|${id}|${g}" aria-label="${esc(a)}: ${MNS[st][1]}. Cambiar estado">${MNS[st][0]}</button></div>`}).join('')}${nt?`<button type="button" class="mnb" ${ed}>${mnNote(nt)}</button>`:''}</div>`}
+function menuV(){
+ if(!S.menu)S.menu={};const hoyK=key(new Date()),D=[0,1,2,3,4,5,6].map(i=>key(mnAdd(mnW,i))),f={day:'numeric',month:'short'},act=D.includes(hoyK);
+ const P=D.flatMap(k=>['com','cen'].flatMap(id=>mnFoods(k,id).map(a=>({k,id,a,st:mnSt(k,id,a[2])})))).filter(e=>e.st==='c'||e.st==='p');
+ const col=(st,t)=>{const A=P.filter(e=>e.st===st);return `<div class="mnp ${st}"><div class="mnh">${MNS[st][0]}${t}</div>${A.map(e=>{const a=e.a;return `<button type="button" data-mn="ok" data-a="${e.k}|${e.id}|${a[2]}" aria-label="${st==='c'?'Sacado':'Cocinado'}: ${esc(a[0])}"><u></u><span>${esc(a[0])} <i>${esc(a[1])}</i><small>${mnDay(e.k,{weekday:'short'})} · ${mnX(e.id).n.toLowerCase()}</small></span></button>`}).join('')||'<p class="meta">Nada pendiente</p>'}</div>`};
+ const N=D.flatMap(k=>['com','cen'].flatMap(id=>mnNt(k,id).split('\n').filter(t=>t.trim()).map(t=>`<div>${esc(t)} <small>${mnDay(k,{weekday:'short'})}</small></div>`))),LF=mnLeft();
+ app.innerHTML=`<div class="day mnday"><button class="nav" data-mn="wk" data-a="-7" aria-label="Semana anterior">‹</button><div><h2>Menú<br><small class="meta">${mnDay(D[0],f)} a ${mnDay(D[6],f)}</small></h2></div><button class="nav" data-mn="wk" data-a="7" aria-label="Semana siguiente">›</button></div>
+ <section class="card"><h3>Para preparar esta semana</h3><div class="mnps">${col('c','Sacar')}${col('p','Cocinar')}</div>${N.length?`<div class="mnns"><b>Notas</b>${N.join('')}</div>`:''}</section>
+ <section class="card"><h3>Sobras</h3>${LF.map(([k,t])=>`<div class="mnlf"><span>${esc(t)}</span><button type="button" class="chip" data-mn="lx" data-a="${esc(k)}" aria-label="Gastado: ${esc(t)}">Gastado</button></div>`).join('')}<div class="mnla"><textarea id="mnl" rows="2" aria-label="Qué te ha sobrado" placeholder="Una cosa por línea">${esc(mnL)}</textarea><button type="button" class="chip" data-mn="la">Añadir</button></div></section>
+ <div class="mnbar">${act?'':'<button type="button" class="chip" data-mn="now">Ir a esta semana</button>'}<button type="button" class="chip" data-mn="cp">Copiar semana anterior</button></div>
+ <section class="card mnt"><div class="mnr mnth"><span></span><span>Comida</span><span>Cena</span></div>${D.map(k=>{const op=mnO===k,d=mnDate(k);return `<div class="mnr"><button type="button" class="mnd ${k===hoyK?'on':''}" data-mn="op" data-a="${k}" aria-expanded="${op}" aria-label="${mnDay(k,{weekday:'long',day:'numeric'})}: ver el resto de comidas"><small>${'DLMXJVS'[d.getDay()]}</small>${d.getDate()}<em aria-hidden="true">${op?'▴':'▾'}</em></button>${mnCell(k,'com')}${mnCell(k,'cen')}</div>${op?`<div class="mnx">${MNW[d.getDay()].map(e=>{const m=mnM(k,e.id);return `<button type="button" class="mnb" data-mn="ed" data-a="${k}|${e.id}"><b>${esc(e.n)}</b>${MNP}<span class="mnl">${mnLines(mnX(e.id),m).map(([a,q])=>esc(a)+(q?` <i>${esc(q)}</i>`:'')).concat(m.x?[esc(m.x)]:[]).join(' · ')||'Sin elegir'}</span>${mnNote(mnNt(k,e.id))}</button>`}).join('')}<label class="f" for="mnaj">Ajustes del día</label><textarea id="mnaj" rows="2" data-aj="${k}" placeholder="Una cosa por línea">${esc(mnGet('aj|'+k)||'')}</textarea></div>`:''}`}).join('')}</section>
+ <div class="mnleg"><span class="c">${MNS.c[0]}Pendiente de sacar</span><span class="p">${MNS.p[0]}Pendiente de cocinar</span><span class="k">${MNS.k[0]}Listo para comer</span></div>`}
+// Editor de una comida del menú: los mismos desplegables que en Hoy, con las cantidades del plan solo para verlas
+const msh=$('#msh');
+function mnOpen(k,id){const m=JSON.parse(JSON.stringify(mnM(k,id)));mnE={k,id,m:{mo:m.mo||'yo',o:m.o==null?null:m.o,s:m.s||{},x:m.x||'',c:m.c||''},nt:mnNt(k,id),all:false,pv:m.mo==='marta'?'marta':'yo'};mnEd();document.documentElement.classList.add('noscr');if(!msh.open)msh.showModal();msh.scrollTop=0}
+function mnEd(foc){const {k,id,m,pv}=mnE,x=mnX(id),cc=mnCC(id),y=msh.scrollTop,wd=mnDay(k,{weekday:'long'});
+ const ma=m.mo==='marta',mar=[...new Set(x.o.map(o=>o.c))].map(c=>`<h4>${esc(c)}</h4>`+x.o.map((o,i)=>o.c!==c?'':`<button type="button" class="opt ${ma&&m.o===i?'on':''}" data-mn="mo" data-a="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>`).join('')).join('');
+ const sel=Object.keys(x.g).sort((a,b)=>(a==='fru')-(b==='fru')).map(g=>{const i=ma&&g!=='fru'?null:m.s[g],fr=g==='fru';
+  return `${cc&&g==='pro'?'<div class="ckrow">':''}<label class="f" for="ms-${g}">${GN[g]}</label>${cc&&g==='pro'?`<div class="seg"><button type="button" class="${m.s.ck?'':'on'}" data-mn="ck" data-a="0">En crudo</button><button type="button" class="${m.s.ck?'on':''}" data-mn="ck" data-a="1">Cocinado</button></div></div>`:''}<select id="ms-${g}" data-mg="${g}">${fr?`<option value="no" ${i==null?'selected':''}>Sin fruta</option><option value="" ${i===''?'selected':''}>Fruta a elegir</option>`:`<option value="">Sin ${GN[g].toLowerCase()}</option>`}${optG(g,srt(g,x.g[g]).filter(([f,j])=>!f.h||j===i).map(([f,j])=>[f[0],`<option value="${j}" ${i===j?'selected':''}>${esc(f[0])} · ${esc(mnQ(x,ma?{}:m.s,g,j))}</option>`]))}</select>`}).join('');
+ const LF=mnLeft(),ch=cc&&m.mo==='cheat';
+ msh.innerHTML=`<div class="mshd"><div><h3 id="msht">${esc(mnN(k,id))}</h3><span class="meta">${mnDay(k,{weekday:'long',day:'numeric',month:'long'})}</span></div><button type="button" class="chip" data-mn="no">Cerrar</button></div>
+ ${!cc&&x.o.length?`<div class="seg"><button type="button" class="${pv==='marta'?'on':''}" data-mn="pv" data-a="marta">Opciones de Marta</button><button type="button" class="${pv==='yo'?'on':''}" data-mn="pv" data-a="yo">Me la monto yo</button></div>`:''}
+ ${cc?`<button type="button" class="mnchb ${ch?'on':''}" data-mn="ch" aria-pressed="${ch}">Cheat Meal${ch?' ✓':''}</button>`:''}
+ ${ch?`<label class="f" for="msc">Comentario</label><textarea id="msc" rows="4" placeholder="Ej.: pizza con amigos">${esc(m.c)}</textarea>`:''}${ch&&!mnE.nt?'':`${ch?'':`${pv==='marta'?mar:sel}
+ <label class="f" for="msx">Algo más</label><input id="msx" value="${esc(m.x)}" placeholder="Verduras, sirope, café…" autocomplete="off">`}
+ <label class="f" for="msn">Nota</label><textarea id="msn" rows="3" placeholder="Sobras, avisos… Una cosa por línea">${esc(mnE.nt)}</textarea>${LF.length?`<div class="row mnus">${LF.map(([z,t])=>`<button type="button" class="chip" data-mn="us" data-a="${esc(z)}">Usar ${esc(t.charAt(0).toLowerCase()+t.slice(1))}</button>`).join('')}</div>`:''}`}
+ ${cc?'':`<div class="seg mnsc"><button type="button" class="${mnE.all?'':'on'}" data-mn="al" data-a="0">Solo este día</button><button type="button" class="${mnE.all?'on':''}" data-mn="al" data-a="1">Todos los ${/o$/.test(wd)?wd+'s':wd}</button></div>`}
+ <div class="row mnft"><button type="button" class="chip" data-mn="rs">${cc?'Vaciar':'Predefinido'}</button><button type="button" class="primary" data-mn="sv">Guardar</button></div>`;
+ wrapSels(msh);msh.scrollTop=y;if(foc){const n=document.getElementById(foc);if(n)refocus(n)}}
+const mnShut=()=>{msh.close();mnE=null;document.documentElement.classList.remove('noscr')};msh.addEventListener('close',()=>{if(msh.open)return;mnE=null;shUnlock()});
+// Lo indicado en el menú para la comida o la cena pasa a ese día de Hoy
+function mnToDay(k,id,m,old){let d=S.days[k];const ch=m.mo==='cheat',has=Object.keys(m.s).some(g=>g!=='ck'&&m.s[g]!==''&&m.s[g]!=null);if(!d){if(!has&&!m.x&&!ch)return;d=S.days[k]={t:defTipo(mnDate(k)),w:0,m:{}}}
+ const z=ms(d,id,1);z.o=null;z.mo=ch?'cheat':has?'yo':'';if(ch)z.c=m.c;else delete z.c;z.s=has?JSON.parse(JSON.stringify(m.s)):{};if(!z.nt||z.nt===(old&&old.x||''))z.nt=m.x}
+function mnSave(){const {k,id,m,nt,all}=mnE,wd=mnDate(k).getDay(),ch=mnCC(id)&&m.mo==='cheat',v=ch?{mo:'cheat',o:null,s:{},x:'',c:m.c.trim()}:{mo:m.mo,o:m.o,s:m.s,x:m.x.trim()};
+ if(mnCC(id)){const old=mnGet('cc|'+k+'|'+id),em=!ch&&!mnLines(mnX(id),v).length&&!v.x;
+  if(old||!em){if(JSON.stringify(old)!==JSON.stringify(v)&&!(em&&!old)){mnPut('cc|'+k+'|'+id,em?null:v);mnToDay(k,id,v,old)}// Si se cambia un alimento, el nuevo empieza sin estado
+   ['hc','pro','gra','x'].forEach(g=>{const w=z=>String((z?g==='x'?z.x:z.s[g]:'')??''),s='st|'+k+'|'+id+'|'+g;if(w(old)!==w(v)&&mnGet(s))mnPut(s,null)})}}
+ else if(all){mnPut('def|'+wd+'|'+id,v);mnPut('ov|'+k+'|'+id,null)}
+ else if(JSON.stringify(v)!==JSON.stringify(mnOther(k,id)))mnPut('ov|'+k+'|'+id,v);
+ if(nt.trim()!==mnNt(k,id))mnPut('nt|'+k+'|'+id,nt.trim());
+ save();mnShut();dDraw();toast('Guardado ✓')}
+function mnCopy(){const hoyK=key(new Date());let n=0;for(let i=0;i<7;i++){const a=key(mnAdd(mnW,i-7)),b=key(mnAdd(mnW,i));if(b<hoyK)continue;
+  ['com','cen'].forEach(id=>{const v=mnGet('cc|'+a+'|'+id);if(!v||mnGet('cc|'+b+'|'+id))return;const c=JSON.parse(JSON.stringify(v));mnPut('cc|'+b+'|'+id,c);mnToDay(b,id,c,null);n++})}
+ if(n){save();dDraw()}toast(n?n+(n===1?' comida copiada':' comidas copiadas'):'No hay comidas que copiar en huecos libres')}
+function mnClick(e){const b=e.target.closest('[data-mn]');if(!b)return;const a=b.dataset.a||'',[k,id,g]=a.split('|');
+ switch(b.dataset.mn){
+ case 'wk':mnW=mnAdd(mnW,+a);mnO=null;draw();break;
+ case 'now':mnW=mnMon(new Date());mnO=key(new Date());draw();break;
+ case 'op':mnO=mnO===a?null:a;dDraw();break;
+ case 'ed':mnOpen(k,id);break;
+ case 'st':if(S.days[k]&&S.days[k].m&&(S.days[k].m[id]||{}).ok)return toast('Ya la has marcado como hecha en Hoy');mnPut('st|'+k+'|'+id+'|'+g,MNS[mnSt(k,id,g)][2]);save();dDraw();{const s=mnSt(k,id,g);toast(s==='n'?'Sin marcar':MNS[s][1].replace(/^./,c=>c.toUpperCase()))}break;
+ case 'ok':mnPut('st|'+k+'|'+id+'|'+g,MNS[mnSt(k,id,g)][2]);save();dDraw();break;
+ case 'la':{const L=mnL.split('\n').map(t=>t.trim()).filter(Boolean);if(!L.length)return toast('Escribe qué te ha sobrado');L.forEach((t,i)=>mnPut('sb|'+Date.now()+'-'+pad(i),t));mnL='';save();dDraw();break}
+ case 'lx':mnPut(a,null);save();dDraw();toast('Quitado de Sobras');break;
+ case 'cp':mnCopy();break;
+ case 'no':mnShut();break;case 'sv':mnSave();break;
+ case 'ch':mnE.m.mo=mnE.m.mo==='cheat'?'yo':'cheat';mnEd();if(mnE.m.mo==='cheat')$('#msc').focus();break;
+ case 'pv':mnE.pv=a;mnEd();break;case 'al':mnE.all=a==='1';mnEd();break;
+ case 'ck':mnE.m.s.ck=a==='1';mnEd();break;
+ case 'mo':mnE.m.mo='marta';mnE.m.o=+a;mnE.m.s={fru:mnE.m.s.fru==null?'':mnE.m.s.fru};mnE.m.x='';mnEd();break;
+ case 'us':{const t=mnGet(a)||'';mnE.nt=(mnE.nt.trim()?mnE.nt.trim()+'\n':'')+'Usar sobras: '+t.charAt(0).toLowerCase()+t.slice(1);mnEd();break}
+ case 'rs':{const c=mnCC(mnE.id);mnE.m=c?{mo:'yo',o:null,s:{},x:'',c:''}:JSON.parse(JSON.stringify(mnBase(mnE.k,mnE.id).m));mnE.pv='yo';if(c)mnE.nt='';mnEd()}}}
+app.addEventListener('click',mnClick);msh.addEventListener('click',mnClick);
+msh.addEventListener('change',e=>{const g=e.target.dataset.mg;if(!g)return;const m=mnE.m,v=e.target.value;if(m.mo==='marta'&&g!=='fru'){m.mo='yo';m.o=null;m.s={fru:m.s.fru}}if(v==='no')delete m.s[g];else m.s[g]=v===''?'':+v;mnEd(e.target.id)});
+msh.addEventListener('input',e=>{const t=e.target;if(t.id==='msx')mnE.m.x=t.value;else if(t.id==='msc')mnE.m.c=t.value;else if(t.id==='msn')mnE.nt=t.value});
+app.addEventListener('input',e=>{const t=e.target;if(t.id==='mnl')mnL=t.value;else if(t.dataset.aj){mnPut('aj|'+t.dataset.aj,t.value);save()}});
+const V={hoy,menu:menuV,plan:planV,equivalencias,despensa,editar,datos};
 app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&(!q||/^(ed|pk)-/.test(d.dataset.f)))eqO[d.dataset.f]=d.open},true);
 function route(){let h=(location.hash||'#hoy').slice(1);if(h==='marta'||h==='alimentos'){pt=h;h='plan';history.replaceState(null,'',location.pathname+location.search+'#plan')}const v=V[h]?h:'hoy';document.documentElement.dataset.pag=v;document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+v));document.querySelectorAll('.motto').forEach(m=>m.classList.toggle('off',v!=='hoy'));V[v]()}
 const luz=()=>{const h=new Date().getHours();document.documentElement.dataset.luz=h>=7&&h<15?'manana':h>=15&&h<20?'tarde':'noche'};
@@ -858,7 +986,7 @@ function draw(){luz();route();wrapSels()}
 // Devuelve el foco tras redibujar; en el móvil no a los desplegables, porque enfocarlos los vuelve a abrir
 function refocus(n){if(n.tagName==='SELECT'&&matchMedia('(pointer:coarse)').matches)return;n.focus({preventScroll:true})}
 // Cada desplegable lleva encima una caja que muestra la opción elegida entera
-function wrapSels(){app.querySelectorAll('select').forEach(s=>{if(s.parentNode.classList.contains('selw'))return;
+function wrapSels(root=app){root.querySelectorAll('select').forEach(s=>{if(s.parentNode.classList.contains('selw'))return;
  const w=document.createElement('div'),v=document.createElement('div');w.className='selw';v.className='selv';v.setAttribute('aria-hidden','true');
  if(s.style.marginBottom){w.style.marginBottom=s.style.marginBottom;s.style.marginBottom=''}
  s.before(w);w.append(v,s);const upd=()=>{const o=s.options[s.selectedIndex];v.textContent=o?o.text:''};upd();s.addEventListener('change',upd);
@@ -872,7 +1000,7 @@ function openSheet(s){shSel=s;$('#sht').textContent=selName(s);
  $('#shl').innerHTML=[...s.children].map(c=>c.tagName==='OPTGROUP'?`<div role="group" aria-label="${esc(c.label)}"><h4>${esc(c.label)}</h4>${[...c.children].map(op).join('')}</div>`:op(c)).join('');
  document.documentElement.classList.add('noscr');sheet.showModal();$('#shl').scrollTop=0;
  const on=$('#shl [aria-selected=true]');if(on&&on.dataset.shv!=='')on.scrollIntoView({block:'center'})}
-const shUnlock=()=>{if(!sheet.open)document.documentElement.classList.remove('noscr')},shut=()=>{sheet.close();shUnlock()};sheet.addEventListener('close',shUnlock);
+const shUnlock=()=>{if(!sheet.open&&!msh.open)document.documentElement.classList.remove('noscr')},shut=()=>{sheet.close();shUnlock()};sheet.addEventListener('close',shUnlock);
 sheet.addEventListener('click',e=>{const b=e.target.closest('[data-shv]');
  if(b){let s=shSel;const v=b.dataset.shv;if(s&&!s.isConnected)s=document.getElementById(s.id);shut();if(s&&s.value!==v){s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}return}
  if(e.target===sheet||e.target.closest('[data-shx]'))shut()});
@@ -915,7 +1043,7 @@ app.addEventListener('click',async e=>{
  else if(k.pick){applyOpt(k.pick,+k.i);pkShut();open=null;mx[k.pick]=true;save();draw();const n=document.getElementById('fr-'+k.pick);if(n){n.closest('.selw').scrollIntoView({block:'center'});refocus(n)}}
  else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
- else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{}),desp:Object.assign(S.desp||{},o.desp||{}),loc:o.loc||S.loc};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
+ else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{}),desp:Object.assign(S.desp||{},o.desp||{}),menu:Object.assign(S.menu||{},o.menu||{}),loc:o.loc||S.loc};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
 function applyOpt(id,i){const x=meal(id),m=ms(day(1),id,1),o=x.o[i];
  if(o.s){m.mo='yo';m.o=null;m.s={};for(const g in o.s){const j=x.g[g].findIndex(f=>f[0].startsWith(o.s[g]));if(j>=0)m.s[g]=j}}
  else{m.mo='marta';m.o=i}}
@@ -945,11 +1073,11 @@ app.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ek&&lo
 addEventListener('hashchange',()=>{if(/^#sync=/.test(location.hash)){const l=location.hash;history.replaceState(null,'',location.pathname+location.search+'#hoy');Sync.connect(l)}scrollTo(0,0);draw()});
 // Enlaces internos (#hoy, #datos…): se resuelven aquí para que funcionen también dentro de Google Apps Script
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;else{scrollTo(0,0);draw()}});
-if(!S.ed)S.ed={};if(!S.sup)S.sup={};if(!S.desp)S.desp={};applyEd();resig();
+if(!S.ed)S.ed={};if(!S.sup)S.sup={};if(!S.desp)S.desp={};if(!S.menu)S.menu={};applyEd();resig();
 if(/^#sync=/.test(location.hash)){const ok=Sync.fromLink(location.hash);history.replaceState(null,'',location.pathname+location.search+'#hoy');toast(ok?'Dispositivo conectado a Google Drive ✓':'Enlace no válido')}
 // Al abrir la app, o al volver a ella tras más de 5 minutos fuera, se empieza siempre en Hoy
 if(location.hash!=='#hoy')try{history.replaceState(null,'',location.pathname+location.search+'#hoy')}catch(e){}
-let hidAt=0;addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>3e5){cur=new Date();open=null;if(location.hash!=='#hoy')location.hash='#hoy';else{scrollTo(0,0);draw()}}hidAt=0});
+let hidAt=0;addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>3e5){cur=new Date();open=null;mnW=mnMon(cur);mnO=key(cur);if(location.hash!=='#hoy')location.hash='#hoy';else{scrollTo(0,0);draw()}}hidAt=0});
 draw();Sync.show();Sync.run();
 }
 </script></body></html>
