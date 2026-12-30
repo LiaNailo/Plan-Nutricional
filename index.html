@@ -671,8 +671,11 @@ function datos(){
  <section class="card"><h3>Copia de seguridad</h3><p class="meta">Tus días se guardan en ${Sync.on?'Google Drive y en este dispositivo':'este dispositivo'}. Copia el texto y guárdalo en Notas; para pasarlo al otro dispositivo, pégalo abajo y restaura.</p><button class="primary" data-copy="1">Copiar copia</button><textarea id="bk" rows="3" placeholder="Pega aquí tu copia"></textarea><button class="chip" data-restore="1" style="margin-top:8px">Restaurar</button></section>`}
 // Suplementos: lista original de DÍA ENTRENO; S.sup[id] la sustituye cuando la editas
 const SUPS=[['des','Desayuno'],['mm','Media mañana'],['com','Comida'],['snk','Merienda / snack'],['cen','Cena'],['pre','Pre-entreno']];
-const SUP0={pre:['WildRipper · 1 cápsula, 45 min antes de entrenar']};M.forEach(x=>SUP0[x.id]=x.sup);
-const supl=id=>(S.sup[id]||SUP0[id]||[]).filter(s=>s.trim());
+const SUP0={pre:['WildRipper · 1 cápsula, 45 min antes de entrenar','PreWorkout']};M.forEach(x=>SUP0[x.id]=x.sup);
+// El PreWorkout se añadió después: si ya tenías tu propia lista de pre-entreno, se suma tras el WildRipper hasta que la edites (S.opt.pw), para poder quitarlo
+const supL=id=>{const a=S.sup[id]||SUP0[id]||[];if(id!=='pre'||!S.sup.pre||S.opt.pw||a.some(s=>/pre.?work/i.test(s)))return a;const i=a.findIndex(s=>/wild.?ripper/i.test(s)),b=a.slice();b.splice(i<0?b.length:i+1,0,'PreWorkout');return b};
+const supSet=(id,a)=>{S.sup[id]=a;if(id==='pre')S.opt.pw=1};
+const supl=id=>supL(id).filter(s=>s.trim());
 // Cambios de cantidades: se guardan en S.ed encima de los valores originales
 const LISTS=[];
 M.forEach(x=>Object.keys(x.g).forEach(g=>{const arr=x.g[g];if(LISTS.some(l=>l[1]===arr))return;LISTS.push([g==='fru'?'fr':x.g===CC?'cc:'+g:x.id+':'+g,arr])}));
@@ -710,7 +713,7 @@ function lst(k,arr){const n0=arr.n0==null?arr.length:arr.n0;
 function editar(){
  const secs=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta'],['sup','Suplementos']],n=Object.keys(S.ed).length+Object.keys(S.sup).length;
  let h=`<h2>Editar cantidades y alimentos</h2><p class="sub">Cuando Marta te cambie una cantidad, cámbiala aquí. Se aplica en toda la app: en sus opciones y en las comidas que ya tengas elegidas. También puedes quitar alimentos de la lista o añadir otros nuevos.</p><div class="msel">${secs.map(([id,t])=>`<button class="${ev===id?'on':''}" data-ev="${id}">${t}</button>`).join('')}</div>`;
- if(ev==='sup')h+=SUPS.map(([id,t])=>`<section class="card"><h3>${t}</h3>${(S.sup[id]||SUP0[id]||[]).map((s,i)=>`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input data-su="${id}" data-i="${i}" value="${esc(s)}" placeholder="Suplemento · cantidad" aria-label="Suplemento ${i+1} de ${t}"><button class="chip" data-sud="${id}" data-i="${i}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Sin suplementos</p>'}<div class="row" style="margin-top:8px"><button class="chip" data-sua="${id}">+ Añadir suplemento</button>${S.sup[id]?`<button class="link" data-sur="${id}">Volver al original</button>`:''}</div></section>`).join('');
+ if(ev==='sup')h+=SUPS.map(([id,t])=>`<section class="card"><h3>${t}</h3>${supL(id).map((s,i)=>`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input data-su="${id}" data-i="${i}" value="${esc(s)}" placeholder="Suplemento · cantidad" aria-label="Suplemento ${i+1} de ${t}"><button class="chip" data-sud="${id}" data-i="${i}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Sin suplementos</p>'}<div class="row" style="margin-top:8px"><button class="chip" data-sua="${id}">+ Añadir suplemento</button>${S.sup[id]?`<button class="link" data-sur="${id}">Volver al original</button>`:''}</div></section>`).join('');
  else if(ev==='fr')h+=`<section class="card"><h3>Fruta</h3>${lst('fr',FR)}</section>`;
  else if(ev==='cc')h+=`<section class="card"><h3>Comida y cena</h3>${['hc','pro','gra'].map(g=>{const f='ed-cc-'+g;return `<details class="fold sub" data-f="${f}" ${eqO[f]?'open':''}><summary><span class="grp">${GN[g]}</span></summary>${lst('cc:'+g,CC[g])}</details>`}).join('')}</section>`;
  else{const x=meal(ev),ch=x.o.filter(o=>o.i.some((t,j)=>t!==o.i0[j]));
@@ -784,7 +787,7 @@ function flSel(l,b,v,done,at){const A=dPots(l,b);if(A.length<2)return '';const c
  return `<div class="flv"><label for="${i}">Sabor de ${FLV[b]}</label><select id="${i}" ${at?`data-wf="${at}"`:`data-fl="${b}"`}>${c?'':'<option value="">Elige el sabor</option>'}${A.map(e=>`<option value="${esc(e.id)}" ${e.id===c?'selected':''}>${esc(e.p.f||'Sin sabor')}</option>`).join('')}</select></div>`}
 // Al marcar un suplemento con sabores, se apunta de qué bote sale
 function flMark(d,s,on){const b=dB(dDose(s).id);if(!on||!b)return;const c=flCur(locN(),b,d.fl&&d.fl[b],false);if(c)(d.fl=d.fl||{})[b]=c}
-const dDose=s=>{const [n,...z]=String(s).split(' · '),v=variants(z.join(', '))[0];return {id:dId(n),n:n.trim(),v:v?v.lo:1,u:v?(/^c/.test(v.u)?'cápsula':v.u.replace(/s$/,'')):'toma'}};
+const dDose=s=>{const [n,...z]=String(s).split(' · '),v=variants(z.join(', '))[0];if(!v&&DEXT.some(e=>e[1].test(dId(n))))return {id:dId(n),n:n.trim(),v:0,u:'g',nd:1};return {id:dId(n),n:n.trim(),v:v?v.lo:1,u:v?(/^c/.test(v.u)?'cápsula':v.u.replace(/s$/,'')):'toma'}};
 const dTx=(v,u)=>fmt(v,u)+' '+un(v,u);
 // Whey de una comida, según lo elegido: con cereales lleva una cantidad distinta que en batido
 function wheyQ(x,m){let t=0;items(x,m).forEach(([a,b])=>{if(!/whey/i.test(a))return;const vs=variants(b).filter(v=>v.u==='g');if(!vs.length)return;
@@ -800,7 +803,7 @@ const DEXT=[['PreWorkout',/pre.?(work|entren)/],['IntraWorkout',/intra/]];
 // Grupos de la despensa, por el nombre y, si no se reconoce, por si va en cápsulas
 const DGR=[['enc','Encapsulados'],['ent','Entreno'],['pol','Polvos y batidos']],dGr=(id,u)=>/pre.?(work|entren)|intra|wild.?ripper/.test(id)?'ent':/^c[aá]ps|^comprimid|^pastilla/.test(u)||/omega|ovapro|magnesio|vitamin/.test(id)?'enc':'pol';
 function dPlan(){const o={},hoyK=key(new Date());
- SUPS.forEach(([id])=>[...new Set(supl(id))].forEach(s=>{const c=dDose(s),v=c.v*(id==='pre'&&S.opt.dist?5/7:1);if(!o[c.id])o[c.id]={id:c.id,n:c.n,u:c.u,v:0};if(o[c.id].u===c.u)o[c.id].v+=v}));
+ SUPS.forEach(([id])=>[...new Set(supl(id))].forEach(s=>{const c=dDose(s),v=c.v*(id==='pre'&&S.opt.dist?5/7:1);if(!o[c.id])o[c.id]={id:c.id,n:c.n,u:c.u,v:0,nd:c.nd};if(o[c.id].u===c.u)o[c.id].v+=v}));
  const D=new Date();D.setDate(D.getDate()-14);const ks=Object.keys(S.days).filter(k=>k>=key(D)&&k<hoyK&&M.some(x=>((S.days[k].m||{})[x.id]||{}).ok)),av=ks.length?ks.reduce((a,k)=>a+wheyDay(S.days[k]),0)/ks.length:0;
  if(!o.whey)o.whey={id:'whey',n:'Whey protein',u:'g',v:av||25,ap:true};else if(o.whey.u==='g')o.whey.v+=av;
  // Productos de entreno que se pueden apuntar aunque no estén en el plan (sin gasto diario)
@@ -811,7 +814,7 @@ function dList(l){const P=dPlan(),E=Object.keys(S.desp).filter(k=>!S.desp[k].x&&
  Object.keys(FLV).forEach(b=>{const A=dPots(l,b);if(!A.length)return;if(A.length===1)return E.push(Object.assign({b},A[0]));
   const u=A[0].p.u,G=A.map(e=>Object.assign({left:Math.max(0,dReal(l,e.id,e.p))},e)),T=G.filter(e=>e.p.u===u);E.push({id:b,b,G,p:{n:A[0].p.n,u,s:T.reduce((a,e)=>a+e.p.s,0)},sum:T.reduce((a,e)=>a+e.left,0)})});
  return E.map(({id,p,b,G,sum})=>{const c=P[b||id],left=G?sum:Math.max(0,dReal(l,id,p)),rate=c&&c.u===p.u?c.v:0;
- return {id,p,b,G,left,rate,ap:!!(c&&c.ap),days:left<=0?0:rate?Math.floor(left/rate+1e-9):Infinity}}).sort((a,b)=>a.days-b.days||a.p.n.localeCompare(b.p.n,'es'))}
+ return {id,p,b,G,left,rate,ap:!!(c&&c.ap),nd:!!(c&&c.nd),days:left<=0?0:rate?Math.floor(left/rate+1e-9):Infinity}}).sort((a,b)=>a.days-b.days||a.p.n.localeCompare(b.p.n,'es'))}
 const dDays=e=>e.left<=0?'Se acabó':e.days<1?'Menos de 1 día':e.days===1?'1 día':e.days+' días';
 function lowCard(){if(key(cur)!==key(new Date()))return '';const L=dList(locN()).filter(e=>e.days<7);
  return L.length?`<a class="card lowc" href="#despensa"><b>Queda poco en ${LOC[locN()]}:</b> ${L.map(e=>esc(dNm(e.p))+' ('+dDays(e).toLowerCase()+')').join(' · ')}</a>`:''}
@@ -825,7 +828,7 @@ function despensa(){
  <p class="sub">${here?`Estás en ${LOC[l]}: lo que marques en Hoy se descuenta de aquí (los suplementos, y la whey de las comidas hechas).`:`Ahora estás en ${LOC[locN()]}, así que de aquí no se descuenta nada.`}</p>${here?'':`<button class="chip" data-loc="${l}" style="margin-bottom:12px">Ahora estoy en ${LOC[l]}</button>`}
   ${L.length?'':'<p class="sub">Todavía no hay nada aquí. Pulsa Añadir en lo que tengas y di cuánto trae el envase y cuánto te queda.</p>'}
   ${DGR.map(([gr,gt])=>{const LG=L.filter(e=>dGr(e.id,e.p.u)===gr),NG=N.filter(c=>dGr(c.id,c.u)===gr);return !LG.length&&!NG.length?'':`<h3 class="dgt">${gt}</h3>`+LG.map(e=>{const p=e.p;return `<section class="card dp ${e.days<7?'low':''}"><div class="sh"><h3>${esc(dNm(p))}</h3><b class="mid">${e.days===Infinity?'':dDays(e)}</b></div><div class="bar"><i style="width:${Math.min(100,e.left/p.s*100)}%"></i></div>
-  <div class="meta">Quedan ${dTx(e.left,p.u)}${e.G?' en total':''} · ${e.rate?(e.ap?'unos ':'')+dTx(e.rate,p.u)+' al día':'ahora no está en tu plan'}</div>${e.G?e.G.map(g=>`<div class="dpf"><div class="sh"><b>${esc(g.p.f||'Sin sabor')}</b><span class="meta">${g.left<=0?'Se acabó':dTx(g.left,g.p.u)}</span></div><div class="bar"><i style="width:${Math.min(100,g.left/g.p.s*100)}%"></i></div>${dBtn(g.id,g.p,'')}</div>`).join('')+(nuevo(e)||`<div class="dpf"><button class="chip" data-dadd="${e.b}:+">+ Añadir sabor</button></div>`):dBtn(e.id,p,e.b&&!nuevo(e)?`<button class="chip" data-dadd="${e.b}:+">+ Sabor</button>`:'')+nuevo(e)}</section>`}).join('')+(NG.length?`<section class="card"><p class="meta">Sin añadir</p>${NG.map(c=>dEd===c.id?`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(c.n)}</b>${dForm(c.id,c.n,c.u,false)}</div>`:`<div class="dpn"><span>${esc(c.n)}</span><button class="chip" data-dadd="${esc(c.id)}" aria-label="Añadir ${esc(c.n)}">Añadir</button></div>`).join('')}</section>`:'')}).join('')}`}
+  <div class="meta">Quedan ${dTx(e.left,p.u)}${e.G?' en total':''} · ${e.rate?(e.ap?'unos ':'')+dTx(e.rate,p.u)+' al día':e.nd?'pon cuánto tomas en Editar → Suplementos para que se descuente':'ahora no está en tu plan'}</div>${e.G?e.G.map(g=>`<div class="dpf"><div class="sh"><b>${esc(g.p.f||'Sin sabor')}</b><span class="meta">${g.left<=0?'Se acabó':dTx(g.left,g.p.u)}</span></div><div class="bar"><i style="width:${Math.min(100,g.left/g.p.s*100)}%"></i></div>${dBtn(g.id,g.p,'')}</div>`).join('')+(nuevo(e)||`<div class="dpf"><button class="chip" data-dadd="${e.b}:+">+ Añadir sabor</button></div>`):dBtn(e.id,p,e.b&&!nuevo(e)?`<button class="chip" data-dadd="${e.b}:+">+ Sabor</button>`:'')+nuevo(e)}</section>`}).join('')+(NG.length?`<section class="card"><p class="meta">Sin añadir</p>${NG.map(c=>dEd===c.id?`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(c.n)}</b>${dForm(c.id,c.n,c.u,false)}</div>`:`<div class="dpn"><span>${esc(c.n)}</span><button class="chip" data-dadd="${esc(c.id)}" aria-label="Añadir ${esc(c.n)}">Añadir</button></div>`).join('')}</section>`:'')}).join('')}`}
 const dNum=(s,u)=>{const v=num(String(s).replace(/\.(?=\d{3}(\D|$))/g,''));return u==='g'&&/\d\s*k/i.test(s)?v*1000:v};
 const dDraw=()=>{const y=scrollY;draw();scrollTo(0,y)};
 function dAct(k){const l=dL();
@@ -890,8 +893,8 @@ app.addEventListener('click',async e=>{
  else if(k.cg){cg=k.cg;cf='';draw()}
  else if(k.ck){ck=k.ck==='1';calcR()}
  else if(k.ckm){const m=ms(day(1),k.ckm,1);m.s.ck=k.v==='1';save();draw()}
- else if(k.sua){const a=(S.sup[k.sua]||SUP0[k.sua]||[]).slice();a.push('');S.sup[k.sua]=a;save();draw();const ins=document.querySelectorAll(`[data-su="${k.sua}"]`);if(ins.length)ins[ins.length-1].focus()}
- else if(k.sud){const a=(S.sup[k.sud]||SUP0[k.sud]||[]).slice();a.splice(+k.i,1);S.sup[k.sud]=a;save();draw();toast('Suplemento quitado')}
+ else if(k.sua){const a=supL(k.sua).slice();a.push('');supSet(k.sua,a);save();draw();const ins=document.querySelectorAll(`[data-su="${k.sua}"]`);if(ins.length)ins[ins.length-1].focus()}
+ else if(k.sud){const a=supL(k.sud).slice();a.splice(+k.i,1);supSet(k.sud,a);save();draw();toast('Suplemento quitado')}
  else if(k.sur){delete S.sup[k.sur];save();draw();toast('Suplementos restablecidos')}
  else if(k.er){delete S.ed[k.er];applyEd();save();draw();toast('Cantidad restablecida')}
  else if(k.erall){if(!rall){rall=true;draw()}else{S.ed={};S.sup={};rall=false;applyEd();save();draw();toast('Plan original restablecido')}}
@@ -936,7 +939,7 @@ app.addEventListener('input',e=>{const t=e.target;
  else if(t.id==='dpq')dF.q=t.value;
  else if(t.id==='cq'){cq=t.value.trim();calcR()}
  else if(t.id==='cf'){cf=t.value;calcR()}
- else if(t.dataset.su){const id=t.dataset.su,a=(S.sup[id]||SUP0[id]||[]).slice();a[+t.dataset.i]=t.value;S.sup[id]=a;rall=false;save()}
+ else if(t.dataset.su){const id=t.dataset.su,a=supL(id).slice();a[+t.dataset.i]=t.value;supSet(id,a);rall=false;save()}
  else if(t.dataset.ek){const k=t.dataset.ek,v=t.value.trim();if(!v||v===t.dataset.orig)delete S.ed[k];else S.ed[k]=v;rall=false;applyEd();save()}});
 app.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ek&&location.hash==='#editar'){const y=scrollY,o=[...document.querySelectorAll('details.opt')].map(d=>d.open);setTimeout(()=>{if(document.activeElement&&document.activeElement.dataset.ek)return;editar();document.querySelectorAll('details.opt').forEach((d,i)=>d.open=o[i]);scrollTo(0,y)},0)}});
 addEventListener('hashchange',()=>{if(/^#sync=/.test(location.hash)){const l=location.hash;history.replaceState(null,'',location.pathname+location.search+'#hoy');Sync.connect(l)}scrollTo(0,0);draw()});
