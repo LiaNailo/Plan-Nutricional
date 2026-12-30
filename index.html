@@ -181,6 +181,7 @@ table{font-size:var(--t3)}td{padding:8px 0;line-height:24px}td:last-child{paddin
 .msel button:nth-child(3n+1):last-child{grid-column:1/-1}
 .chip,.link{white-space:nowrap;flex:none}.row>input{flex:1;min-width:0}
 .flv{display:flex;align-items:center;gap:12px;margin:12px 0}.flv label{flex:none;font-size:var(--t2);color:var(--mut)}.flv .selw{flex:1;min-width:0}.flv select{flex:1;min-width:0;padding:8px 12px;min-height:44px}.su .flv{margin:16px 0 0}
+.dpe{margin:10px 0 2px;line-height:22px}.dpe b{color:#b5e6a2;font-weight:600}
 .dpf{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}.dpf .sh{align-items:center}.dpf .row{margin-top:12px}
 .dgt{font-size:var(--t4);line-height:28px;color:var(--acc2);margin:24px 0 12px}
 /* Pestaña Menú semanal */
@@ -794,9 +795,9 @@ function calcR(){
 const LOC={resi:'Resi',casa:'Casa'},locN=()=>S.loc&&S.loc.v==='casa'?'casa':'resi',dKey=(l,id)=>l==='casa'?'casa|'+id:id,lOf=v=>v==='casa'?'casa':'resi';
 let dl=null;const dL=()=>dl||locN();
 let dEd=null,dF={s:'',q:''};
-const dId=n=>{const s=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return /whey/.test(s)?'whey':/glow\s*up/.test(s)?'glow up':/pre.?work/.test(s)?'preworkout':s};
+const dId=n=>{const s=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return /whey/.test(s)?'whey':/glow\s*up/.test(s)?'glow up':/pre.?work/.test(s)?'preworkout':/^wild.?ripper$/.test(s)?'wildripper':s};
 // Productos con sabores: un bote por sabor, con id «whey:chocolate» (sin sabor, solo «whey»). El sabor tomado va en m.wf (whey de una comida) o en d.fl (suplementos)
-const FLV={whey:'la whey','glow up':'Glow Up',preworkout:'PreWorkout'},dB=id=>{const b=String(id).split(':')[0];return FLV[b]?b:''},dNm=p=>p.n+(p.f?' · '+p.f:'');
+const FLV={whey:'la whey','glow up':'Glow Up',preworkout:'PreWorkout',wildripper:'WildRipper'},FLT=b=>b==='wildripper'?'tipo':'sabor',FLU=b=>FLT(b).replace(/^./,c=>c.toUpperCase()),dB=id=>{const b=String(id).split(':')[0];return FLV[b]?b:''},dNm=p=>p.n+(p.f?' · '+p.f:'');
 const dPots=(l,b)=>Object.keys(S.desp).filter(k=>!S.desp[k].x&&k.startsWith('casa|')===(l==='casa')).map(k=>l==='casa'?k.slice(5):k).filter(id=>dB(id)===b).map(id=>({id,p:S.desp[dKey(l,id)]})).sort((a,c)=>(a.p.f||'').localeCompare(c.p.f||'','es'));
 // Sabor por defecto: el último que tomaste, si aún queda; si no, el primero que tenga
 function flDef(l,b){const A=dPots(l,b),V=A.filter(e=>dReal(l,e.id,e.p)>0),ok=id=>V.some(e=>e.id===id);
@@ -804,7 +805,7 @@ function flDef(l,b){const A=dPots(l,b),V=A.filter(e=>dReal(l,e.id,e.p)>0),ok=id=
  return (V[0]||A[0]||{id:''}).id}
 const flCur=(l,b,v,done)=>{const has=id=>dPots(l,b).some(e=>e.id===id);return v&&has(v)?v:done?(has(b)?b:''):flDef(l,b)};
 function flSel(l,b,v,done,at){const A=dPots(l,b);if(A.length<2)return '';const c=flCur(l,b,v,done),i='fl-'+(at||b).replace(/\W/g,'');
- return `<div class="flv"><label for="${i}">Sabor de ${FLV[b]}</label><select id="${i}" ${at?`data-wf="${at}"`:`data-fl="${b}"`}>${c?'':'<option value="">Elige el sabor</option>'}${A.map(e=>`<option value="${esc(e.id)}" ${e.id===c?'selected':''}>${esc(e.p.f||'Sin sabor')}</option>`).join('')}</select></div>`}
+ return `<div class="flv"><label for="${i}">${FLU(b)} de ${FLV[b]}</label><select id="${i}" ${at?`data-wf="${at}"`:`data-fl="${b}"`}>${c?'':'<option value="">Elige el ${FLT(b)}</option>'}${A.map(e=>`<option value="${esc(e.id)}" ${e.id===c?'selected':''}>${esc(e.p.f||'Sin '+FLT(b))}</option>`).join('')}</select></div>`}
 // Al marcar un suplemento con sabores, se apunta de qué bote sale
 function flMark(d,s,on){const b=dB(dDose(s).id);if(!on||!b)return;const c=flCur(locN(),b,d.fl&&d.fl[b],false);if(c)(d.fl=d.fl||{})[b]=c}
 const dDose=s=>{const [n,...z]=String(s).split(' · '),v=variants(z.join(', '))[0];if(!v&&DEXT.some(e=>e[1].test(dId(n))))return {id:dId(n),n:n.trim(),v:0,u:'g',nd:1};return {id:dId(n),n:n.trim(),v:v?v.lo:1,u:v?(/^c/.test(v.u)?'cápsula':v.u.replace(/s$/,'')):'toma'}};
@@ -838,38 +839,46 @@ function dList(l){const P=dPlan(),E=Object.keys(S.desp).filter(k=>!S.desp[k].x&&
 const dDays=e=>e.left<=0?'Se acabó':e.days<1?'Menos de 1 día':e.days===1?'1 día':e.days+' días';
 function lowCard(){if(key(cur)!==key(new Date()))return '';const L=dList(locN()).filter(e=>e.days<7);
  return L.length?`<a class="card lowc" href="#despensa"><b>Queda poco en ${LOC[locN()]}:</b> ${L.map(e=>esc(dNm(e.p))+' ('+dDays(e).toLowerCase()+')').join(' · ')}</a>`:''}
-const dForm=(id,n,u,ed)=>{const U=un(2,u);return `${dB(id)?`<label class="f" for="dpf">Sabor</label><input id="dpf" placeholder="Ej.: chocolate" value="${esc(dF.f||'')}" autocomplete="off">`:''}<label class="f" for="dps">¿Cuánto trae el envase? (${U})</label><input id="dps" inputmode="${u==='g'?'text':'decimal'}" placeholder="${u==='g'?'Ej.: 500 g o 1 kg':'Ej.: 60'}" value="${esc(dF.s)}" autocomplete="off">
- <label class="f" for="dpq">¿Cuánto te queda ahora? (${U})</label><input id="dpq" inputmode="${u==='g'?'text':'decimal'}" placeholder="${ed?'':'Vacío = sin empezar'}" value="${esc(dF.q)}" autocomplete="off">
+// Envases: n en total, c sin empezar y a lo que queda en el abierto. p.e dice si son botes o paquetes
+const dEn=p=>p.e==='paquete'||p.e==='bote'?p.e:p.u==='g'?'paquete':'bote',dPl=(n,w)=>n+' '+w+(n===1?'':'s');
+const dCnt=(left,s)=>{let c=s>0?Math.floor(left/s+1e-9):0,a=Math.max(0,Math.round((left-c*s)*10)/10);if(s>0&&a>=s){c++;a=0}return {n:c+(a>0?1:0),c,a}};
+const dEnv=(left,p)=>{const {n,c,a}=dCnt(left,p.s),w=dEn(p);return `<div class="dpe"><b>${dPl(n,w)}</b>${n?` · ${[c?c+' sin empezar':'',a?`1 abierto con ${dTx(a,p.u)}`:''].filter(Boolean).join(' y ')}`:''}</div>`};
+const dEnG=G=>{const L=G.map(g=>[dCnt(g.left,g.p.s).n,dEn(g.p)]),w=L.every(e=>e[1]===L[0][1])?L[0][1]:'envase';return `<div class="dpe"><b>${dPl(L.reduce((a,e)=>a+e[0],0),w)}</b> en total</div>`};
+const dForm=(id,n,u,ed)=>{const U=un(2,u),w=dF.e||dEn({u});return `${dB(id)?`<label class="f" for="dpf">${FLU(dB(id))}</label><input id="dpf" placeholder="${FLT(dB(id))==='tipo'?'Ej.: el nombre que pone en el bote':'Ej.: chocolate'}" value="${esc(dF.f||'')}" autocomplete="off">`:''}<label class="f" id="dpel">Viene en</label><div class="seg" role="group" aria-labelledby="dpel">${['bote','paquete'].map(z=>`<button type="button" class="${w===z?'on':''}" data-denv="${z}" aria-pressed="${w===z}">${z==='bote'?'Botes':'Paquetes'}</button>`).join('')}</div><label class="f" for="dps">¿Cuánto trae cada ${w}? (${U})</label><input id="dps" inputmode="${u==='g'?'text':'decimal'}" placeholder="${u==='g'?'Ej.: 500 g o 1 kg':'Ej.: 60'}" value="${esc(dF.s)}" autocomplete="off">
+ <label class="f" for="dpc">¿Cuántos ${w}s sin empezar tienes?</label><input id="dpc" inputmode="numeric" placeholder="Ej.: 2" value="${esc(dF.c||'')}" autocomplete="off">
+ <label class="f" for="dpq">¿Cuánto queda en el abierto? (${U})</label><input id="dpq" inputmode="${u==='g'?'text':'decimal'}" placeholder="Vacío = ninguno abierto" value="${esc(dF.q)}" autocomplete="off">
  <div class="row" style="margin-top:10px"><button class="chip on" data-dsave="${esc(id)}">Guardar</button><button class="chip" data-dcan="1">Cancelar</button>${ed?`<button class="link" data-ddel="${esc(id)}">Quitar</button><button class="link" data-dmov="${esc(id)}">Llevar a ${LOC[dL()==='casa'?'resi':'casa']}</button>`:''}</div>`};
-const dBtn=(id,p,x)=>dEd===id?dForm(id,p.n,p.u,true):`<div class="row"><button class="chip" data-dbuy="${esc(id)}">He comprado otro</button><button class="chip" data-dadd="${esc(id)}">Ajustar</button>${x}</div>`;
+const dBtn=(id,p,x)=>dEd===id?dForm(id,p.n,p.u,true):`<div class="row"><button class="chip" data-dbuy="${esc(id)}">+1 ${dEn(p)}</button><button class="chip" data-dadd="${esc(id)}">Ajustar</button>${x}</div>`;
 function despensa(){
- const l=dL(),here=l===locN(),L=dList(l),P=dPlan(),N=Object.values(P).filter(c=>dB(c.id)?!dPots(l,c.id).length:!dGet(l,c.id)).map(c=>dB(c.id)?Object.assign({},c,{id:c.id+':+'}):c),nuevo=e=>dEd===e.b+':+'?`<div class="dpf"><b>Otro sabor</b>${dForm(dEd,'',e.p.u,false)}</div>`:'';
+ const l=dL(),here=l===locN(),L=dList(l),P=dPlan(),N=Object.values(P).filter(c=>dB(c.id)?!dPots(l,c.id).length:!dGet(l,c.id)).map(c=>dB(c.id)?Object.assign({},c,{id:c.id+':+'}):c),nuevo=e=>dEd===e.b+':+'?`<div class="dpf"><b>Otro ${FLT(e.b)}</b>${dForm(dEd,'',e.p.u,false)}</div>`:'';
  app.innerHTML=`<h2>Despensa</h2><div class="seg">${Object.keys(LOC).map(z=>`<button class="${z===l?'on':''}" data-dl="${z}" aria-pressed="${z===l}">${LOC[z]}</button>`).join('')}</div>
  <p class="sub">${here?`Estás en ${LOC[l]}: lo que marques en Hoy se descuenta de aquí (los suplementos, y la whey de las comidas hechas).`:`Ahora estás en ${LOC[locN()]}, así que de aquí no se descuenta nada.`}</p>${here?'':`<button class="chip" data-loc="${l}" style="margin-bottom:12px">Ahora estoy en ${LOC[l]}</button>`}
-  ${L.length?'':'<p class="sub">Todavía no hay nada aquí. Pulsa Añadir en lo que tengas y di cuánto trae el envase y cuánto te queda.</p>'}
-  ${DGR.map(([gr,gt])=>{const LG=L.filter(e=>dGr(e.id,e.p.u)===gr),NG=N.filter(c=>dGr(c.id,c.u)===gr);return !LG.length&&!NG.length?'':`<h3 class="dgt">${gt}</h3>`+LG.map(e=>{const p=e.p;return `<section class="card dp ${e.days<7?'low':''}"><div class="sh"><h3>${esc(dNm(p))}</h3><b class="mid">${e.days===Infinity?'':dDays(e)}</b></div><div class="bar"><i style="width:${Math.min(100,e.left/p.s*100)}%"></i></div>
-  <div class="meta">Quedan ${dTx(e.left,p.u)}${e.G?' en total':''} · ${e.rate?(e.ap?'unos ':'')+dTx(e.rate,p.u)+' al día':e.nd?'pon cuánto tomas en Editar → Suplementos para que se descuente':'ahora no está en tu plan'}</div>${e.G?e.G.map(g=>`<div class="dpf"><div class="sh"><b>${esc(g.p.f||'Sin sabor')}</b><span class="meta">${g.left<=0?'Se acabó':dTx(g.left,g.p.u)}</span></div><div class="bar"><i style="width:${Math.min(100,g.left/g.p.s*100)}%"></i></div>${dBtn(g.id,g.p,'')}</div>`).join('')+(nuevo(e)||`<div class="dpf"><button class="chip" data-dadd="${e.b}:+">+ Añadir sabor</button></div>`):dBtn(e.id,p,e.b&&!nuevo(e)?`<button class="chip" data-dadd="${e.b}:+">+ Sabor</button>`:'')+nuevo(e)}</section>`}).join('')+(NG.length?`<section class="card"><p class="meta">Sin añadir</p>${NG.map(c=>dEd===c.id?`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(c.n)}</b>${dForm(c.id,c.n,c.u,false)}</div>`:`<div class="dpn"><span>${esc(c.n)}</span><button class="chip" data-dadd="${esc(c.id)}" aria-label="Añadir ${esc(c.n)}">Añadir</button></div>`).join('')}</section>`:'')}).join('')}`}
+  ${L.length?'':'<p class="sub">Todavía no hay nada aquí. Pulsa Añadir en lo que tengas y di cuánto trae cada bote o paquete y cuántos tienes.</p>'}
+  ${DGR.map(([gr,gt])=>{const LG=L.filter(e=>dGr(e.id,e.p.u)===gr),NG=N.filter(c=>dGr(c.id,c.u)===gr);return !LG.length&&!NG.length?'':`<h3 class="dgt">${gt}</h3>`+LG.map(e=>{const p=e.p;return `<section class="card dp ${e.days<7?'low':''}"><div class="sh"><h3>${esc(dNm(p))}</h3><b class="mid">${e.days===Infinity?'':dDays(e)}</b></div><div class="bar"><i style="width:${Math.min(100,e.left/p.s*100)}%"></i></div>${e.G?dEnG(e.G):dEnv(e.left,p)}
+  <div class="meta">Quedan ${dTx(e.left,p.u)}${e.G?' en total':''} · ${e.rate?(e.ap?'unos ':'')+dTx(e.rate,p.u)+' al día':e.nd?'pon cuánto tomas en Editar → Suplementos para que se descuente':'ahora no está en tu plan'}</div>${e.G?e.G.map(g=>`<div class="dpf"><div class="sh"><b>${esc(g.p.f||'Sin '+FLT(e.b))}</b><span class="meta">${g.left<=0?'Se acabó':dTx(g.left,g.p.u)}</span></div><div class="bar"><i style="width:${Math.min(100,g.left/g.p.s*100)}%"></i></div>${dEnv(g.left,g.p)}${dBtn(g.id,g.p,'')}</div>`).join('')+(nuevo(e)||`<div class="dpf"><button class="chip" data-dadd="${e.b}:+">+ Añadir ${FLT(e.b)}</button></div>`):dBtn(e.id,p,e.b&&!nuevo(e)?`<button class="chip" data-dadd="${e.b}:+">+ ${FLU(e.b)}</button>`:'')+nuevo(e)}</section>`}).join('')+(NG.length?`<section class="card"><p class="meta">Sin añadir</p>${NG.map(c=>dEd===c.id?`<div style="border-top:1px solid var(--line);padding:8px 0"><b>${esc(c.n)}</b>${dForm(c.id,c.n,c.u,false)}</div>`:`<div class="dpn"><span>${esc(c.n)}</span><button class="chip" data-dadd="${esc(c.id)}" aria-label="Añadir ${esc(c.n)}">Añadir</button></div>`).join('')}</section>`:'')}).join('')}`}
 const dNum=(s,u)=>{const v=num(String(s).replace(/\.(?=\d{3}(\D|$))/g,''));return u==='g'&&/\d\s*k/i.test(s)?v*1000:v};
 const dDraw=()=>{const y=scrollY;draw();scrollTo(0,y)};
 function dAct(k){const l=dL();
  if(k.dl){dl=k.dl;dEd=null;draw()}
  else if(k.loc){S.loc={v:k.loc,t:Date.now()};dl=null;dEd=null;save();if(location.hash==='#despensa')dDraw();else redrawSup();toast('Estás en '+LOC[k.loc])}
- else if(k.dadd){const p=dGet(l,k.dadd),n=p&&Math.max(0,dReal(l,k.dadd,p));dEd=k.dadd;dF=p?{s:String(p.s).replace('.',','),q:String(Math.round(n*10)/10).replace('.',','),f:p.f||''}:{s:'',q:'',f:''};dDraw();const i=!p&&$('#dpf')||$('#dps');if(i)i.focus({preventScroll:true})}
+ else if(k.dadd){const p=dGet(l,k.dadd),n=p&&dCnt(Math.max(0,dReal(l,k.dadd,p)),p.s),o=dB(k.dadd)&&dPots(l,dB(k.dadd))[0];dEd=k.dadd;dF=p?{s:String(p.s).replace('.',','),c:String(n.c),q:n.a?String(n.a).replace('.',','):'',f:p.f||'',e:dEn(p)}:{s:'',c:'',q:'',f:'',e:o?dEn(o.p):''};dDraw();const i=!p&&$('#dpf')||$('#dps');if(i)i.focus({preventScroll:true})}
+ else if(k.denv){dF.e=k.denv;dDraw()}
  else if(k.dcan){dEd=null;dDraw()}
- else if(k.dsave){const id=k.dsave,b=dB(id),old=dGet(l,id),c=old||dPlan()[b||id]||b&&(dPots(l,b)[0]||{}).p;if(!c)return;const s=dNum(dF.s,c.u),q=dF.q.trim()===''?s:dNum(dF.q,c.u);
-  if(!(s>0))return toast('Escribe cuánto trae el envase');if(!(q>=0))return toast('Escribe cuánto te queda');
+ else if(k.dsave){const id=k.dsave,b=dB(id),old=dGet(l,id),c=old||dPlan()[b||id]||b&&(dPots(l,b)[0]||{}).p;if(!c)return;const s=dNum(dF.s,c.u),w=dF.e||dEn(c),ce=(dF.c||'').trim(),a=dF.q.trim()===''?0:dNum(dF.q,c.u),q=(+ce||0)*s+a;
+  if(!(s>0))return toast('Escribe cuánto trae cada '+w);if(!ce&&!dF.q.trim())return toast('Escribe cuántos '+w+'s tienes');if(ce&&!/^\d{1,3}$/.test(ce))return toast('Escribe un número entero de '+w+'s');
+  if(!(a>=0))return toast('Escribe cuánto queda en el abierto');if(a>s)return toast('En el abierto no puede quedar más de lo que trae');
   if(b){let f=(dF.f||'').trim();f=f.charAt(0).toUpperCase()+f.slice(1);const nid=f?b+':'+f.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase():b;
-   if(!f&&dPots(l,b).some(e=>e.id!==id))return toast('Escribe el sabor');if(nid!==id&&dGet(l,nid))return toast('Ese sabor ya lo tienes: usa Ajustar');
+   if(!f&&dPots(l,b).some(e=>e.id!==id))return toast('Escribe el '+FLT(b));if(nid!==id&&dGet(l,nid))return toast('Ese '+FLT(b)+' ya lo tienes: usa Ajustar');
    // Si cambia el sabor de un bote, lo tomado hoy de él pasa al nombre nuevo
    if(old&&nid!==id){const h=key(new Date());for(const z in S.days)if(z>=h){const d=S.days[z];M.forEach(x=>{const m=d.m&&d.m[x.id];if(b==='whey'&&m&&m.wh&&lOf(m.whl)===l&&(m.wf||b)===id)m.wf=nid});if((d.fl&&d.fl[b]||b)===id)(d.fl=d.fl||{})[b]=nid}S.desp[dKey(l,id)]={x:1,t:Date.now()}}
-   dSet(l,nid,{n:c.n,u:c.u,f},s,q)}
-  else dSet(l,id,c,s,q);dEd=null;save();dDraw();toast('Guardado en '+LOC[l]+' ✓')}
- else if(k.dbuy){const p=dGet(l,k.dbuy);if(!p)return;p.q+=p.s+Math.max(0,-dReal(l,k.dbuy,p));p.t=Date.now();save();dDraw();toast('+'+dTx(p.s,p.u)+' de '+dNm(p))}
+   dSet(l,nid,{n:c.n,u:c.u,f,e:w},s,q)}
+  else dSet(l,id,{n:c.n,u:c.u,e:w},s,q);dEd=null;save();dDraw();toast('Guardado en '+LOC[l]+' ✓')}
+ else if(k.dbuy){const p=dGet(l,k.dbuy);if(!p)return;p.q+=p.s+Math.max(0,-dReal(l,k.dbuy,p));p.t=Date.now();save();dDraw();toast('+1 '+dEn(p)+' de '+dNm(p))}
  else if(k.ddel){S.desp[dKey(l,k.ddel)]={x:1,t:Date.now()};dEd=null;save();dDraw();toast('Quitado de '+LOC[l])}
  // Llevar: pasa todo lo que queda al otro sitio, sumándolo a lo que ya hubiera allí
  else if(k.dmov){const id=k.dmov,o=l==='casa'?'resi':'casa',p=dGet(l,id),z=dGet(o,id);if(!p)return;if(z&&z.u!==p.u)return toast('En '+LOC[o]+' está en otra unidad');
   dSet(o,id,p,z?z.s:p.s,Math.max(0,dReal(l,id,p))+(z?Math.max(0,dReal(o,id,z)):0));S.desp[dKey(l,id)]={x:1,t:Date.now()};dEd=null;save();dDraw();toast(dNm(p)+' está ahora en '+LOC[o])}}
-function dSet(l,id,c,s,q){const d=key(new Date());S.desp[dKey(l,id)]={n:c.n,u:c.u,s,q,d,b:dUse(l,id,c.u,d),t:Date.now()};if(c.f)S.desp[dKey(l,id)].f=c.f}
+function dSet(l,id,c,s,q){const d=key(new Date());S.desp[dKey(l,id)]={n:c.n,u:c.u,s,q,d,b:dUse(l,id,c.u,d),t:Date.now()};if(c.f)S.desp[dKey(l,id)].f=c.f;if(c.e)S.desp[dKey(l,id)].e=c.e}
 // ===== Menú semanal =====
 // El menú se guarda en S.menu, cada cosa con su hora (t) para que al sincronizar valga la última: «cc|día|comida», «ov|día|hueco» (solo ese día),
 // «def|día de la semana|hueco» (todos los lunes…), «st» estado de cada alimento, «nt» nota, «aj» ajustes del día y «sb» sobras.
@@ -1015,7 +1024,7 @@ app.addEventListener('click',async e=>{
  else if(k.pv){pv=k.pv;draw()}
  else if(k.mv){mv=k.mv;draw()}
  else if(k.pt){pt=k.pt;if(location.hash!=='#plan')location.hash='#plan';else draw()}
- else if(k.loc||k.dl||k.dadd||k.dcan||k.dsave||k.dbuy||k.ddel||k.dmov)dAct(k);
+ else if(k.loc||k.dl||k.dadd||k.dcan||k.denv||k.dsave||k.dbuy||k.ddel||k.dmov)dAct(k);
  else if(k.ev){ev=k.ev;rall=false;draw()}
  else if(k.cm){cm=k.cm;cg=cm==='fr'?'fru':'pro';cf='';draw()}
  else if(k.cg){cg=k.cg;cf='';draw()}
@@ -1065,6 +1074,7 @@ app.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='dps')dF.s=t.value;
   else if(t.id==='dpf')dF.f=t.value;
  else if(t.id==='dpq')dF.q=t.value;
+ else if(t.id==='dpc')dF.c=t.value;
  else if(t.id==='cq'){cq=t.value.trim();calcR()}
  else if(t.id==='cf'){cf=t.value;calcR()}
  else if(t.dataset.su){const id=t.dataset.su,a=supL(id).slice();a[+t.dataset.i]=t.value;supSet(id,a);rall=false;save()}
