@@ -173,6 +173,13 @@ table{font-size:var(--t3)}td{padding:8px 0;line-height:24px}td:last-child{paddin
 }
 @media(min-width:800px){.side{background:var(--g3);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6)}.amb .im{left:250px;height:64vh;background-position:0 0,100% 0;background-size:auto,auto 100%;transform:translateY(-9vh);opacity:.8}.desk{font-size:var(--t4)}.tabs a{font-size:var(--t3)}.tabs a:hover{background:var(--g2)}}
 @media(prefers-reduced-transparency:reduce){:root,:root[data-theme]{--card:#1f201b;--g3:#1a1b16}}
+/* Selector de comida: casillas iguales en un solo bloque */
+.msel{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:4px;margin-bottom:16px;border-radius:16px;background:var(--g2);border:1px solid var(--line)}
+.msel button{grid-column:span 2;min-width:0;min-height:44px;padding:4px;border:0;border-radius:12px;background:none;color:var(--ink);font:500 var(--t2)/20px Barlow,sans-serif;white-space:nowrap}
+.msel button.on{background:rgba(147,212,124,.26);color:#c8f0b8;font-weight:600}
+.msel button:nth-child(3n+1):nth-last-child(2),.msel button:nth-child(3n+1):nth-last-child(2)+button{grid-column:span 3}
+.msel button:nth-child(3n+1):last-child{grid-column:1/-1}
+.chip,.link{white-space:nowrap;flex:none}.row>input{flex:1;min-width:0}
 </style></head><body>
 <div class="amb" aria-hidden="true"><i class="im"></i><i class="sc1"></i><i class="lu"></i></div>
 <aside class="side"><h1 class="brand"><span class="logo" aria-hidden="true"><svg viewBox='10 8 44 44' width='24' height='24' aria-hidden='true'><path d='M32 22C32 18 32 16 33.5 13.5' fill='none' stroke='#121612' stroke-width='2.6' stroke-linecap='round'/><path d='M32 22C28 19 21 19 18 24C14 30 17 41 22 46C25 49 28 49 32 47C36 49 39 49 42 46C47 41 50 30 46 24C43 19 36 19 32 22z' fill='#121612'/><path d='M34 18C36 12 42 10 47 11C46 16 40 19 34 18z' fill='#121612'/></svg></span>Mi plan nutricional</h1><p class="mob motto">La constancia transforma el resultado <span class="emo">🫡</span></p>
@@ -611,7 +618,7 @@ const planV=()=>pt==='marta'?martaV():equiv();
 function martaV(){
  const x=meal(mv);
  app.innerHTML=planHd()+'<p class="sub">Tal y como vienen en el plan. Elige la comida y abre la opción que quieras ver.</p>'+
- `<div class="row" style="margin-bottom:12px">${['des','mm','snk'].map(id=>`<button class="chip ${mv===id?'on':''}" data-mv="${id}">${meal(id).n==='Merienda / snack'?'Snack':meal(id).n}</button>`).join('')}</div>`+
+ `<div class="msel">${['des','mm','snk'].map(id=>`<button class="${mv===id?'on':''}" data-mv="${id}">${meal(id).n==='Merienda / snack'?'Snack':meal(id).n}</button>`).join('')}</div>`+
  `<section class="card"><h3>${x.n}</h3>`+[...new Set(x.o.map(o=>o.c))].map(c=>`<h4>${esc(c)}</h4>`+x.o.map((o,i)=>o.c!==c?'':`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${o.x?`<p class="note">${esc(o.x)}</p>`:''}<button class="link" data-use="${x.id}" data-i="${i}">Usar hoy</button></details>`).join('')).join('')+'</section>'}
 // La cantidad y su unidad van siempre en la misma línea (espacio duro)
 function tbl(rows){return `<table>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1]).replace(/(\d) +(?=[a-z])/gi,'$1&nbsp;')}</td></tr>`).join('')}</table>`}
@@ -698,7 +705,7 @@ function lst(k,arr){const n0=arr.n0==null?arr.length:arr.n0;
   `<details class="s"><summary>+ Añadir alimento</summary><input data-gan="${esc(k)}" placeholder="Alimento (p. ej. Salmón)" aria-label="Nombre del alimento"><input data-gaq="${esc(k)}" placeholder="Cantidad (p. ej. 120 g)" aria-label="Cantidad" style="margin-top:6px"><button class="chip" data-gadd="${esc(k)}" style="margin-top:8px">Añadir</button></details>`}
 function editar(){
  const secs=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta'],['sup','Suplementos']],n=Object.keys(S.ed).length+Object.keys(S.sup).length;
- let h=`<h2>Editar cantidades y alimentos</h2><p class="sub">Cuando Marta te cambie una cantidad, cámbiala aquí. Se aplica en toda la app: en sus opciones y en las comidas que ya tengas elegidas. También puedes quitar alimentos de la lista o añadir otros nuevos.</p><div class="row" style="margin-bottom:12px">${secs.map(([id,t])=>`<button class="chip ${ev===id?'on':''}" data-ev="${id}">${t}</button>`).join('')}</div>`;
+ let h=`<h2>Editar cantidades y alimentos</h2><p class="sub">Cuando Marta te cambie una cantidad, cámbiala aquí. Se aplica en toda la app: en sus opciones y en las comidas que ya tengas elegidas. También puedes quitar alimentos de la lista o añadir otros nuevos.</p><div class="msel">${secs.map(([id,t])=>`<button class="${ev===id?'on':''}" data-ev="${id}">${t}</button>`).join('')}</div>`;
  if(ev==='sup')h+=SUPS.map(([id,t])=>`<section class="card"><h3>${t}</h3>${(S.sup[id]||SUP0[id]||[]).map((s,i)=>`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input data-su="${id}" data-i="${i}" value="${esc(s)}" placeholder="Suplemento · cantidad" aria-label="Suplemento ${i+1} de ${t}"><button class="chip" data-sud="${id}" data-i="${i}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Sin suplementos</p>'}<div class="row" style="margin-top:8px"><button class="chip" data-sua="${id}">+ Añadir suplemento</button>${S.sup[id]?`<button class="link" data-sur="${id}">Volver al original</button>`:''}</div></section>`).join('');
  else if(ev==='fr')h+=`<section class="card"><h3>Fruta</h3>${lst('fr',FR)}</section>`;
  else if(ev==='cc')h+=`<section class="card"><h3>Comida y cena</h3>${['hc','pro','gra'].map(g=>{const f='ed-cc-'+g;return `<details class="fold sub" data-f="${f}" ${eqO[f]?'open':''}><summary><span class="grp">${GN[g]}</span></summary>${lst('cc:'+g,CC[g])}</details>`}).join('')}</section>`;
@@ -729,8 +736,8 @@ function equivalencias(){
  if(!opts.some(o=>o[0]===cf))cf=opts[0]?opts[0][0]:'0:0';
  const meals=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta']];
  app.innerHTML=`<h2>Equivalencias</h2><p class="sub">Pon lo que has tomado de un alimento y te digo cuánto te falta, en ese u otro alimento del mismo grupo, para completar la ración.</p>
- <div class="row" style="margin-bottom:8px">${meals.map(([id,t])=>`<button class="chip ${cm===id?'on':''}" data-cm="${id}">${t}</button>`).join('')}</div>
- ${cm==='fr'?'':`<div class="row" style="margin-bottom:8px">${Object.keys(G).filter(k=>k!=='fru').map(k=>`<button class="chip ${cg===k?'on':''}" data-cg="${k}">${GN[k]}</button>`).join('')}</div>`}
+ <div class="msel">${meals.map(([id,t])=>`<button class="${cm===id?'on':''}" data-cm="${id}">${t}</button>`).join('')}</div>
+ ${cm==='fr'?'':`<div class="msel">${Object.keys(G).filter(k=>k!=='fru').map(k=>`<button class="${cg===k?'on':''}" data-cg="${k}">${GN[k]}</button>`).join('')}</div>`}
  <section class="card"><label class="f" for="cf">Alimento que has tomado</label><select id="cf">${optG(cg,opts.map(o=>[o[2],`<option value="${o[0]}" ${o[0]===cf?'selected':''}>${esc(o[1])}</option>`]))}</select>
  <label class="f" for="cq">¿Cuánto has tomado? <span id="cu"></span></label><input id="cq" inputmode="decimal" placeholder="Ej.: 70" value="${esc(cq)}"><div id="ck"></div></section><div id="cr"></div>`;
  calcR()}
