@@ -562,6 +562,7 @@ const Sync={busy:false,again:false,t:null,st:'',last:null,err:'',
   try{const raw=await this.load();const R=raw?JSON.parse(raw):null;
    if(R&&R.days){const m=merge(S,R),before=JSON.stringify(S);S=m;
     if(JSON.stringify(S)!==before){try{localStorage.setItem('nutricion',JSON.stringify(S))}catch(_){}applyEd();resig();if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))draw()}}
+   if(mnRec()){stamp();try{localStorage.setItem('nutricion',JSON.stringify(S))}catch(_){}if(!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))draw()}
    await this.push({data:S,rows:rows(),foods:foods()});this.st='ok';this.last=new Date();this.err=''}
   catch(e){this.st='err';this.err=navigator.onLine===false?'sin conexión':e.message}
   this.busy=false;this.show();
@@ -604,13 +605,13 @@ function hoy(){
  ${M.map(x=>mealCard(d,x)).join('')}
  <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#datos">Datos</a>.'}</p>`}
 function mealCard(d,x){
- const m=ms(d,x.id),it=items(x,m),isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
+ const m=ms(d,x.id),it=items(x,m),mas=m.mx&&m.nt===m.mx?m.mx:'',isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
  const ex=!!mx[x.id]||isOpen;
  const hd=`<header><button class="mh" data-fm="${x.id}" aria-expanded="${ex}"><h3>${x.n}</h3></button><button class="tick" data-ok="${x.id}" aria-pressed="${m.ok}" aria-label="Marcar ${x.n} como hecha">✓</button></header>`;
- if(!ex)return `<section class="card meal ${m.ok?'done':''}">${hd}<div class="mline">${o?esc(o.n):it.length?esc(it.map(a=>a[0]).join(' · ')):'Sin elegir todavía'}</div></section>`;
+ if(!ex)return `<section class="card meal ${m.ok?'done':''}">${hd}<div class="mline">${o?esc(o.n):it.length||mas?esc(it.map(a=>a[0]).concat(mas||[]).join(' · ')):'Sin elegir todavía'}</div></section>`;
  return `<section class="card meal ${m.ok?'done':''}">${hd}
  ${o?`<div class="meta" style="margin-top:4px">Opción de Marta · ${esc(o.n)}</div>`:m.mo==='yo'&&it.length?'<div class="meta" style="margin-top:4px">Montada por ti</div>':''}
- ${it.length?`<ul class="sum">${it.map(([a,b])=>`<li><b>${esc(a)}</b>${b?` <span class="q">· ${esc(b)}</span>`:''}</li>`).join('')}</ul>`:'<p class="empty">Sin elegir todavía</p>'}
+ ${it.length?`<ul class="sum">${it.map(([a,b])=>`<li><b>${esc(a)}</b>${b?` <span class="q">· ${esc(b)}</span>`:''}</li>`).join('')}</ul>`:mas?'':'<p class="empty">Sin elegir todavía</p>'}
   ${wheyQ(x,m)?flSel(m.ok?lOf(m.whl):locN(),'whey',m.wf,m.ok,x.id):''}
  ${o&&o.x?`<p class="note">${esc(o.x)}</p>`:''}
  ${o&&(isOpen?pv==='marta':m.s.fru===''||m.s.fru==null)&&o.i.some(t=>/^pieza de fruta$/i.test(t))?frPick(x,m):''}
@@ -954,7 +955,11 @@ function mnEd(foc){const {k,id,m,pv}=mnE,x=mnX(id),cc=mnCC(id),y=msh.scrollTop,w
 const mnShut=()=>{msh.close();mnE=null;document.documentElement.classList.remove('noscr')};msh.addEventListener('close',()=>{if(msh.open)return;mnE=null;shUnlock()});
 // Lo indicado en el menú para la comida o la cena pasa a ese día de Hoy
 function mnToDay(k,id,m,old){let d=S.days[k];const ch=m.mo==='cheat',has=Object.keys(m.s).some(g=>g!=='ck'&&m.s[g]!==''&&m.s[g]!=null);if(!d){if(!has&&!m.x&&!ch)return;d=S.days[k]={t:defTipo(mnDate(k)),w:0,m:{}}}
- const z=ms(d,id,1);z.o=null;z.mo=ch?'cheat':has?'yo':'';if(ch)z.c=m.c;else delete z.c;z.s=has?JSON.parse(JSON.stringify(m.s)):{};if(!z.nt||z.nt===(old&&old.x||''))z.nt=m.x}
+ const z=ms(d,id,1);z.o=null;z.mo=ch?'cheat':has?'yo':'';if(ch)z.c=m.c;else delete z.c;z.s=has?JSON.parse(JSON.stringify(m.s)):{};if(!z.nt||z.nt===(old&&old.x||'')||z.nt===z.mx)z.nt=m.x||'';z.mx=m.x||'';z.mt=(S.menu['cc|'+k+'|'+id]||{}).t||0}
+// Los días se sincronizan enteros, así que otro dispositivo puede traer uno anterior al menú. Tras sincronizar, se vuelve a poner lo del menú que falte.
+// Lo que cambies en Hoy después de anotar el menú se respeta (mt ya es la hora de ese dato)
+function mnRec(){let n=0;const hoyK=key(new Date());for(const q in S.menu||{}){if(!q.startsWith('cc|'))continue;const [,k,id]=q.split('|'),e=S.menu[q],z=((S.days[k]||{}).m||{})[id],em=!z||!z.mo;
+  if(z&&z.mt?z.mt>=e.t:!e.v||!(em||k>=hoyK&&!z.ok))continue;mnToDay(k,id,e.v||{mo:'yo',s:{},x:''},null);n++}return n}
 function mnSave(){const {k,id,m,nt,all}=mnE,wd=mnDate(k).getDay(),ch=mnCC(id)&&m.mo==='cheat',v=ch?{mo:'cheat',o:null,s:{},x:'',c:m.c.trim()}:{mo:m.mo,o:m.o,s:m.s,x:m.x.trim()};
  if(mnCC(id)){const old=mnGet('cc|'+k+'|'+id),em=!ch&&!mnLines(mnX(id),v).length&&!v.x;
   if(old||!em){if(JSON.stringify(old)!==JSON.stringify(v)&&!(em&&!old)){mnPut('cc|'+k+'|'+id,em?null:v);mnToDay(k,id,v,old)}// Si se cambia un alimento, el nuevo empieza sin estado
@@ -1084,7 +1089,7 @@ app.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.ek&&lo
 addEventListener('hashchange',()=>{if(/^#sync=/.test(location.hash)){const l=location.hash;history.replaceState(null,'',location.pathname+location.search+'#hoy');Sync.connect(l)}scrollTo(0,0);draw()});
 // Enlaces internos (#hoy, #datos…): se resuelven aquí para que funcionen también dentro de Google Apps Script
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute('href');if(location.hash!==h)location.hash=h;else{scrollTo(0,0);draw()}});
-if(!S.ed)S.ed={};if(!S.sup)S.sup={};if(!S.desp)S.desp={};if(!S.menu)S.menu={};applyEd();resig();
+if(!S.ed)S.ed={};if(!S.sup)S.sup={};if(!S.desp)S.desp={};if(!S.menu)S.menu={};applyEd();resig();if(!Sync.on&&mnRec())save();
 if(/^#sync=/.test(location.hash)){const ok=Sync.fromLink(location.hash);history.replaceState(null,'',location.pathname+location.search+'#hoy');toast(ok?'Dispositivo conectado a Google Drive ✓':'Enlace no válido')}
 // Al abrir la app, o al volver a ella tras más de 5 minutos fuera, se empieza siempre en Hoy
 if(location.hash!=='#hoy')try{history.replaceState(null,'',location.pathname+location.search+'#hoy')}catch(e){}
