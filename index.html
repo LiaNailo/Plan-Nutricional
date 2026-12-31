@@ -195,7 +195,7 @@ table{font-size:var(--t3)}td{padding:8px 0;line-height:24px}td:last-child{paddin
 .mnd{border:0;border-radius:16px;background:var(--sur2);color:var(--ink);font:600 var(--t4)/24px Barlow,sans-serif;padding:8px 0;min-height:72px}.mnd small{display:block;font-size:var(--t2);line-height:16px;font-weight:500}.mnd em{display:block;font:400 12px/14px Barlow,sans-serif}.mnd.on{background:var(--acc);color:#10180c}
 .mnc{display:flex;flex-direction:column;gap:3px;min-width:0}.mnf{display:flex;min-width:0;border-radius:12px;background:#34352e}.mnf.c{background:#24394a}.mnf.p{background:#4a3820}.mnf.k{background:#2f4527}.mnc>.mnb{flex:none;padding:4px 10px}.mnb{flex:1;min-width:0;border:0;background:none;color:var(--ink);text-align:left;padding:8px 0 8px 10px;font:400 var(--t2)/18px Barlow,sans-serif;overflow-wrap:anywhere}.mnl{display:block;margin-bottom:3px}.mnl b{font-weight:600}.mnxt{color:var(--mut)}.mnf .mnl{margin:0}.mnc .mnn{margin:0}
 .mns{flex:none;width:36px;min-height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:var(--mut)}.mnf.c .mns{color:#9fd4ff}.mnf.p .mns{color:var(--acc2)}.mnf.k .mns{color:#a9e294}
-.mne0{min-height:72px;border:1.5px dashed #77786c;border-radius:16px;background:none;color:var(--mut);font:500 var(--t3)/24px Barlow,sans-serif}.mnn{display:block;white-space:pre-line;color:#f2dc7e;margin-top:4px}.mnh2{margin:8px 0 0;font-size:var(--t2);line-height:20px;overflow-wrap:anywhere}.mnh2 b{color:var(--mut);font-weight:500}.mnh2 .mnn{margin-top:0}.mnh2+.row{margin-top:14px}.mnpen{margin-left:6px;vertical-align:-2px;color:var(--mut)}
+.mne0{min-height:72px;border:1.5px dashed #77786c;border-radius:16px;background:none;color:var(--mut);font:500 var(--t3)/24px Barlow,sans-serif}.mnn{display:block;white-space:pre-line;color:#f2dc7e;margin-top:4px}.mnso{color:#b5e6a2}.mnso b{display:block;font-weight:500;color:var(--mut)}.mnh2{margin:8px 0 0;font-size:var(--t2);line-height:20px;overflow-wrap:anywhere}.mnh2 b{color:var(--mut);font-weight:500}.mnh2 .mnn{margin-top:0}.mnh2+.row{margin-top:14px}.mnpen{margin-left:6px;vertical-align:-2px;color:var(--mut)}
 .mnx{padding:4px 4px 12px 50px}.mnx .mnb{display:block;width:100%;min-height:48px;padding:6px 0;font-size:var(--t3);line-height:21px}.mnx .mnl{color:#d3cebf;margin:0}
 .mnleg{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:var(--t2);color:var(--mut)}.mnleg span{display:flex;align-items:center;gap:6px}
 #msh{width:min(560px,100%);max-width:none;max-height:92dvh;margin:auto auto 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;background:#1d1e19;color:var(--ink);box-shadow:var(--edge)}#msh::backdrop{background:rgba(8,9,6,.72)}
@@ -607,7 +607,7 @@ function hoy(){
  ${M.map(x=>mealCard(d,x)).join('')}
  <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#datos">Datos</a>.'}</p>`}
 // Notas del menú de ese día: se leen siempre del menú, no se copian. Pre-run va con el desayuno y la segunda merienda con la merienda
-const mnHoy=id=>{const k=key(cur);return ({des:['pre','des'],snk:['snk','snk2']}[id]||[id]).map(i=>{const t=S.menu?mnNt(k,i):'',b=i!==id&&mnBase(k,i);return t?`<p class="mnh2"><b>Nota${i!==id?' · '+esc(b?b.n:mnX(i).n):''}</b>${mnNote(t)}</p>`:''}).join('')};
+const mnHoy=id=>{const k=key(cur);return ({des:['pre','des'],snk:['snk','snk2']}[id]||[id]).map(i=>{const b=i!==id&&mnBase(k,i),p=(h,t)=>t?`<p class="mnh2"><b>${h}${i!==id?' · '+esc(b?b.n:mnX(i).n):''}</b>${mnNote(t)}</p>`:'';return S.menu?p('Ya preparado / Sobras',mnSo(k,i))+p('Notas',mnNt(k,i)):''}).join('')};
 function mealCard(d,x){
  const m=ms(d,x.id),it=items(x,m),mas=m.mx&&m.nt===m.mx?m.mx:'',isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
  const ex=!!mx[x.id]||isOpen;
@@ -898,7 +898,7 @@ function dMig(){let n=0;for(const k of Object.keys(S.desp)){const m=k.match(/^(c
 function dSet(l,id,c,s,q){const d=key(new Date());S.desp[dKey(l,id)]={n:c.n,u:c.u,s,q,d,b:dUse(l,id,c.u,d),t:Date.now()};if(c.f)S.desp[dKey(l,id)].f=c.f;if(c.e)S.desp[dKey(l,id)].e=c.e}
 // ===== Menú semanal =====
 // El menú se guarda en S.menu, cada cosa con su hora (t) para que al sincronizar valga la última: «cc|día|comida», «ov|día|hueco» (solo ese día),
-// «def|día de la semana|hueco» (todos los lunes…), «st» estado de cada alimento, «nt» nota, «aj» ajustes del día y «sb» sobras.
+// «def|día de la semana|hueco» (todos los lunes…), «st» estado de cada alimento, «nt» notas, «so» ya preparado / sobras de esa comida, «aj» ajustes del día y «sb» lista general de sobras.
 // Las notas se ven también en Hoy (mnHoy). Va en un solo sentido: al guardar una comida o cena aquí se copia a ese día de Hoy; de Hoy al menú solo pasa lo que se borra (mnDel).
 const MNX={pre:{id:'pre',n:'Pre-run',g:{fru:FR},o:[]}},mnX=id=>MNX[id]||meal(id==='snk2'?'snk':id),mnCC=id=>id==='com'||id==='cen';
 const MNW=(()=>{const a=(id,n,s,x)=>({id,n,m:{mo:'yo',o:null,s,x:x||''}}),
@@ -932,13 +932,14 @@ const MNP='<svg class="mnpen" width="14" height="14" viewBox="0 0 24 24" fill="n
 const mnSt=(k,id,g)=>{const d=S.days[k],m=d&&d.m&&d.m[id];return m&&m.ok?'k':mnGet('st|'+k+'|'+id+'|'+g)||'n'};
 // Alimentos de una comida o cena, cada uno con su grupo; «Algo más» cuenta como uno más
 const mnFoods=(k,id)=>{const m=mnM(k,id);return mnLines(mnX(id),m).concat(m.x?[[m.x,'','x']]:[])};
-const mnNt=(k,id)=>mnGet('nt|'+k+'|'+id)||'',mnNote=t=>t?`<span class="mnn">${esc(t)}</span>`:'';
+const mnNt=(k,id)=>mnGet('nt|'+k+'|'+id)||'',mnSo=(k,id)=>mnGet('so|'+k+'|'+id)||'',mnNote=t=>t?`<span class="mnn">${esc(t)}</span>`:'';
+const mnTx=(k,id)=>{const s=mnSo(k,id);return (s?`<span class="mnn mnso"><b>Ya preparado</b>${esc(s)}</span>`:'')+mnNote(mnNt(k,id))};
 const mnLeft=()=>Object.keys(S.menu).filter(k=>k.startsWith('sb|')&&mnGet(k)).sort().map(k=>[k,mnGet(k)]);
 const mnDay=(k,o)=>mnDate(k).toLocaleDateString('es-ES',o);
-function mnCell(k,id){const L=mnFoods(k,id),nt=mnNt(k,id),lab=mnX(id).n+' del '+mnDay(k,{weekday:'long'}),ed=`data-mn="ed" data-a="${k}|${id}"`,ch=mnM(k,id);
- if(ch.mo==='cheat')return `<div class="mnc"><button type="button" class="mnb mnch" ${ed} aria-label="Cambiar ${lab}: Cheat Meal"><b>Cheat Meal</b>${ch.c?`<span>${esc(ch.c)}</span>`:''}</button>${nt?`<button type="button" class="mnb" ${ed}>${mnNote(nt)}</button>`:''}</div>`;
+function mnCell(k,id){const L=mnFoods(k,id),nt=mnTx(k,id),lab=mnX(id).n+' del '+mnDay(k,{weekday:'long'}),ed=`data-mn="ed" data-a="${k}|${id}"`,ch=mnM(k,id);
+ if(ch.mo==='cheat')return `<div class="mnc"><button type="button" class="mnb mnch" ${ed} aria-label="Cambiar ${lab}: Cheat Meal"><b>Cheat Meal</b>${ch.c?`<span>${esc(ch.c)}</span>`:''}</button>${nt?`<button type="button" class="mnb" ${ed}>${nt}</button>`:''}</div>`;
  if(!L.length&&!nt)return `<button type="button" class="mne0" ${ed} aria-label="Elegir ${lab}">Elegir</button>`;
- return `<div class="mnc">${L.map(([a,q,g])=>{const st=mnSt(k,id,g);return `<div class="mnf ${st}"><button type="button" class="mnb" ${ed} aria-label="Cambiar ${lab}: ${esc(a)} ${esc(q)}"><span class="mnl"><b>${esc(a)}</b> <i>${esc(q)}</i></span></button><button type="button" class="mns" data-mn="st" data-a="${k}|${id}|${g}" aria-label="${esc(a)}: ${MNS[st][1]}. Cambiar estado">${MNS[st][0]}</button></div>`}).join('')}${nt?`<button type="button" class="mnb" ${ed}>${mnNote(nt)}</button>`:''}</div>`}
+ return `<div class="mnc">${L.map(([a,q,g])=>{const st=mnSt(k,id,g);return `<div class="mnf ${st}"><button type="button" class="mnb" ${ed} aria-label="Cambiar ${lab}: ${esc(a)} ${esc(q)}"><span class="mnl"><b>${esc(a)}</b> <i>${esc(q)}</i></span></button><button type="button" class="mns" data-mn="st" data-a="${k}|${id}|${g}" aria-label="${esc(a)}: ${MNS[st][1]}. Cambiar estado">${MNS[st][0]}</button></div>`}).join('')}${nt?`<button type="button" class="mnb" ${ed}>${nt}</button>`:''}</div>`}
 function menuV(){
  if(!S.menu)S.menu={};const hoyK=key(new Date()),D=[0,1,2,3,4,5,6].map(i=>key(mnAdd(mnW,i))),f={day:'numeric',month:'short'},act=D.includes(hoyK);
  const P=D.flatMap(k=>['com','cen'].flatMap(id=>mnFoods(k,id).map(a=>({k,id,a,st:mnSt(k,id,a[2])})))).filter(e=>e.st==='c'||e.st==='p');
@@ -948,11 +949,11 @@ function menuV(){
  <section class="card"><h3>Para preparar esta semana</h3><div class="mnps">${col('c','Sacar')}${col('p','Cocinar')}</div>${N.length?`<div class="mnns"><b>Notas</b>${N.join('')}</div>`:''}</section>
  <section class="card"><h3>Sobras</h3>${LF.map(([k,t])=>`<div class="mnlf"><span>${esc(t)}</span><button type="button" class="chip" data-mn="lx" data-a="${esc(k)}" aria-label="Gastado: ${esc(t)}">Gastado</button></div>`).join('')}<div class="mnla"><textarea id="mnl" rows="2" aria-label="Qué te ha sobrado" placeholder="Una cosa por línea">${esc(mnL)}</textarea><button type="button" class="chip" data-mn="la">Añadir</button></div></section>
  <div class="mnbar">${act?'':'<button type="button" class="chip" data-mn="now">Ir a esta semana</button>'}<button type="button" class="chip" data-mn="cp">Copiar semana anterior</button></div>
- <section class="card mnt"><div class="mnr mnth"><span></span><span>Comida</span><span>Cena</span></div>${D.map(k=>{const op=mnO===k,d=mnDate(k);return `<div class="mnr"><button type="button" class="mnd ${k===hoyK?'on':''}" data-mn="op" data-a="${k}" aria-expanded="${op}" aria-label="${mnDay(k,{weekday:'long',day:'numeric'})}: ver el resto de comidas"><small>${'DLMXJVS'[d.getDay()]}</small>${d.getDate()}<em aria-hidden="true">${op?'▴':'▾'}</em></button>${mnCell(k,'com')}${mnCell(k,'cen')}</div>${op?`<div class="mnx">${MNW[d.getDay()].map(e=>{const m=mnM(k,e.id);return `<button type="button" class="mnb" data-mn="ed" data-a="${k}|${e.id}"><b>${esc(e.n)}</b>${MNP}<span class="mnl">${mnLines(mnX(e.id),m).map(([a,q])=>esc(a)+(q?` <i>${esc(q)}</i>`:'')).concat(m.x?[esc(m.x)]:[]).join(' · ')||'Sin elegir'}</span>${mnNote(mnNt(k,e.id))}</button>`}).join('')}<label class="f" for="mnaj">Ajustes del día</label><textarea id="mnaj" rows="2" data-aj="${k}" placeholder="Una cosa por línea">${esc(mnGet('aj|'+k)||'')}</textarea></div>`:''}`}).join('')}</section>
+ <section class="card mnt"><div class="mnr mnth"><span></span><span>Comida</span><span>Cena</span></div>${D.map(k=>{const op=mnO===k,d=mnDate(k);return `<div class="mnr"><button type="button" class="mnd ${k===hoyK?'on':''}" data-mn="op" data-a="${k}" aria-expanded="${op}" aria-label="${mnDay(k,{weekday:'long',day:'numeric'})}: ver el resto de comidas"><small>${'DLMXJVS'[d.getDay()]}</small>${d.getDate()}<em aria-hidden="true">${op?'▴':'▾'}</em></button>${mnCell(k,'com')}${mnCell(k,'cen')}</div>${op?`<div class="mnx">${MNW[d.getDay()].map(e=>{const m=mnM(k,e.id);return `<button type="button" class="mnb" data-mn="ed" data-a="${k}|${e.id}"><b>${esc(e.n)}</b>${MNP}<span class="mnl">${mnLines(mnX(e.id),m).map(([a,q])=>esc(a)+(q?` <i>${esc(q)}</i>`:'')).concat(m.x?[esc(m.x)]:[]).join(' · ')||'Sin elegir'}</span>${mnTx(k,e.id)}</button>`}).join('')}<label class="f" for="mnaj">Ajustes del día</label><textarea id="mnaj" rows="2" data-aj="${k}" placeholder="Una cosa por línea">${esc(mnGet('aj|'+k)||'')}</textarea></div>`:''}`}).join('')}</section>
  <div class="mnleg"><span class="c">${MNS.c[0]}Pendiente de sacar</span><span class="p">${MNS.p[0]}Pendiente de cocinar</span><span class="k">${MNS.k[0]}Listo para comer</span></div>`}
 // Editor de una comida del menú: los mismos desplegables que en Hoy, con las cantidades del plan solo para verlas
 const msh=$('#msh');
-function mnOpen(k,id){const m=JSON.parse(JSON.stringify(mnM(k,id)));mnE={k,id,m:{mo:m.mo||'yo',o:m.o==null?null:m.o,s:m.s||{},x:m.x||'',c:m.c||''},nt:mnNt(k,id),all:false,pv:m.mo==='marta'?'marta':'yo'};mnEd();document.documentElement.classList.add('noscr');if(!msh.open)msh.showModal();msh.scrollTop=0}
+function mnOpen(k,id){const m=JSON.parse(JSON.stringify(mnM(k,id)));mnE={k,id,m:{mo:m.mo||'yo',o:m.o==null?null:m.o,s:m.s||{},x:m.x||'',c:m.c||''},nt:mnNt(k,id),so:mnSo(k,id),all:false,pv:m.mo==='marta'?'marta':'yo'};mnEd();document.documentElement.classList.add('noscr');if(!msh.open)msh.showModal();msh.scrollTop=0}
 function mnEd(foc){const {k,id,m,pv}=mnE,x=mnX(id),cc=mnCC(id),y=msh.scrollTop,wd=mnDay(k,{weekday:'long'});
  const ma=m.mo==='marta',mar=[...new Set(x.o.map(o=>o.c))].map(c=>`<h4>${esc(c)}</h4>`+x.o.map((o,i)=>o.c!==c?'':`<button type="button" class="opt ${ma&&m.o===i?'on':''}" data-mn="mo" data-a="${i}"><strong>${esc(o.n)}</strong><span>${esc(o.i.join(' · '))}</span></button>`).join('')).join('');
  const sel=Object.keys(x.g).sort((a,b)=>(a==='fru')-(b==='fru')).map(g=>{const i=ma&&g!=='fru'?null:m.s[g],fr=g==='fru';
@@ -961,9 +962,10 @@ function mnEd(foc){const {k,id,m,pv}=mnE,x=mnX(id),cc=mnCC(id),y=msh.scrollTop,w
  msh.innerHTML=`<div class="mshd"><div><h3 id="msht">${esc(mnN(k,id))}</h3><span class="meta">${mnDay(k,{weekday:'long',day:'numeric',month:'long'})}</span></div><button type="button" class="chip" data-mn="no">Cerrar</button></div>
  ${!cc&&x.o.length?`<div class="seg"><button type="button" class="${pv==='marta'?'on':''}" data-mn="pv" data-a="marta">Opciones de Marta</button><button type="button" class="${pv==='yo'?'on':''}" data-mn="pv" data-a="yo">Me la monto yo</button></div>`:''}
  ${cc?`<button type="button" class="mnchb ${ch?'on':''}" data-mn="ch" aria-pressed="${ch}">Cheat Meal${ch?' ✓':''}</button>`:''}
- ${ch?`<label class="f" for="msc">Comentario</label><textarea id="msc" rows="4" placeholder="Ej.: pizza con amigos">${esc(m.c)}</textarea>`:''}${ch&&!mnE.nt?'':`${ch?'':`${pv==='marta'?mar:sel}
+ ${ch?`<label class="f" for="msc">Comentario</label><textarea id="msc" rows="4" placeholder="Ej.: pizza con amigos">${esc(m.c)}</textarea>`:''}${ch&&!mnE.nt&&!mnE.so?'':`${ch?'':`${pv==='marta'?mar:sel}
  <label class="f" for="msx">Algo más</label><input id="msx" value="${esc(m.x)}" placeholder="Verduras, sirope, café…" autocomplete="off">`}
- <label class="f" for="msn">Nota</label><textarea id="msn" rows="3" placeholder="Sobras, avisos… Una cosa por línea">${esc(mnE.nt)}</textarea>${LF.length?`<div class="row mnus">${LF.map(([z,t])=>`<button type="button" class="chip" data-mn="us" data-a="${esc(z)}">Usar ${esc(t.charAt(0).toLowerCase()+t.slice(1))}</button>`).join('')}</div>`:''}`}
+ <label class="f" for="mso">Ya preparado / Sobras</label><textarea id="mso" rows="2" placeholder="Una cosa por línea">${esc(mnE.so)}</textarea>${LF.length?`<div class="row mnus">${LF.map(([z,t])=>`<button type="button" class="chip" data-mn="us" data-a="${esc(z)}">Usar ${esc(t.charAt(0).toLowerCase()+t.slice(1))}</button>`).join('')}</div>`:''}
+  <label class="f" for="msn">Notas</label><textarea id="msn" rows="2" placeholder="Avisos, recordatorios… Una cosa por línea">${esc(mnE.nt)}</textarea>`}
  ${cc?'':`<div class="seg mnsc"><button type="button" class="${mnE.all?'':'on'}" data-mn="al" data-a="0">Solo este día</button><button type="button" class="${mnE.all?'on':''}" data-mn="al" data-a="1">Todos los ${/o$/.test(wd)?wd+'s':wd}</button></div>`}
  <div class="row mnft"><button type="button" class="chip" data-mn="rs">${cc?'Vaciar':'Predefinido'}</button><button type="button" class="primary" data-mn="sv">Guardar</button></div>`;
  wrapSels(msh);msh.scrollTop=y;if(foc){const n=document.getElementById(foc);if(n)refocus(n)}}
@@ -981,13 +983,13 @@ function mnDel(id,g){if(!mnCC(id))return;const k=key(cur),q='cc|'+k+'|'+id,v=mnG
  if(g==='x'){if(!n.x)return;n.x=''}else if(g){if(n.s[g]===''||n.s[g]==null)return;n.s[g]=''}
  mnPut(q,!g||n.mo!=='cheat'&&!n.x&&!mnLines(mnX(id),n).length?null:n);(g?[g]:['hc','pro','gra','x']).forEach(h=>{const s='st|'+k+'|'+id+'|'+h;if(mnGet(s))mnPut(s,null)});
  if(!g&&m.mx&&m.nt===m.mx)m.nt='';if(!g||g==='x')m.mx='';m.mt=S.menu[q].t;toast('Quitado del Menú ✓')}
-function mnSave(){const {k,id,m,nt,all}=mnE,wd=mnDate(k).getDay(),ch=mnCC(id)&&m.mo==='cheat',v=ch?{mo:'cheat',o:null,s:{},x:'',c:m.c.trim()}:{mo:m.mo,o:m.o,s:m.s,x:m.x.trim()};
+function mnSave(){const {k,id,m,nt,so,all}=mnE,wd=mnDate(k).getDay(),ch=mnCC(id)&&m.mo==='cheat',v=ch?{mo:'cheat',o:null,s:{},x:'',c:m.c.trim()}:{mo:m.mo,o:m.o,s:m.s,x:m.x.trim()};
  if(mnCC(id)){const old=mnGet('cc|'+k+'|'+id),em=!ch&&!mnLines(mnX(id),v).length&&!v.x;
   if(old||!em){if(JSON.stringify(old)!==JSON.stringify(v)&&!(em&&!old)){mnPut('cc|'+k+'|'+id,em?null:v);mnToDay(k,id,v,old)}// Si se cambia un alimento, el nuevo empieza sin estado
    ['hc','pro','gra','x'].forEach(g=>{const w=z=>String((z?g==='x'?z.x:z.s[g]:'')??''),s='st|'+k+'|'+id+'|'+g;if(w(old)!==w(v)&&mnGet(s))mnPut(s,null)})}}
  else if(all){mnPut('def|'+wd+'|'+id,v);mnPut('ov|'+k+'|'+id,null)}
  else if(JSON.stringify(v)!==JSON.stringify(mnOther(k,id)))mnPut('ov|'+k+'|'+id,v);
- if(nt.trim()!==mnNt(k,id))mnPut('nt|'+k+'|'+id,nt.trim());
+ if(nt.trim()!==mnNt(k,id))mnPut('nt|'+k+'|'+id,nt.trim());if(so.trim()!==mnSo(k,id))mnPut('so|'+k+'|'+id,so.trim());
  save();mnShut();dDraw();toast('Guardado ✓')}
 function mnCopy(){const hoyK=key(new Date());let n=0;for(let i=0;i<7;i++){const a=key(mnAdd(mnW,i-7)),b=key(mnAdd(mnW,i));if(b<hoyK)continue;
   ['com','cen'].forEach(id=>{const v=mnGet('cc|'+a+'|'+id);if(!v||mnGet('cc|'+b+'|'+id))return;const c=JSON.parse(JSON.stringify(v));mnPut('cc|'+b+'|'+id,c);mnToDay(b,id,c,null);n++})}
@@ -1008,11 +1010,11 @@ function mnClick(e){const b=e.target.closest('[data-mn]');if(!b)return;const a=b
  case 'pv':mnE.pv=a;mnEd();break;case 'al':mnE.all=a==='1';mnEd();break;
  case 'ck':mnE.m.s.ck=a==='1';mnEd();break;
  case 'mo':mnE.m.mo='marta';mnE.m.o=+a;mnE.m.s={fru:mnE.m.s.fru==null?'':mnE.m.s.fru};mnE.m.x='';mnEd();break;
- case 'us':{const t=mnGet(a)||'';mnE.nt=(mnE.nt.trim()?mnE.nt.trim()+'\n':'')+'Usar sobras: '+t.charAt(0).toLowerCase()+t.slice(1);mnEd();break}
- case 'rs':{const c=mnCC(mnE.id);mnE.m=c?{mo:'yo',o:null,s:{},x:'',c:''}:JSON.parse(JSON.stringify(mnBase(mnE.k,mnE.id).m));mnE.pv='yo';if(c)mnE.nt='';mnEd()}}}
+ case 'us':{const t=mnGet(a)||'';mnE.so=(mnE.so.trim()?mnE.so.trim()+'\n':'')+t;mnEd();break}
+ case 'rs':{const c=mnCC(mnE.id);mnE.m=c?{mo:'yo',o:null,s:{},x:'',c:''}:JSON.parse(JSON.stringify(mnBase(mnE.k,mnE.id).m));mnE.pv='yo';if(c)mnE.nt=mnE.so='';mnEd()}}}
 app.addEventListener('click',mnClick);msh.addEventListener('click',mnClick);
 msh.addEventListener('change',e=>{const g=e.target.dataset.mg;if(!g)return;const m=mnE.m,v=e.target.value;if(m.mo==='marta'&&g!=='fru'){m.mo='yo';m.o=null;m.s={fru:m.s.fru}}if(v==='no')delete m.s[g];else m.s[g]=v===''?'':+v;mnEd(e.target.id)});
-msh.addEventListener('input',e=>{const t=e.target;if(t.id==='msx')mnE.m.x=t.value;else if(t.id==='msc')mnE.m.c=t.value;else if(t.id==='msn')mnE.nt=t.value});
+msh.addEventListener('input',e=>{const t=e.target;if(t.id==='msx')mnE.m.x=t.value;else if(t.id==='msc')mnE.m.c=t.value;else if(t.id==='msn')mnE.nt=t.value;else if(t.id==='mso')mnE.so=t.value});
 app.addEventListener('input',e=>{const t=e.target;if(t.id==='mnl')mnL=t.value;else if(t.dataset.aj){mnPut('aj|'+t.dataset.aj,t.value);save()}});
 const V={hoy,menu:menuV,plan:planV,equivalencias,despensa,editar,datos};
 app.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.f&&(!q||/^(ed|pk)-/.test(d.dataset.f)))eqO[d.dataset.f]=d.open},true);
