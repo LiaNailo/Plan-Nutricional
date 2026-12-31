@@ -97,7 +97,7 @@ ul.b{padding-left:18px;margin:0}ul.b li{margin-bottom:6px}
 .link{background:none;border:0;color:var(--acc);font:inherit;padding:6px 0;text-decoration:underline}
 #toast{position:fixed;z-index:6;left:50%;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.show{opacity:1}
-.eit{margin-bottom:2px}.eit>.link{font-size:14px;color:var(--mut)}
+.eit{padding:12px 0;border-top:1px solid var(--line)}.eir{display:grid;gap:6px;margin-bottom:4px}.eir .ein{font-weight:600}.eit p.meta{margin:3px 0 0}@media(min-width:800px){.eir{grid-template-columns:3fr 2fr}}.eit>.link{font-size:14px;color:var(--mut)}
 /* Desplegables: el texto elegido se ve entero (en varias líneas si hace falta) */
 .selw{position:relative}
 optgroup{color:var(--acc2);font-weight:700;font-style:normal}option{color:var(--ink);font-weight:400}
@@ -502,12 +502,16 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const meal=id=>M.find(m=>m.id===id);
+// Nombres cambiados en Editar: RN[nombre nuevo] = el original. Si el nuevo no dice qué tipo de alimento es (p. ej. una marca), nk devuelve el original,
+// para que sigan bien el orden, crudo/cocinado, el descuento de la whey y la cantidad que toca.
+let RN={};const KN=/whey|pudding|yogur|qfb|queso|natillas|kefir|cottage|burgos|caseina|skyr|huevo|\bclaras?\b|fiambre|embuti|embuchado|jamon|cecina|chorizo|salchich|ahumad|sardina|caballa|anchoa|mejillon|berberecho|salmon|atun|bonito|boqueron|emperador|sepia|calamar|pulpo|gamba|langostino|merluza|lubina|dorada|trucha|bacalao|lenguado|rape|pescad|pollo|pavo|conejo|cerdo|ternera|buey|vaca|cordero|solomillo|hamburguesa|cereal|corn|weetabix|^pan\b|avena|arroz/;
+const nk=n=>RN[n]&&!KN.test(String(n).replace(/\s*\([^)]*\)/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())?RN[n]:n;
 // Orden de las proteínas al mostrarlas: 1 carne blanca, 2 carne roja (y huevos), 3 pescado blanco (y marisco), 4 pescado azul, 5 latas, 6 fiambres y embutidos, 7 whey y lácteos, 9 otros.
 // Solo cambia la vista: las comidas guardadas apuntan a la posición original de cada alimento.
 const PORD=[[7,/whey|pudding|yogur|qfb|queso|natillas|kefir|cottage|burgos|batido|caseina|skyr|leche/],[2.5,/huevo|\bclaras?\b/],[6,/fiambre|embutido|embuchado|jamon|cecina|chorizo|mortadela|salchich/],[4,/ahumad/],
  [5,/\blatas?\b|conserva|en aceite|al natural|atun claro|mejillon|berberecho|anchoa|(sardina|caballa)(?!.*fresc)/],[4,/salmon|atun|bonito|sardina|caballa|boqueron|jurel|arenque|emperador/],[3.5,/sepia|calamar|pulpo|gamba|langostino|marisco/],
  [3,/merluza|lubina|dorada|trucha|bacalao|lenguado|rape|pescad/],[1,/pollo|pavo|conejo/],[1.9,/cerdo/],[2,/ternera|buey|vaca|cordero|carne|solomillo|hamburguesa/]];
-const pOrd=n=>{const s=String(n).replace(/\s*\([^)]*\)/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return (PORD.find(p=>p[1].test(s))||[9])[0]};
+const pOrd=n=>{const s=String(nk(n)).replace(/\s*\([^)]*\)/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return (PORD.find(p=>p[1].test(s))||[9])[0]};
 const srt=(g,arr)=>{const a=arr.map((f,i)=>[f,i]);return g==='pro'?a.sort((x,y)=>pOrd(x[0][0])-pOrd(y[0][0])||x[1]-y[1]):g==='hc'||g==='gra'||g==='fru'?a.sort((x,y)=>x[0][0].localeCompare(y[0][0],'es',{sensitivity:'base'})||x[1]-y[1]):a}; // hidratos, grasas y fruta, por orden alfabético
 // Títulos de grupo dentro de los desplegables de proteína. L: [nombre, <option>], ya en orden.
 const PTIT={1:'Carne blanca',1.9:'Carne roja',2:'Carne roja',2.5:'Huevos',3:'Pescado blanco',3.5:'Marisco',4:'Pescado azul',5:'Latas y conservas',6:'Fiambres y embutidos',7:'Whey y lácteos',9:'Otras proteínas'};
@@ -703,7 +707,7 @@ const SUP0={pre:['WildRipper · 1 cápsula, 45 min antes de entrenar','PreWorkou
 const supL=id=>{const a=S.sup[id]||SUP0[id]||[];if(id!=='pre'||!S.sup.pre||S.opt.pw||a.some(s=>/pre.?work/i.test(s)))return a;const i=a.findIndex(s=>/wild.?ripper/i.test(s)),b=a.slice();b.splice(i<0?b.length:i+1,0,'PreWorkout');return b};
 const supSet=(id,a)=>{S.sup[id]=a;if(id==='pre')S.opt.pw=1};
 const supl=id=>supL(id).filter(s=>s.trim());
-// Cambios de cantidades: se guardan en S.ed encima de los valores originales
+// Cambios de cantidades ('g:lista:fila') y de nombres ('n:lista:fila'): se guardan en S.ed encima de los valores originales. f = [nombre, cantidad, cantidad original, nombre original]
 const LISTS=[];
 M.forEach(x=>Object.keys(x.g).forEach(g=>{const arr=x.g[g];if(LISTS.some(l=>l[1]===arr))return;LISTS.push([g==='fru'?'fr':x.g===CC?'cc:'+g:x.id+':'+g,arr])}));
 // Cada línea de una opción de Marta apunta a su alimento de la pestaña Alimentos: 'lista:grupo:fila[:parte]'.
@@ -723,30 +727,31 @@ function adjust(line,refs){
   na.forEach((v,k)=>{if(v!==nb[k])line=line.replace(new RegExp('(^|[^\\d.,])'+v.replace('.','\\.')+'(?![\\d.,])','g'),'$1'+nb[k])})}
  return line}
 function applyEd(){
- for(const k in S.ed)if(k.startsWith('o:'))delete S.ed[k];
+ for(const k in S.ed)if(k.startsWith('o:'))delete S.ed[k];RN={};
  // Alimentos añadidos (S.ed['add:lista'], JSON; null = añadido y luego quitado, para no mover las posiciones) y quitados (S.ed['hid:lista:fila'])
  for(const [k,arr] of LISTS){if(arr.n0==null)arr.n0=arr.length;arr.length=arr.n0;let add=[];try{add=JSON.parse(S.ed['add:'+k]||'[]')}catch(_){}
   add.forEach(a=>arr.push(a?[String(a[0]),String(a[1])]:['','']));
-  arr.forEach((f,i)=>{if(f[2]==null)f[2]=f[1];const v=S.ed['g:'+k+':'+i];f[1]=v?v:f[2];f.h=i<arr.n0?!!S.ed['hid:'+k+':'+i]:!add[i-arr.n0]})}
+  arr.forEach((f,i)=>{if(f[2]==null)f[2]=f[1];const v=S.ed['g:'+k+':'+i];f[1]=v?v:f[2];if(f[3]==null)f[3]=f[0];const w=S.ed['n:'+k+':'+i];f[0]=w?w:f[3];if(w)RN[w]=f[3];f.h=i<arr.n0?!!S.ed['hid:'+k+':'+i]:!add[i-arr.n0]})}
  M.forEach(x=>x.o.forEach((o,i)=>{if(!o.i0)o.i0=o.i.slice();const R=(REF[x.id]||[])[i]||[];o.i=o.i0.map((t,j)=>R[j]?adjust(t,R[j]):t)}))}
 let ev='des',rall=false;
 function fld(k,lab,cur,orig){const id='e-'+k.replace(/[^a-z0-9]/gi,'-');
- return `<label class="f" for="${id}">${esc(lab)}</label><input id="${id}" data-ek="${esc(k)}" data-orig="${esc(orig)}" value="${esc(cur)}">${cur!==orig?`<p class="meta" style="margin:3px 0 0">Original: ${esc(orig)} <button class="link" data-er="${esc(k)}">Restablecer</button></p>`:''}`}
+ return `<input id="${id}" ${k[0]==='n'?'class="ein"':''} data-ek="${esc(k)}" data-orig="${esc(orig)}" value="${esc(cur)}" aria-label="${esc(lab)}" autocomplete="off">`}
+const fldO=(k,cur,orig)=>cur!==orig?`<p class="meta">Original: ${esc(orig)} <button class="link" data-er="${esc(k)}">Restablecer</button></p>`:'';
 function lst(k,arr){const n0=arr.n0==null?arr.length:arr.n0;
- const ord=srt(k==='fr'?'fru':k.split(':')[1],arr),vis=ord.map(([f,i])=>f.h?'':`<div class="eit">${fld('g:'+k+':'+i,f[0]+(i>=n0?' · añadido por ti':''),f[1],f[2])}<button class="link" data-gdel="${esc(k)}|${i}" aria-label="Quitar ${esc(f[0])}">Quitar</button></div>`).join('');
+ const ord=srt(k==='fr'?'fru':k.split(':')[1],arr),vis=ord.map(([f,i])=>f.h?'':`<div class="eit"><div class="eir">${fld('n:'+k+':'+i,'Nombre del alimento: '+f[3],f[0],f[3])}${fld('g:'+k+':'+i,'Cantidad de '+f[0],f[1],f[2])}</div>${fldO('n:'+k+':'+i,f[0],f[3])}${fldO('g:'+k+':'+i,f[1],f[2])}${i>=n0?'<span class="meta">Añadido por ti · </span>':''}<button class="link" data-gdel="${esc(k)}|${i}" aria-label="Quitar ${esc(f[0])}">Quitar</button></div>`).join('');
  const hid=ord.map(([f,i])=>f.h&&i<n0?`<li>${esc(f[0])} <button class="link" data-gres="${esc(k)}|${i}" aria-label="Recuperar ${esc(f[0])}">Recuperar</button></li>`:'').join('');
  return (vis||'<p class="empty">Sin alimentos</p>')+(hid?`<p class="meta" style="margin:10px 0 0">Quitados:</p><ul class="b meta">${hid}</ul>`:'')+
   `<details class="s"><summary>+ Añadir alimento</summary><input data-gan="${esc(k)}" placeholder="Alimento (p. ej. Salmón)" aria-label="Nombre del alimento"><input data-gaq="${esc(k)}" placeholder="Cantidad (p. ej. 120 g)" aria-label="Cantidad" style="margin-top:6px"><button class="chip" data-gadd="${esc(k)}" style="margin-top:8px">Añadir</button></details>`}
 function editar(){
  const secs=[['des','Desayuno'],['mm','Media mañana'],['cc','Comida y cena'],['snk','Snack'],['fr','Fruta'],['sup','Suplementos']],n=Object.keys(S.ed).length+Object.keys(S.sup).length;
- let h=`<h2>Editar cantidades y alimentos</h2><p class="sub">Cuando Marta te cambie una cantidad, cámbiala aquí. Se aplica en toda la app: en sus opciones y en las comidas que ya tengas elegidas. También puedes quitar alimentos de la lista o añadir otros nuevos.</p><div class="msel">${secs.map(([id,t])=>`<button class="${ev===id?'on':''}" data-ev="${id}">${t}</button>`).join('')}</div>`;
+ let h=`<h2>Editar cantidades y alimentos</h2><p class="sub">Cambia el nombre o la cantidad de cualquier alimento. Se aplica en toda la app, también en las comidas que ya tengas elegidas; las opciones de Marta ajustan la cantidad y mantienen sus nombres. También puedes quitar alimentos de la lista o añadir otros nuevos.</p><div class="msel">${secs.map(([id,t])=>`<button class="${ev===id?'on':''}" data-ev="${id}">${t}</button>`).join('')}</div>`;
  if(ev==='sup')h+=SUPS.map(([id,t])=>`<section class="card"><h3>${t}</h3>${supL(id).map((s,i)=>`<div class="row" style="margin-top:8px;flex-wrap:nowrap"><input data-su="${id}" data-i="${i}" value="${esc(s)}" placeholder="Suplemento · cantidad" aria-label="Suplemento ${i+1} de ${t}"><button class="chip" data-sud="${id}" data-i="${i}" aria-label="Quitar">Quitar</button></div>`).join('')||'<p class="empty">Sin suplementos</p>'}<div class="row" style="margin-top:8px"><button class="chip" data-sua="${id}">+ Añadir suplemento</button>${S.sup[id]?`<button class="link" data-sur="${id}">Volver al original</button>`:''}</div></section>`).join('');
  else if(ev==='fr')h+=`<section class="card"><h3>Fruta</h3>${lst('fr',FR)}</section>`;
  else if(ev==='cc')h+=`<section class="card"><h3>Comida y cena</h3>${['hc','pro','gra'].map(g=>{const f='ed-cc-'+g;return `<details class="fold sub" data-f="${f}" ${eqO[f]?'open':''}><summary><span class="grp">${GN[g]}</span></summary>${lst('cc:'+g,CC[g])}</details>`}).join('')}</section>`;
  else{const x=meal(ev),ch=x.o.filter(o=>o.i.some((t,j)=>t!==o.i0[j]));
   h+=`<section class="card"><h3>${x.n}</h3><p class="meta">Las opciones de Marta que usan cada alimento se ajustan solas.</p>${Object.keys(x.g).filter(g=>g!=='fru').map(g=>{const f='ed-'+ev+'-'+g;return `<details class="fold sub" data-f="${f}" ${eqO[f]?'open':''}><summary><span class="grp">${GN[g]}</span></summary>${lst(ev+':'+g,x.g[g])}</details>`}).join('')}</section>`;
   if(ch.length)h+=`<section class="card"><h3>Opciones de Marta ajustadas</h3>${ch.map(o=>`<details class="opt"><summary><strong style="display:inline">${esc(o.n)}</strong></summary><ul class="b" style="margin-top:6px">${o.i.map((t,j)=>`<li>${esc(t)}${t!==o.i0[j]?` <span class="q">(antes ${esc((o.i0[j].split(' · ')[1])||o.i0[j])})</span>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`}
- h+=`<section class="card"><h3>Cambios guardados</h3><p class="meta">${n?n+(n>1?' cambios guardados':' cambio guardado')+' (cantidades, alimentos o suplementos). Entran en la copia de seguridad de Datos.':'Todo está como en el plan original.'}</p>${n?`<button class="chip" data-erall="1">${rall?'Pulsa otra vez para volver al plan original':'Volver todo al plan original'}</button>`:''}</section>`;
+ h+=`<section class="card"><h3>Cambios guardados</h3><p class="meta">${n?n+(n>1?' cambios guardados':' cambio guardado')+' (nombres, cantidades, alimentos o suplementos). Entran en la copia de seguridad de Datos.':'Todo está como en el plan original.'}</p>${n?`<button class="chip" data-erall="1">${rall?'Pulsa otra vez para volver al plan original':'Volver todo al plan original'}</button>`:''}</section>`;
  app.innerHTML=h}
 // Calculadora de equivalencias: regla de tres entre alimentos del mismo grupo y comida
 const VR=/(\d+(?:[.,]\d+)?)(?:\s*-\s*(\d+(?:[.,]\d+)?))?\s*(g|ml|piezas?|huevos?|c[áa]psulas?)\b/i;
@@ -759,7 +764,7 @@ const un=(v,u)=>/^(g|ml)$/.test(u)?u:(u.replace(/s$/,'')+(Math.round(v*10)/10===
 let cm='cc',cg='pro',cf='0:0',cq='',ck=false;
 // Proteína cocinada: pesa un 10 % menos que en crudo (las cantidades del plan son en crudo). No aplica a fiambres, latas, embutidos, huevos, lácteos ni batidos.
 const CK=0.9,NOCOOK=/fiambre|embutido|lata|at[úu]n claro|mejillones|caballa|sardinas|anchoas|embuchado|jam[óo]n|huevo|clara|yogur|qfb|queso|whey|pudding|natillas|k[ée]fir|ahumado|burgos|cottage|leche|bebida/i;
-const cookOK=name=>!NOCOOK.test(String(name).replace(/\s*\([^)]*\)/g,''));
+const cookOK=name=>!NOCOOK.test(String(nk(name)).replace(/\s*\([^)]*\)/g,''));
 const canCook=name=>cg==='pro'&&cookOK(name);
 const ccPro=(x,name)=>(x.id==='com'||x.id==='cen')&&cookOK(name);
 const cookQ=q=>String(q).replace(/(\d+(?:[.,]\d+)?)(\s*g\b)/g,(_,n,u)=>Math.round(num(n)*CK)+u);
@@ -817,8 +822,8 @@ function flMark(d,s,on){const b=dB(dDose(s).id);if(!on||!b)return;const c=flCur(
 const dDose=s=>{const [n,...z]=String(s).split(/\s*·\s+/),v=variants(z.join(', '))[0];if(!v&&DEXT.some(e=>e[1].test(dId(n))))return {id:dId(n),n:n.trim(),v:0,u:'g',nd:1};return {id:dId(n),n:n.trim(),v:v?v.lo:1,u:v?(/^c/.test(v.u)?'cápsula':v.u.replace(/s$/,'')):'toma'}};
 const dTx=(v,u)=>fmt(v,u)+' '+un(v,u);
 // Whey de una comida, según lo elegido: con cereales lleva una cantidad distinta que en batido
-function wheyQ(x,m){let t=0;items(x,m).forEach(([a,b])=>{if(!/whey/i.test(a))return;const vs=variants(b).filter(v=>v.u==='g');if(!vs.length)return;
- const h=x.g.hc&&m.mo==='yo'&&x.g.hc[m.s.hc],ce=!!h&&/cereal|corn|weetabix/i.test(h[0]);t+=(vs.length>1&&vs.find(v=>/cereal/i.test(v.ctx)===ce)||vs[0]).lo});return t}
+function wheyQ(x,m){let t=0;items(x,m).forEach(([a,b])=>{if(!/whey/i.test(nk(a)))return;const vs=variants(b).filter(v=>v.u==='g');if(!vs.length)return;
+ const h=x.g.hc&&m.mo==='yo'&&x.g.hc[m.s.hc],ce=!!h&&/cereal|corn|weetabix/i.test(nk(h[0]));t+=(vs.length>1&&vs.find(v=>/cereal/i.test(v.ctx)===ce)||vs[0]).lo});return t}
 // Al guardar, cada comida hecha se queda con su whey, para que cambiar el plan no altere lo ya gastado
 function wheySnap(){const d=S.days[key(cur)];if(d)M.forEach(x=>{const m=d.m[x.id];if(!m)return;const g=m.ok?wheyQ(x,m):0;if(g){if(!m.whl){if(m.wh)m.whl='resi';else{m.whl=locN();const f=flCur(m.whl,'whey',m.wf,false);if(f)m.wf=f;else delete m.wf}}m.wh=g}else{delete m.wh;delete m.whl}})}
 const wheyDay=(d,l,id)=>M.reduce((a,x)=>{const m=d.m&&d.m[x.id];return a+(m&&m.ok&&(!l||lOf(m.whl)===l)&&(!id||(m.wf||'whey')===id)?m.wh||wheyQ(x,m):0)},0);
@@ -913,11 +918,11 @@ let mnW=mnMon(new Date()),mnO=key(new Date()),mnL='',mnE=null;
 const mnBase=(k,id)=>MNW[mnDate(k).getDay()].find(e=>e.id===id),mnOther=(k,id)=>mnGet('ov|'+k+'|'+id)||mnGet('def|'+mnDate(k).getDay()+'|'+id)||mnBase(k,id).m;
 const mnM=(k,id)=>mnCC(id)?mnGet('cc|'+k+'|'+id)||{mo:'yo',o:null,s:{},x:''}:mnOther(k,id),mnN=(k,id)=>mnCC(id)?mnX(id).n:mnBase(k,id).n;
 // Nombre corto para la tabla
-const mnSh=n=>/^weetabix/i.test(n)?'Corn flakes':/^yogur \+/i.test(n)?'QFB 0 %':/^fiambre/i.test(n)?'Fiambre':/^harina o copos/i.test(n)?'Avena':(s=>s.charAt(0).toUpperCase()+s.slice(1))(String(n).replace(/^(Pechuga|Filete) de /,'').replace(/ \(.*?\)/g,'').split(/, | o /)[0]);
+const mnSh=n=>RN[n]?n:/^weetabix/i.test(n)?'Corn flakes':/^yogur \+/i.test(n)?'QFB 0 %':/^fiambre/i.test(n)?'Fiambre':/^harina o copos/i.test(n)?'Avena':(s=>s.charAt(0).toUpperCase()+s.slice(1))(String(n).replace(/^(Pechuga|Filete) de /,'').replace(/ \(.*?\)/g,'').split(/, | o /)[0]);
 // Cantidad que toca según lo que se combina: «10 g con tortilla · 30 g con fiambre…» se queda en una sola
 function mnQ(x,s,g,i){const f=x.g[g]&&x.g[g][i];if(!f)return '';const q=f[1];
  if(mnCC(x.id))return g==='pro'&&s.ck&&ccPro(x,f[0])?cookQ(q)+' cocinado ('+q+' en crudo)':q;
- const nn=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),nm=h=>{const j=h===g?i:s[h],e=x.g[h]&&j!==''&&j!=null&&x.g[h][j];return e?nn(e[0]):''},hc=nm('hc'),pr=nm('pro'),gr=nm('gra'),hue=/huevo/.test(pr),c=[];
+ const nn=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),nm=h=>{const j=h===g?i:s[h],e=x.g[h]&&j!==''&&j!=null&&x.g[h][j];return e?nn(nk(e[0])):''},hc=nm('hc'),pr=nm('pro'),gr=nm('gra'),hue=/huevo/.test(pr),c=[];
  if(/cereal|corn|weetabix/.test(hc))c.push('cereales');else if(/^pan/.test(hc))c.push(...(g==='pro'?['bocata']:['tostada','bocata']));else if(/avena/.test(hc))c.push(hue?'tortitas':'batido');else if(/arroz/.test(hc))c.push('crema de arroz');
  if(hue&&!/avena/.test(hc))c.push('tortilla');[['fiambre',/fiambre/],['jamon',/jamon serrano/],['lomo',/lomo/],['burgos',/burgos/]].forEach(([w,r])=>{if(r.test(pr))c.push(w)});
  const alt=/cottage/.test(gr)&&q.match(/\(o ([^+)]+?) \+[^)]*cottage/i);if(alt)return alt[1];
@@ -1062,11 +1067,11 @@ app.addEventListener('click',async e=>{
  else if(k.sua){const a=supL(k.sua).slice();a.push('');supSet(k.sua,a);save();draw();const ins=document.querySelectorAll(`[data-su="${k.sua}"]`);if(ins.length)ins[ins.length-1].focus()}
  else if(k.sud){const a=supL(k.sud).slice();a.splice(+k.i,1);supSet(k.sud,a);save();draw();toast('Suplemento quitado')}
  else if(k.sur){delete S.sup[k.sur];save();draw();toast('Suplementos restablecidos')}
- else if(k.er){delete S.ed[k.er];applyEd();save();draw();toast('Cantidad restablecida')}
+ else if(k.er){delete S.ed[k.er];applyEd();save();draw();toast('Restablecido')}
  else if(k.erall){if(!rall){rall=true;draw()}else{S.ed={};S.sup={};rall=false;applyEd();save();draw();toast('Plan original restablecido')}}
  else if(k.gdel){const [l,i]=k.gdel.split('|'),arr=LISTS.find(z=>z[0]===l)[1],j=+i;
   if(j>=arr.n0){let a=[];try{a=JSON.parse(S.ed['add:'+l]||'[]')}catch(_){}a[j-arr.n0]=null;S.ed['add:'+l]=JSON.stringify(a)}else S.ed['hid:'+l+':'+j]='1';
-  delete S.ed['g:'+l+':'+j];rall=false;applyEd();save();draw();toast('Alimento quitado')}
+  delete S.ed['g:'+l+':'+j];delete S.ed['n:'+l+':'+j];rall=false;applyEd();save();draw();toast('Alimento quitado')}
  else if(k.gres){const [l,i]=k.gres.split('|');delete S.ed['hid:'+l+':'+i];applyEd();save();draw();toast('Alimento recuperado')}
  else if(k.gadd){const l=k.gadd,n=(app.querySelector(`[data-gan="${l}"]`)||{}).value||'',qq=(app.querySelector(`[data-gaq="${l}"]`)||{}).value||'';
   if(!n.trim()||!qq.trim())return toast('Escribe el alimento y la cantidad');let a=[];try{a=JSON.parse(S.ed['add:'+l]||'[]')}catch(_){}
@@ -1083,7 +1088,7 @@ app.addEventListener('click',async e=>{
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
  else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{}),desp:Object.assign(S.desp||{},o.desp||{}),menu:Object.assign(S.menu||{},o.menu||{}),loc:o.loc||S.loc};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
 function applyOpt(id,i){const x=meal(id),m=ms(day(1),id,1),o=x.o[i];
- if(o.s){m.mo='yo';m.o=null;m.s={};for(const g in o.s){const j=x.g[g].findIndex(f=>f[0].startsWith(o.s[g]));if(j>=0)m.s[g]=j}}
+ if(o.s){m.mo='yo';m.o=null;m.s={};for(const g in o.s){const j=x.g[g].findIndex(f=>(f[3]||f[0]).startsWith(o.s[g]));if(j>=0)m.s[g]=j}}
  else{m.mo='marta';m.o=i}}
 app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
  if(t.id==='cf'){cf=t.value;calcR();return}
