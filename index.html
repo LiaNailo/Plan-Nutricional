@@ -605,8 +605,8 @@ function hoy(){
  app.innerHTML=`<div class="day"><button class="nav" data-d="-1" aria-label="Día anterior">‹</button><div><h2>${dateLabel()}</h2></div><button class="nav" data-d="1" aria-label="Día siguiente">›</button></div>
  ${dist?`<div class="row" style="justify-content:center;margin-bottom:10px"><button class="chip ${d.t==='pesas'?'on':''}" data-t="pesas">Día de pesas</button><button class="chip ${d.t==='descanso'?'on':''}" data-t="descanso">Descanso</button></div>`:''}
  <div class="stats"><section class="card st"><div class="sh"><span class="meta">Agua</span><b class="mid">${(d.w/1000).toLocaleString('es-ES')} <small>/ ${goal} L</small></b></div><div class="bar"><i style="width:${Math.min(100,d.w/goal/10)}%"></i></div><div class="row nw"><button class="mini" data-w="-250" aria-label="Quitar 250 ml">−</button><button class="mini" data-w="250" aria-label="Añadir 250 ml">+250</button><button class="mini" data-w="500" aria-label="Añadir 500 ml">+500</button></div></section>
- <div class="st2"><section class="card st"><div class="sh"><span class="meta">Fruta</span><b class="mid">${fr} <small>/ 3</small></b></div><div class="bar fr"><i style="width:${Math.min(100,fr/3*100)}%"></i></div></section>
- <section class="card st"><div class="sh"><span class="meta">Comidas</span><b class="mid">${done} <small>/ ${M.length}</small></b></div><div class="bar"><i style="width:${done/M.length*100}%"></i></div></section></div>
+ <div class="st2"><section class="card st"><div class="sh"><span class="meta">Comidas</span><b class="mid">${done} <small>/ ${M.length}</small></b></div><div class="bar"><i style="width:${done/M.length*100}%"></i></div></section>
+ <section class="card st"><div class="sh"><span class="meta">Fruta</span><b class="mid">${fr} <small>/ 3</small></b></div><div class="bar fr"><i style="width:${Math.min(100,fr/3*100)}%"></i></div></section></div>
  </div>
  ${lowCard()}${supCard(d,!dist||pesas)}
  ${M.map(x=>mealCard(d,x)).join('')}
