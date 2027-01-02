@@ -162,9 +162,9 @@ main{padding:16px 16px calc(112px + env(safe-area-inset-bottom,0px))}.side{paddi
 .sgs{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:16px;margin-top:16px}.sg{padding-top:0}.sg:has(.sc:nth-child(2)){grid-column:1/-1}.sg .scs,.sg:only-child .scs{columns:auto;display:grid;grid-template-columns:minmax(0,1fr);column-gap:16px}.sg:has(.sc:nth-child(2)) .scs{grid-template-columns:repeat(2,minmax(0,1fr))}.sg>b{font-size:var(--t2);line-height:16px;margin-bottom:4px}.sc{min-height:32px}.sc::before{width:20px;height:20px;line-height:17px;margin-right:8px}.sc .q{font-size:var(--t1)}.locs button{padding:0 12px}
 .meal h3{font-size:var(--t4)}.meal:not(.done){box-shadow:var(--edge),var(--drop),inset 0 0 0 1.5px rgba(243,171,85,.55)}.meal.done{box-shadow:var(--edge),inset 0 0 0 1px rgba(147,212,124,.4);background:rgba(28,40,24,.5)}
 .tick{width:48px;height:48px;border-color:rgba(243,171,85,.75);font-size:var(--t4)}.meal .mline{margin-top:0;color:var(--mut)}.meal.done h3{color:#c8f0b8}
-.mh:not(.ar)::after{display:none}.mh.ar{flex:none;width:24px;justify-content:center}.mh.ar::after{margin-right:0}.meal header{gap:6px}.tks{display:flex;flex:none}
-.tk{width:29px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.tk svg{width:24px;height:24px;fill:currentColor;fill-opacity:.22;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
-.tk.hc{color:#ffd24a}.tk.pro{color:#ff7d5c}.tk.gra{color:#b4ec3f}.tk.fru{color:#ff6fb0}.tk.sup{color:#62bdff}.tk.pro[aria-pressed=false] path:first-child{fill-opacity:.5}.tk[aria-pressed=true]{color:#77766e}.tk[aria-pressed=true] svg{fill-opacity:.1}
+.meal header{gap:6px}.tks{display:flex;flex:none}
+.tk{width:29px;display:grid;place-items:center}.tk svg{width:24px;height:24px;fill:currentColor;fill-opacity:.22;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
+.tk.hc{color:#ffd24a}.tk.pro{color:#ff7d5c}.tk.gra{color:#b4ec3f}.tk.fru{color:#ff6fb0}.tk.sup{color:#62bdff}.tk.pro:not(.on) path:first-child{fill-opacity:.5}.tk.on{color:#77766e}.tk.on svg{fill-opacity:.1}
 .meal.done{background:rgba(66,122,48,.62);border-color:var(--acc)}.meal.done .tk{color:#9db392}.meal.done .meta,.meal.done .mline,.meal.done .q{color:#dbe6d2}.meal .tick[aria-pressed=true]{border-color:var(--acc)}
 @media(min-width:700px){.tk{width:40px}}
 .sum{margin:8px 0 16px}.sum li{padding:8px 0;border-bottom:1px solid var(--line);line-height:24px}
@@ -630,17 +630,13 @@ const tkF=(x,m)=>{const G=['hc','pro','gra','fru'];if(m.mo==='cheat')return [];
 const tkS=x=>[...new Set(supl(x.id))],tkOn=(x,m,g)=>g==='sup'?tkS(x).every(s=>m.sp&&m.sp[s]):!!(m.ok||m.tk&&m.tk[g]);
 // Con todo lo de comer tomado, la comida cuenta como hecha
 const tkEnd=(x,m)=>{const F=tkF(x,m);if(!m.ok&&m.tk&&F.length&&F.every(g=>m.tk[g])){m.ok=true;delete m.tk}};
-const tkRow=(x,m)=>`<div class="tks">${tkF(x,m).concat(tkS(x).length?['sup']:[]).map(g=>{const on=tkOn(x,m,g),n=TKI[g][0];return `<button class="tk ${g}" data-tk="${x.id}|${g}" aria-pressed="${on}" aria-label="${n} de ${x.n}" title="${n}: ${on?'tomado':'falta'}"><svg viewBox="0 0 24 24" aria-hidden="true">${TKI[g][1]}</svg></button>`}).join('')}</div>`;
+const tkRow=(x,m)=>`<span class="tks">${tkF(x,m).concat(tkS(x).length?['sup']:[]).map(g=>{const on=tkOn(x,m,g),n=TKI[g][0];return `<span class="tk ${g}${on?' on':''}" role="img" aria-label="${n}: ${on?'tomado':'falta'}" title="${n}: ${on?'tomado':'falta'}"><svg viewBox="0 0 24 24" aria-hidden="true">${TKI[g][1]}</svg></span>`}).join('')}</span>`;
 // Al elegir algo en Hoy se marca solo; al quitarlo, vuelve a faltar
 function tkMark(x,m,g,on){if(on){if(!m.ok){(m.tk=m.tk||{})[g]=1;tkEnd(x,m)}}else if(m.ok){m.ok=false;m.tk={};tkF(x,m).forEach(f=>{if(f!==g)m.tk[f]=1})}else if(m.tk)delete m.tk[g]}
-function tkSet(v){const [id,g]=v.split('|'),x=meal(id),d=day(1),m=ms(d,id,1);
- if(g==='sup'){const on=!tkOn(x,m,'sup');m.sp=m.sp||{};tkS(x).forEach(s=>{if(!!m.sp[s]!==on){m.sp[s]=on&&locN();flMark(d,s,on)}})}
- else tkMark(x,m,g,!tkOn(x,m,g));
- save();redrawSup()}
 function mealCard(d,x){
  const m=ms(d,x.id),it=items(x,m),mas=m.mx&&m.nt===m.mx?m.mx:'',isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
  const ex=!!mx[x.id]||isOpen,all=m.ok&&tkOn(x,m,'sup');
- const hd=`<header><button class="mh" data-fm="${x.id}" aria-expanded="${ex}"><h3>${x.id==='snk'?'Merienda':x.n}</h3></button>${tkRow(x,m)}<button class="mh ar" data-fm="${x.id}" aria-expanded="${ex}" aria-hidden="true" tabindex="-1"></button><button class="tick" data-ok="${x.id}" aria-pressed="${m.ok}" aria-label="Marcar ${x.n} como hecha">✓</button></header>`;
+ const hd=`<header><button class="mh" data-fm="${x.id}" aria-expanded="${ex}"><h3>${x.id==='snk'?'Merienda':x.n}</h3>${tkRow(x,m)}</button><button class="tick" data-ok="${x.id}" aria-pressed="${m.ok}" aria-label="Marcar ${x.n} como hecha">✓</button></header>`;
  if(!ex)return `<section class="card meal ${all?'done':''}">${hd}<div class="mline">${o?esc(o.n):it.length||mas?esc(it.map(a=>a[0]).concat(mas||[]).join(' · ')):'Sin elegir todavía'}</div>${mnHoy(x.id)}</section>`;
  return `<section class="card meal ${all?'done':''}">${hd}
  ${o?`<div class="meta" style="margin-top:4px">Opción de Marta · ${esc(o.n)}</div>`:m.mo==='yo'&&it.length?'<div class="meta" style="margin-top:4px">Montada por ti</div>':''}
@@ -1082,7 +1078,6 @@ app.addEventListener('click',async e=>{
  else if(k.w){const d=day(1);d.w=Math.max(0,d.w+ +k.w);save();draw()}
  else if(k.fm){mx[k.fm]=!mx[k.fm];if(!mx[k.fm]&&open===k.fm)open=null;draw()}
  else if(k.ok){const m=ms(day(1),k.ok,1);m.ok=!m.ok;delete m.tk;save();draw()}
- else if(k.tk)tkSet(k.tk)
  else if(k.open){if(open===k.open)open=null;else{open=k.open;pkShut();const m=ms(day(),k.open);pv=m.mo||(k.open==='com'||k.open==='cen'?'yo':'marta')}draw()}
  else if(k.pv){pv=k.pv;draw()}
  else if(k.mv){mv=k.mv;draw()}
