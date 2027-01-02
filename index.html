@@ -627,9 +627,12 @@ const TKI={hc:['Hidratos','<path d="M12 22V9M12 9.500c-2.400-1.400-2.800-4.500 0
 const tkF=(x,m)=>{const G=['hc','pro','gra','fru'];if(m.mo==='cheat')return [];
  if(m.mo==='marta'&&m.o!=null&&x.o[m.o]){const R=((REF[x.id]||[])[m.o]||[]).flat().map(a=>a.split(':')[1]);return G.filter(g=>g==='fru'?x.o[m.o].i.some(t=>/fruta/i.test(t)):R.includes(g))}
  return G.filter(g=>x.g[g])};
-const tkS=x=>[...new Set(supl(x.id))],tkOn=(x,m,g)=>g==='sup'?tkS(x).every(s=>m.sp&&m.sp[s]):!!(m.ok||m.tk&&m.tk[g]);
+// Elegido en Hoy cuenta como tomado; lo que viene igual del Menú es solo plan. m.un: se quitó el tick a mano, y solo vale lo marcado después
+const tkSel=(x,m,g)=>{const v=m.s&&m.s[g],has=v!==''&&v!=null;if(m.un)return false;if(m.mo==='marta')return m.o!=null&&(g!=='fru'||has);if(m.mo!=='yo'||!has)return false;
+ const p=mnCC(x.id)&&mnGet('cc|'+key(cur)+'|'+x.id);return !(p&&p.s&&String(p.s[g]??'')===String(v))};
+const tkS=x=>[...new Set(supl(x.id))],tkOn=(x,m,g)=>g==='sup'?tkS(x).every(s=>m.sp&&m.sp[s]):!!(m.ok||m.tk&&m.tk[g]||tkSel(x,m,g));
 // Con todo lo de comer tomado, la comida cuenta como hecha
-const tkEnd=(x,m)=>{const F=tkF(x,m);if(!m.ok&&m.tk&&F.length&&F.every(g=>m.tk[g])){m.ok=true;delete m.tk}};
+const tkEnd=(x,m)=>{const F=tkF(x,m);if(!m.ok&&F.length&&F.every(g=>tkOn(x,m,g))){m.ok=true;delete m.tk;delete m.un}};
 const tkRow=(x,m)=>`<span class="tks">${tkF(x,m).concat(tkS(x).length?['sup']:[]).map(g=>{const on=tkOn(x,m,g),n=TKI[g][0];return `<span class="tk ${g}${on?' on':''}" role="img" aria-label="${n}: ${on?'tomado':'falta'}" title="${n}: ${on?'tomado':'falta'}"><svg viewBox="0 0 24 24" aria-hidden="true">${TKI[g][1]}</svg></span>`}).join('')}</span>`;
 // Al elegir algo en Hoy se marca solo; al quitarlo, vuelve a faltar
 function tkMark(x,m,g,on){if(on){if(!m.ok){(m.tk=m.tk||{})[g]=1;tkEnd(x,m)}}else if(m.ok){m.ok=false;m.tk={};tkF(x,m).forEach(f=>{if(f!==g)m.tk[f]=1})}else if(m.tk)delete m.tk[g]}
@@ -1077,7 +1080,7 @@ app.addEventListener('click',async e=>{
  else if(k.t){day(1).t=k.t;save();draw()}
  else if(k.w){const d=day(1);d.w=Math.max(0,d.w+ +k.w);save();draw()}
  else if(k.fm){mx[k.fm]=!mx[k.fm];if(!mx[k.fm]&&open===k.fm)open=null;draw()}
- else if(k.ok){const m=ms(day(1),k.ok,1);m.ok=!m.ok;delete m.tk;save();draw()}
+ else if(k.ok){const m=ms(day(1),k.ok,1);m.ok=!m.ok;delete m.tk;if(m.ok)delete m.un;else m.un=1;save();draw()}
  else if(k.open){if(open===k.open)open=null;else{open=k.open;pkShut();const m=ms(day(),k.open);pv=m.mo||(k.open==='com'||k.open==='cen'?'yo':'marta')}draw()}
  else if(k.pv){pv=k.pv;draw()}
  else if(k.mv){mv=k.mv;draw()}
@@ -1106,7 +1109,7 @@ app.addEventListener('click',async e=>{
  else if(k.gas){const c=Sync.code();try{await navigator.clipboard.writeText(c);toast('Código copiado ✓')}catch(_){const a=$('#bk');a.value=c;a.select();toast('Selecciona y copia el texto de la casilla de abajo')}}
  else if(k.siri){const l=Sync.cfg.url+(Sync.cfg.url.includes('?')?'&':'?')+'token='+encodeURIComponent(Sync.cfg.token);try{await navigator.clipboard.writeText(l);toast('Enlace copiado ✓')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}
  else if(k.slink){const l=Sync.link();if(navigator.share){try{await navigator.share({title:'Mi plan nutricional',url:l})}catch(_){}}else{try{await navigator.clipboard.writeText(l);toast('Enlace copiado: mándatelo a ti misma')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}}
- else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};m.ok=false;delete m.tk;mnDel(k.clear);save();draw()}
+ else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};m.ok=false;delete m.tk;delete m.un;mnDel(k.clear);save();draw()}
  else if(k.pick){applyOpt(k.pick,+k.i);pkShut();open=null;mx[k.pick]=true;save();draw();const n=document.getElementById('fr-'+k.pick);if(n){n.closest('.selw').scrollIntoView({block:'center'});refocus(n)}}
  else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
@@ -1114,7 +1117,7 @@ app.addEventListener('click',async e=>{
 function applyOpt(id,i){const x=meal(id),m=ms(day(1),id,1),o=x.o[i];
  if(o.s){m.mo='yo';m.o=null;m.s={};for(const g in o.s){const j=x.g[g].findIndex(f=>(f[3]||f[0]).startsWith(o.s[g]));if(j>=0)m.s[g]=j}}
  else{m.mo='marta';m.o=i}
- delete m.tk;if(!m.ok)tkF(x,m).forEach(g=>{if(g!=='fru'||m.s.fru!==''&&m.s.fru!=null)tkMark(x,m,g,true)})}
+ delete m.tk;delete m.un;if(!m.ok)tkF(x,m).forEach(g=>{if(g!=='fru'||m.s.fru!==''&&m.s.fru!=null)tkMark(x,m,g,true)})}
 app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
  if(t.id==='cf'){cf=t.value;calcR();return}
  if(k.fr){const m=ms(day(1),k.fr,1);m.s.fru=t.value===''?'':+t.value;tkMark(meal(k.fr),m,'fru',t.value!=='');
