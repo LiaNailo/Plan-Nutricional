@@ -164,7 +164,7 @@ main{padding:16px 16px calc(112px + env(safe-area-inset-bottom,0px))}.side{paddi
 .tick{width:48px;height:48px;border-color:rgba(243,171,85,.75);font-size:var(--t4)}.meal .mline{margin-top:0;color:var(--mut)}.meal.done h3{color:#c8f0b8}
 .mh:not(.ar)::after{display:none}.mh.ar{flex:none;width:24px;justify-content:center}.mh.ar::after{margin-right:0}.meal header{gap:6px}.tks{display:flex;flex:none}
 .tk{width:29px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}.tk svg{width:24px;height:24px;fill:currentColor;fill-opacity:.22;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round}
-.tk.hc{color:#ffd24a}.tk.pro{color:#ff7d5c}.tk.gra{color:#b4ec3f}.tk.fru{color:#ff6fb0}.tk.sup{color:#62bdff}.tk[aria-pressed=true]{color:#77766e}.tk[aria-pressed=true] svg{fill-opacity:.1}
+.tk.hc{color:#ffd24a}.tk.pro{color:#ff7d5c}.tk.gra{color:#b4ec3f}.tk.fru{color:#ff6fb0}.tk.sup{color:#62bdff}.tk.pro[aria-pressed=false] path:first-child{fill-opacity:.5}.tk[aria-pressed=true]{color:#77766e}.tk[aria-pressed=true] svg{fill-opacity:.1}
 .meal.done{background:rgba(66,122,48,.62);border-color:var(--acc)}.meal.done .tk{color:#9db392}.meal.done .meta,.meal.done .mline,.meal.done .q{color:#dbe6d2}.meal .tick[aria-pressed=true]{border-color:var(--acc)}
 @media(min-width:700px){.tk{width:40px}}
 .sum{margin:8px 0 16px}.sum li{padding:8px 0;border-bottom:1px solid var(--line);line-height:24px}
@@ -618,23 +618,24 @@ function hoy(){
  <p class="meta" style="text-align:center">${Sync.on?'Se guarda en tu Google Drive y se sincroniza entre el iPhone y el ordenador.':'Se guarda solo en este dispositivo. Para sincronizar con tu hoja de Google, ve a <a href="#datos">Datos</a>.'}</p>`}
 // Notas del menú de ese día: se leen siempre del menú, no se copian. Pre-run va con el desayuno y la segunda merienda con la merienda
 const mnHoy=id=>{const k=key(cur);return ({des:['pre','des'],snk:['snk','snk2']}[id]||[id]).map(i=>{const b=i!==id&&mnBase(k,i),p=(h,t)=>t?`<p class="mnh2"><b>${h}${i!==id?' · '+esc(b?b.n:mnX(i).n):''}</b>${mnNote(t)}</p>`:'';return S.menu?p('Ya preparado / Sobras',mnSo(k,i))+p('Notas',mnNt(k,i)):''}).join('')};
-// Iconos de cada comida: lo que lleva (todo si aún no has elegido) y sus suplementos. Con color, falta; en gris, tomado. m.tk guarda lo tomado suelto; con m.ok, toda la comida
+// Iconos de cada comida: sus macros, la fruta y sus suplementos. Con color, falta; en gris, tomado. m.tk guarda lo tomado suelto; con m.ok, toda la comida
 const TKI={hc:['Hidratos','<path d="M12 22V9M12 9.500c-2.400-1.400-2.800-4.500 0-7.500 2.800 3 2.400 6.100 0 7.500zM12 15c-3.300 0-5.200-1.900-5.400-5 3.400.1 5.400 2 5.400 5zM12 15c3.300 0 5.200-1.900 5.400-5-3.400.1-5.400 2-5.400 5zM12 20.500c-3.300 0-5.200-1.900-5.400-5 3.400.1 5.400 2 5.400 5zM12 20.500c3.300 0 5.200-1.900 5.400-5-3.400.1-5.400 2-5.400 5z"/>'],
- pro:['Proteína','<path d="M15 3a6 6 0 0 1 6 6c0 3.500-2.700 5.800-6 5.800-1.700 0-2.700.3-3.600 1.200l-3.400-3.400c.9-.9 1.200-1.900 1.200-3.600C9.200 5.700 11.500 3 15 3zM9.500 14.500l-3.300 3.300"/><circle cx="4.300" cy="17.900" r="1.700"/><circle cx="6.100" cy="19.700" r="1.700"/>'],
+ pro:['Proteína','<g transform="rotate(45 12 12)"><path d="M12 1c4 0 6.300 3 6.300 6.500 0 3.900-3 5.300-4.700 8h-3.200c-1.700-2.700-4.700-4.100-4.700-8C5.700 4 8 1 12 1z"/><path d="M10.700 15.500v3.800a1.900 1.900 0 1 0 1.300 3 1.900 1.900 0 1 0 1.300-3v-3.800"/><path d="M14.800 5.800a3 3 0 0 0-2.300-1.800" fill="none"/></g>'],
  gra:['Grasas','<path d="M12 2.500c2.300 0 3.300 2 3.900 4.300.6 2.300 2.800 3.900 2.800 7.700a6.700 6.700 0 0 1-13.400 0c0-3.800 2.200-5.400 2.800-7.700C8.700 4.500 9.700 2.500 12 2.500z"/><circle cx="12" cy="14.500" r="2.800"/>'],
  fru:['Fruta','<path d="M12 7.500c-1.800-1.300-7.500-1.500-7.500 4.500 0 5 3.200 9.300 5.300 9.300.9 0 1.400-.5 2.200-.5s1.300.5 2.200.5c2.100 0 5.300-4.300 5.300-9.300 0-6-5.700-5.800-7.500-4.500zM12 7.500c0-2.700 1-4.400 3.200-5"/>'],
  sup:['Suplementos','<g transform="rotate(-45 12 12)"><rect x="2" y="7.300" width="20" height="9.400" rx="4.700"/><path d="M12 7.300v9.400"/></g>']};
 const tkF=(x,m)=>{const G=['hc','pro','gra','fru'];if(m.mo==='cheat')return [];
  if(m.mo==='marta'&&m.o!=null&&x.o[m.o]){const R=((REF[x.id]||[])[m.o]||[]).flat().map(a=>a.split(':')[1]);return G.filter(g=>g==='fru'?x.o[m.o].i.some(t=>/fruta/i.test(t)):R.includes(g))}
- const L=m.mo==='yo'?G.filter(g=>x.g[g]&&m.s[g]!==''&&m.s[g]!=null&&x.g[g][m.s[g]]):[];return L.length?L:G.filter(g=>x.g[g])};
+ return G.filter(g=>x.g[g])};
 const tkS=x=>[...new Set(supl(x.id))],tkOn=(x,m,g)=>g==='sup'?tkS(x).every(s=>m.sp&&m.sp[s]):!!(m.ok||m.tk&&m.tk[g]);
 // Con todo lo de comer tomado, la comida cuenta como hecha
 const tkEnd=(x,m)=>{const F=tkF(x,m);if(!m.ok&&m.tk&&F.length&&F.every(g=>m.tk[g])){m.ok=true;delete m.tk}};
 const tkRow=(x,m)=>`<div class="tks">${tkF(x,m).concat(tkS(x).length?['sup']:[]).map(g=>{const on=tkOn(x,m,g),n=TKI[g][0];return `<button class="tk ${g}" data-tk="${x.id}|${g}" aria-pressed="${on}" aria-label="${n} de ${x.n}" title="${n}: ${on?'tomado':'falta'}"><svg viewBox="0 0 24 24" aria-hidden="true">${TKI[g][1]}</svg></button>`}).join('')}</div>`;
+// Al elegir algo en Hoy se marca solo; al quitarlo, vuelve a faltar
+function tkMark(x,m,g,on){if(on){if(!m.ok){(m.tk=m.tk||{})[g]=1;tkEnd(x,m)}}else if(m.ok){m.ok=false;m.tk={};tkF(x,m).forEach(f=>{if(f!==g)m.tk[f]=1})}else if(m.tk)delete m.tk[g]}
 function tkSet(v){const [id,g]=v.split('|'),x=meal(id),d=day(1),m=ms(d,id,1);
  if(g==='sup'){const on=!tkOn(x,m,'sup');m.sp=m.sp||{};tkS(x).forEach(s=>{if(!!m.sp[s]!==on){m.sp[s]=on&&locN();flMark(d,s,on)}})}
- else if(m.ok){m.ok=false;m.tk={};tkF(x,m).forEach(f=>{if(f!==g)m.tk[f]=1})}
- else{m.tk=m.tk||{};if(m.tk[g])delete m.tk[g];else m.tk[g]=1;tkEnd(x,m)}
+ else tkMark(x,m,g,!tkOn(x,m,g));
  save();redrawSup()}
 function mealCard(d,x){
  const m=ms(d,x.id),it=items(x,m),mas=m.mx&&m.nt===m.mx?m.mx:'',isOpen=open===x.id,o=m.mo==='marta'&&m.o!=null?x.o[m.o]:null;
@@ -1004,7 +1005,7 @@ function mnEd(foc){const {k,id,m,pv}=mnE,x=mnX(id),cc=mnCC(id),y=msh.scrollTop,w
 const mnShut=()=>{msh.close();mnE=null;document.documentElement.classList.remove('noscr')};msh.addEventListener('close',()=>{if(msh.open)return;mnE=null;shUnlock()});
 // Lo indicado en el menú para la comida o la cena pasa a ese día de Hoy
 function mnToDay(k,id,m,old){let d=S.days[k];const ch=m.mo==='cheat',has=Object.keys(m.s).some(g=>g!=='ck'&&m.s[g]!==''&&m.s[g]!=null);if(!d){if(!has&&!m.x&&!ch)return;d=S.days[k]={t:defTipo(mnDate(k)),w:0,m:{}}}
- const z=ms(d,id,1);z.o=null;z.mo=ch?'cheat':has?'yo':'';if(ch)z.c=m.c;else delete z.c;z.s=has?JSON.parse(JSON.stringify(m.s)):{};if(!z.nt||z.nt===(old&&old.x||'')||z.nt===z.mx)z.nt=m.x||'';z.mx=m.x||'';z.mt=(S.menu['cc|'+k+'|'+id]||{}).t||0}
+ const z=ms(d,id,1);if(z.tk)for(const g in z.tk)if(String(z.s[g]??'')!==String(m.s[g]??''))delete z.tk[g];z.o=null;z.mo=ch?'cheat':has?'yo':'';if(ch)z.c=m.c;else delete z.c;z.s=has?JSON.parse(JSON.stringify(m.s)):{};if(!z.nt||z.nt===(old&&old.x||'')||z.nt===z.mx)z.nt=m.x||'';z.mx=m.x||'';z.mt=(S.menu['cc|'+k+'|'+id]||{}).t||0}
 // Los días se sincronizan enteros, así que otro dispositivo puede traer uno anterior al menú. Tras sincronizar, se vuelve a poner lo del menú que falte.
 // Lo que cambies en Hoy después de anotar el menú se respeta (mt ya es la hora de ese dato)
 function mnRec(){let n=0;const hoyK=key(new Date());for(const q in S.menu||{}){if(!q.startsWith('cc|'))continue;const [,k,id]=q.split('|'),e=S.menu[q],z=((S.days[k]||{}).m||{})[id],em=!z||!z.mo;
@@ -1110,21 +1111,22 @@ app.addEventListener('click',async e=>{
  else if(k.gas){const c=Sync.code();try{await navigator.clipboard.writeText(c);toast('Código copiado ✓')}catch(_){const a=$('#bk');a.value=c;a.select();toast('Selecciona y copia el texto de la casilla de abajo')}}
  else if(k.siri){const l=Sync.cfg.url+(Sync.cfg.url.includes('?')?'&':'?')+'token='+encodeURIComponent(Sync.cfg.token);try{await navigator.clipboard.writeText(l);toast('Enlace copiado ✓')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}
  else if(k.slink){const l=Sync.link();if(navigator.share){try{await navigator.share({title:'Mi plan nutricional',url:l})}catch(_){}}else{try{await navigator.clipboard.writeText(l);toast('Enlace copiado: mándatelo a ti misma')}catch(_){const a=$('#bk');a.value=l;a.select();toast('Copia el enlace de la casilla de abajo')}}}
- else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};delete m.tk;mnDel(k.clear);save();draw()}
+ else if(k.clear){const d=day(1);const m=ms(d,k.clear,1);m.mo='';m.o=null;m.s={};m.ok=false;delete m.tk;mnDel(k.clear);save();draw()}
  else if(k.pick){applyOpt(k.pick,+k.i);pkShut();open=null;mx[k.pick]=true;save();draw();const n=document.getElementById('fr-'+k.pick);if(n){n.closest('.selw').scrollIntoView({block:'center'});refocus(n)}}
  else if(k.use){cur=new Date();applyOpt(k.use,+k.i);save();open=null;location.hash='#hoy';toast('Añadida a hoy')}
  else if(k.copy){const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);toast('Copia en el portapapeles')}catch(_){const a=$('#bk');a.value=t;a.select();toast('Selecciona y copia el texto')}}
  else if(k.restore){try{const o=JSON.parse($('#bk').value);if(!o||typeof o.days!=='object')throw 0;S={days:Object.assign(S.days,o.days),opt:Object.assign(S.opt||{},o.opt||{}),ed:Object.assign(S.ed||{},o.ed||{}),sup:Object.assign(S.sup||{},o.sup||{}),desp:Object.assign(S.desp||{},o.desp||{}),menu:Object.assign(S.menu||{},o.menu||{}),loc:o.loc||S.loc};applyEd();save();toast('Copia restaurada')}catch(_){toast('Texto no válido')}}});
 function applyOpt(id,i){const x=meal(id),m=ms(day(1),id,1),o=x.o[i];
  if(o.s){m.mo='yo';m.o=null;m.s={};for(const g in o.s){const j=x.g[g].findIndex(f=>(f[3]||f[0]).startsWith(o.s[g]));if(j>=0)m.s[g]=j}}
- else{m.mo='marta';m.o=i}delete m.tk}
+ else{m.mo='marta';m.o=i}
+ delete m.tk;if(!m.ok)tkF(x,m).forEach(g=>{if(g!=='fru'||m.s.fru!==''&&m.s.fru!=null)tkMark(x,m,g,true)})}
 app.addEventListener('change',e=>{const t=e.target,k=t.dataset;
  if(t.id==='cf'){cf=t.value;calcR();return}
- if(k.fr){const m=ms(day(1),k.fr,1);m.s.fru=t.value===''?'':+t.value;
+ if(k.fr){const m=ms(day(1),k.fr,1);m.s.fru=t.value===''?'':+t.value;tkMark(meal(k.fr),m,'fru',t.value!=='');
   // Con la opción y la fruta elegidas, se cierra el desplegable de opciones
   if(t.value!==''&&m.mo==='marta'&&open===k.fr){open=null;save();draw();const c=document.querySelector(`[data-fm="${k.fr}"]`);if(c)c.closest('.meal').scrollIntoView({block:'nearest'});return}
   save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
- else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru,ck:m.s.ck}}m.s[k.g]=t.value===''?'':+t.value;if(t.value===''){if(m.tk)delete m.tk[k.g];mnDel(k.sel,k.g);tkEnd(meal(k.sel),m)}save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
+ else if(k.sel){const m=ms(day(1),k.sel,1);if(m.mo!=='yo'){m.mo='yo';m.o=null;m.s={fru:m.s.fru,ck:m.s.ck};const f=m.tk&&m.tk.fru;delete m.tk;if(f)m.tk={fru:1}}m.s[k.g]=t.value===''?'':+t.value;tkMark(meal(k.sel),m,k.g,t.value!=='');if(t.value==='')mnDel(k.sel,k.g);save();draw();const n=document.getElementById(t.id);if(n)refocus(n)}
   else if(k.wf||k.fl){if(!t.value)return;const d=day(1);if(k.wf)ms(d,k.wf,1).wf=t.value;else(d.fl=d.fl||{})[k.fl]=t.value;save();redrawSup();const n=document.getElementById(t.id);if(n)refocus(n)}
   else if(k.opt){S.opt[k.opt]=t.checked;save();toast(t.checked?'Días de pesas y descanso activados':'Desactivado')}
  else if(k.pre){const d=day(1);if(typeof d.pre!=='object'||!d.pre)d.pre={};d.pre[k.pre]=t.checked&&locN();flMark(d,k.pre,t.checked);save();redrawSup()}
